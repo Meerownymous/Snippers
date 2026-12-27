@@ -11,7 +11,7 @@ namespace Strictify.Types;
 public sealed class NullableSignatureRule() : RuleEnvelope(
     "STRICT1026",
     "No signature takes or gives null",
-    "'{0}' lets null travel through the code. Name the missing case with a type of its own, in a OneOf for example, and turn the null of a third-party API into it in the expression that calls it.",
+    "'{0}' lets null travel through the code. Hold what may be missing in a collection, whose emptiness says so, or name the missing case with a type of its own, in a OneOf for example. Turn the null of a third-party API into either in the expression that calls it.",
     DiagnosticSeverity.Error,
     (context, descriptor) => context.RegisterSyntaxNodeAction(
         nullable => Report(nullable, descriptor),

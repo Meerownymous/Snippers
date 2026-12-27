@@ -4,8 +4,26 @@
 | --- | --- |
 | warning | error |
 
-We do not model a missing value with null. A `?` behind a type tells every caller to ask whether the value is there. The
-rule reports it, and a type of its own names the missing case.
+We do not model a missing value with null. A `?` behind a type tells every caller to ask whether the value is there, so
+the rule reports it.
+
+A collection says the same without null: where it is empty, nothing is there.
+
+```csharp
+// Breaks the rule
+public sealed record Booking(Guid BookingId, Guid? GuestId);
+
+// Follows it: no guest is an empty array
+public sealed record Booking(Guid BookingId, Guest[] Guests);
+
+public sealed record Guest(Guid GuestId);
+```
+
+A collection takes two guests as well. Where one is the most, the code that books checks it.
+
+## A missing case the caller has to handle
+
+A type of its own names the case where a caller must not overlook it, for example in a `OneOf`:
 
 ```csharp
 // Breaks the rule
