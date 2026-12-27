@@ -20,11 +20,6 @@ public sealed class StaticClassRule() : RuleEnvelope(
     )
 )
 {
-    /// <summary>The kind of a block `extension(…)` of C# 14.</summary>
-    private const TypeKind EXTENSION_BLOCK =
-        // The compiler of these rules does not name that kind yet.
-        (TypeKind)14;
-
     private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
     {
         if (
@@ -43,6 +38,7 @@ public sealed class StaticClassRule() : RuleEnvelope(
     private static bool HoldsExtensions(INamedTypeSymbol type) =>
         type.GetMembers()
             .Any(member =>
-                member is IMethodSymbol { IsExtensionMethod: true } or INamedTypeSymbol { TypeKind: EXTENSION_BLOCK }
+                member is IMethodSymbol { IsExtensionMethod: true } ||
+                new IsExtensionBlock(member).Holds()
             );
 }
