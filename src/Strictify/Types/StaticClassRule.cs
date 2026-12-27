@@ -24,12 +24,12 @@ public sealed class StaticClassRule() : RuleEnvelope(
     {
         if (
             type.TypeKind == TypeKind.Class && type.IsStatic &&
-            !HoldsExtensions(type) && !type.HoldsEntryPoint() && !type.HoldsTests()
+            !HoldsExtensions(type) && !new HoldsEntryPoint(type).Holds() && !new HoldsTests(type).Holds()
         )
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    type.AuthoredLocation(context.Options),
+                    new AuthoredLocation(type, context.Options).Value(),
                     type.Name
                 )
             );

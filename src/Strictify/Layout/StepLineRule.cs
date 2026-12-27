@@ -45,7 +45,7 @@ public sealed class StepLineRule() : RuleEnvelope(
         public IEnumerator<SyntaxToken> GetEnumerator() =>
             root.DescendantNodesAndSelf(node => !IsOnePiece(node))
                 .SelectMany(Starts)
-                .Where(token => !token.BeginsLine())
+                .Where(token => !new BeginsLine(token).Holds())
                 .GetEnumerator();
 
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
@@ -70,7 +70,7 @@ public sealed class StepLineRule() : RuleEnvelope(
 
         /// <summary>Every item of a list that holds a step, apart from a lambda that is alone in it.</summary>
         private static IEnumerable<SyntaxToken> Items(IReadOnlyList<SyntaxNode> items) =>
-            items.Any(item => item.StepDepth() > 0) && !IsLoneLambda(items)
+            items.Any(item => new StepDepth(item).Value() > 0) && !IsLoneLambda(items)
                 ? items.Select(item => item.GetFirstToken())
                 : [];
 
@@ -79,10 +79,10 @@ public sealed class StepLineRule() : RuleEnvelope(
 
         /// <summary>The start of a body that holds more than one step: behind its await, unless that one begins a line.</summary>
         private static IEnumerable<SyntaxToken> Body(ExpressionSyntax body) =>
-            body.StepDepth() > 1 || body.Steps() > 1
+            new StepDepth(body).Value() > 1 || new Steps(body).Value() > 1
                 ?
                 [
-                    body is AwaitExpressionSyntax wait && !wait.AwaitKeyword.BeginsLine()
+                    body is AwaitExpressionSyntax wait && !new BeginsLine(wait.AwaitKeyword).Holds()
                         ? wait.Expression.GetFirstToken()
                         : body.GetFirstToken()
                 ]
@@ -91,7 +91,7 @@ public sealed class StepLineRule() : RuleEnvelope(
         /// <summary>The sign of every later call that follows no closing line, in a chain that starts at no spelled-out value.</summary>
         private static IEnumerable<SyntaxToken> LaterCalls(ExpressionSyntax end) =>
             new ChainLinks(end)
-                .Where(link => link.IsLaterCall && !link.Start.IsSpelledOut() && !link.Sign.FollowsClosingLine())
+                .Where(link => link.IsLaterCall && !new IsSpelledOut(link.Start).Holds() && !new FollowsClosingLine(link.Sign).Holds())
                 .Select(link => link.Sign);
     }
 }

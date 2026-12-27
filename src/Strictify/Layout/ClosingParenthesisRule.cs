@@ -34,7 +34,7 @@ public sealed class ClosingParenthesisRule() : RuleEnvelope(
                     Diagnostic.Create(
                         descriptor,
                         signs[1].GetLocation(),
-                        signs[0].LineNumber()
+                        new LineNumber(signs[0]).Value()
                     )
                 );
     }
@@ -44,6 +44,6 @@ public sealed class ClosingParenthesisRule() : RuleEnvelope(
 
     /// <summary>Whether the pair is on one line, or its ")" begins a line indented as the line of its "(".</summary>
     private static bool IsLevel(SyntaxToken openingSign, SyntaxToken closingSign, AnalyzerOptions options) =>
-        openingSign.LineNumber() == closingSign.LineNumber() ||
-        closingSign.BeginsClosingLine() && closingSign.IsDeeper(openingSign, 0, options);
+        new LineNumber(openingSign).Value() == new LineNumber(closingSign).Value() ||
+        new BeginsClosingLine(closingSign).Holds() && new IsDeeper(closingSign, openingSign, 0, options).Holds();
 }

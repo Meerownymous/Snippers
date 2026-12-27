@@ -44,11 +44,15 @@ public sealed class MemberDocumentationRule() : RuleEnvelope(
 
     private static void Report(SymbolAnalysisContext context, DiagnosticDescriptor descriptor)
     {
-        if (context.Symbol.IsPubliclyVisible() && !context.Symbol.IsImplicitlyDeclared && !context.Symbol.IsDocumented())
+        if (
+            new IsPubliclyVisible(context.Symbol).Holds() &&
+            !context.Symbol.IsImplicitlyDeclared &&
+            !new IsDocumented(context.Symbol).Holds()
+        )
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    context.Symbol.AuthoredLocation(context.Options),
+                    new AuthoredLocation(context.Symbol, context.Options).Value(),
                     context.Symbol.ContainingType.Name,
                     context.Symbol.Name
                 )
@@ -63,5 +67,5 @@ public sealed class MemberDocumentationRule() : RuleEnvelope(
 
     /// <summary>Whether it is the declaration of a partial method whose body has a doc comment.</summary>
     private static bool HasDocumentedBody(IMethodSymbol method) =>
-        method.PartialImplementationPart is { } body && body.IsDocumented();
+        method.PartialImplementationPart is { } body && new IsDocumented(body).Holds();
 }

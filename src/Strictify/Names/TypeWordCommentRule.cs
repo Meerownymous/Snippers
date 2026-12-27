@@ -12,7 +12,7 @@ public sealed class TypeWordCommentRule() : CommentRuleEnvelope(
     "A doc comment speaks of the thing itself",
     "The doc comment says '{0}'. Name the thing itself: \"The store of one entity\" in place of \"The store of entities of type T\".",
     (comment, _, _) =>
-        Regex.Matches(comment.AsProse(), TYPE_WORD, RegexOptions.IgnoreCase)
+        Regex.Matches(new AsProse(comment).Value(), TYPE_WORD, RegexOptions.IgnoreCase)
             .Cast<Match>()
             .Take(1)
             .Select(word => new object[] { word.Value })

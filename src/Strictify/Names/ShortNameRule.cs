@@ -23,7 +23,7 @@ public sealed class ShortNameRule() : NameRuleEnvelope(
         var count = new NameWords(
             CountedName(symbol)
         ).Count();
-        if (count > MAX_WORDS && !symbol.IsTest())
+        if (count > MAX_WORDS && !new IsTest(symbol).Holds())
             yield return new object[] { symbol.Name, Kind(symbol), count };
     }
 
@@ -33,7 +33,7 @@ public sealed class ShortNameRule() : NameRuleEnvelope(
         {
             INamedTypeSymbol { TypeKind: TypeKind.Class } type when type.Name.EndsWith("Tests", StringComparison.Ordinal) =>
                 type.Name.Substring(0, type.Name.Length - "Tests".Length),
-            INamedTypeSymbol type => type.BareName(),
+            INamedTypeSymbol type => new BareName(type).Value(),
             _ => symbol.Name
         };
 

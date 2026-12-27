@@ -28,7 +28,7 @@ public sealed class OneOfMatchRule() : RuleEnvelope(
 {
     private static void Report(OperationAnalysisContext context, ISymbol member, DiagnosticDescriptor descriptor)
     {
-        if (IsPositional(member.Name) && member.ContainingType.IsUnion())
+        if (IsPositional(member.Name) && new IsUnion(member.ContainingType).Holds())
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,

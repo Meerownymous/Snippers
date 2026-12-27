@@ -21,9 +21,7 @@ public sealed class OneSentenceCommentRule() : CommentRuleEnvelope(
             .Where(block => block.Groups[1].Value == "summary" || !MayRemark(documentedToken, options))
             .SelectMany(block =>
                 Faults(
-                    block.Groups[2]
-                        .Value
-                        .AsProse()
+                    new AsProse(block.Groups[2].Value).Value()
                 ).Take(1)
                     .Select(fault => new object[] { block.Groups[1].Value, fault })
             )

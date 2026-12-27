@@ -45,7 +45,7 @@ public sealed class EnvelopeRule() : RuleEnvelope(
                         context.ReportDiagnostic(
                             Diagnostic.Create(
                                 descriptor,
-                                type.AuthoredLocation(context.Options),
+                                new AuthoredLocation(type, context.Options).Value(),
                                 type.Name,
                                 contract.Name,
                                 envelope.Name
@@ -95,7 +95,7 @@ public sealed class EnvelopeRule() : RuleEnvelope(
             compilation.SourceModule
                 .ReferencedAssemblySymbols
                 .Append(compilation.Assembly)
-                .Where(assembly => assembly.IsOfTheCode(compilation, options))
+                .Where(assembly => new IsOfTheCode(assembly, compilation, options).Holds())
                 .SelectMany(assembly => Envelopes(assembly.GlobalNamespace))
                 .GetEnumerator();
 

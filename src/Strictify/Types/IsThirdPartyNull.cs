@@ -62,7 +62,7 @@ public sealed class IsThirdPartyNull(IOperation given, Compilation compilation, 
         };
 
     private static bool IsThirdParty(ISymbol member, Compilation compilation, AnalyzerOptions options) =>
-        !member.ContainingAssembly.IsOfTheCode(compilation, options);
+        !new IsOfTheCode(member.ContainingAssembly, compilation, options).Holds();
 
     /// <summary>Whether the type is written with a question mark and is no type parameter.</summary>
     // A null of a type parameter comes from the code itself, as with FirstOrDefault on its own list.

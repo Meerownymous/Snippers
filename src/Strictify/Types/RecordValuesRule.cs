@@ -31,7 +31,7 @@ public sealed class RecordValuesRule() : RuleEnvelope(
                     context.ReportDiagnostic(
                         Diagnostic.Create(
                             descriptor,
-                            member.AuthoredLocation(context.Options),
+                            new AuthoredLocation(member, context.Options).Value(),
                             type.Name,
                             member.Name,
                             behaving.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)
@@ -62,5 +62,5 @@ public sealed class RecordValuesRule() : RuleEnvelope(
 
     private static bool IsBehaving(ITypeSymbol type, Compilation compilation, AnalyzerOptions options) =>
         type.TypeKind == TypeKind.Interface &&
-        type.ContainingAssembly.IsOfTheCode(compilation, options);
+        new IsOfTheCode(type.ContainingAssembly, compilation, options).Holds();
 }

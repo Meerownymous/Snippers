@@ -21,7 +21,7 @@ public sealed class InterfaceNounRule() : RuleEnvelope(
 {
     private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
     {
-        var place = type.AuthoredLocation(context.Options);
+        var place = new AuthoredLocation(type, context.Options).Value();
         if (type.TypeKind == TypeKind.Class)
             foreach (var contract in
                 OutermostInterfaces(type)
@@ -71,7 +71,7 @@ public sealed class InterfaceNounRule() : RuleEnvelope(
             .Split('.')[0] is "System" or "Xunit";
 
     private static bool IsNamedAfter(INamedTypeSymbol type, INamedTypeSymbol contract) =>
-        type.Name != contract.BareName()
+        type.Name != new BareName(contract).Value()
         && new NameWords(type.Name)
             .Contains(
                 Noun(contract)
@@ -85,17 +85,17 @@ public sealed class InterfaceNounRule() : RuleEnvelope(
         AnalyzerOptions options
     ) =>
         !new Lineage(type)
-            .TakeWhile(ancestor => ancestor.ContainingAssembly.IsOfTheCode(compilation, options))
+            .TakeWhile(ancestor => new IsOfTheCode(ancestor.ContainingAssembly, compilation, options).Holds())
             .Any(ancestor => ancestor.Interfaces.Contains(contract, SymbolEqualityComparer.Default))
         // Whoever wears an envelope chose its interface.
         && !new Lineage(type)
-            .First(ancestor => !ancestor.ContainingAssembly.IsOfTheCode(compilation, options))
+            .First(ancestor => !new IsOfTheCode(ancestor.ContainingAssembly, compilation, options).Holds())
             .Name
             .EndsWith("Envelope", StringComparison.Ordinal);
 
     /// <summary>The last word of the interface's name, empty where the name holds none.</summary>
     private static string Noun(INamedTypeSymbol contract) =>
-        new NameWords(contract.BareName())
+        new NameWords(new BareName(contract).Value())
             .DefaultIfEmpty(string.Empty)
             .Last();
 }

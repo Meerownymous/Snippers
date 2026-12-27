@@ -46,20 +46,21 @@ public sealed class ExpressionBodyLineRule() : RuleEnvelope(
 
     /// <summary>Whether the token begins a line that could have been its place at the end of the line above.</summary>
     private static bool IsDropped(SyntaxToken token) =>
-        token.BeginsLine() && !token.FollowsDirective();
+        new BeginsLine(token).Holds() && !new FollowsDirective(token).Holds();
 
     /// <summary>Whether the body is a broken chain or conditional that shares its first line with the "=&gt;".</summary>
     private static bool IsBrokenBehindArrow(ExpressionSyntax body) =>
         IsBroken(body) &&
-        !Operand(body)
-            .BeginsLine();
+        !new BeginsLine(Operand(body)).Holds();
 
     private static bool IsBroken(ExpressionSyntax body) =>
         body is ConditionalExpressionSyntax conditional
-            ? conditional.SpansLines()
-            : new ChainLinks(
-                Operand(body)
-            ).AreBroken();
+            ? new SpansLines(conditional).Holds()
+            : new AreBroken(
+                new ChainLinks(
+                    Operand(body)
+                )
+            ).Holds();
 
     /// <summary>What the body awaits, or the body itself where it awaits nothing.</summary>
     private static ExpressionSyntax Operand(ExpressionSyntax body) =>

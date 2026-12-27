@@ -14,5 +14,5 @@ public sealed class IsDocumented(ISymbol symbol) : FactEnvelope(() =>
                 .OfType<MemberDeclarationSyntax>()
                 .Take(1)
         ).SelectMany(declaration => declaration.GetLeadingTrivia())
-        .Any(trivia => trivia.IsDocComment())
+        .Any(trivia => new IsDocComment(trivia).Holds())
 );

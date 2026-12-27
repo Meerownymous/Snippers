@@ -27,7 +27,7 @@ public sealed class InstantiatingSmartRule() : RuleEnvelope(
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    context.OwningSymbol.AuthoredLocation(context.Options),
+                    new AuthoredLocation(context.OwningSymbol, context.Options).Value(),
                     name
                 )
             );

@@ -24,17 +24,16 @@ public sealed class ConditionalLineRule() : RuleEnvelope(
             context.Tree.GetRoot(context.CancellationToken)
                 .DescendantNodes()
                 .OfType<ConditionalExpressionSyntax>()
-                .Where(conditional => conditional.SpansLines())
+                .Where(conditional => new SpansLines(conditional).Holds())
         )
             foreach (var sign in new[] { conditional.QuestionToken, conditional.ColonToken })
-                if (!sign.BeginsLine() || !IsBelow(sign, conditional, context.Options))
+                if (!new BeginsLine(sign).Holds() || !IsBelow(sign, conditional, context.Options))
                     context.ReportDiagnostic(
                         Diagnostic.Create(
                             descriptor,
                             sign.GetLocation(),
                             sign.Text,
-                            conditional.GetFirstToken()
-                                .LineNumber(),
+                            new LineNumber(conditional.GetFirstToken()).Value(),
                             EndsInBrokenChain(conditional, context.Options) ? "two levels" : "one level"
                         )
                     );
@@ -42,21 +41,23 @@ public sealed class ConditionalLineRule() : RuleEnvelope(
 
     /// <summary>Whether the sign is as deep as it belongs: one level, or two under a condition with a broken chain.</summary>
     private static bool IsBelow(SyntaxToken sign, ConditionalExpressionSyntax conditional, AnalyzerOptions options) =>
-        HoldsBrokenChain(conditional.Condition) && sign.IsDeeper(conditional.GetFirstToken(), 2, options) ||
-        !EndsInBrokenChain(conditional, options) && sign.IsDeeper(conditional.GetFirstToken(), 1, options);
+        HoldsBrokenChain(conditional.Condition) && new IsDeeper(sign, conditional.GetFirstToken(), 2, options).Holds() ||
+        !EndsInBrokenChain(conditional, options) && new IsDeeper(sign, conditional.GetFirstToken(), 1, options).Holds();
 
     /// <summary>Whether the condition holds a broken chain and ends at another depth than it begins.</summary>
     private static bool EndsInBrokenChain(ConditionalExpressionSyntax conditional, AnalyzerOptions options) =>
         HoldsBrokenChain(conditional.Condition) &&
-        !conditional.Condition
-            .GetLastToken()
-            .IsDeeper(conditional.GetFirstToken(), 0, options);
+        !new IsDeeper(
+            conditional.Condition.GetLastToken(),
+            conditional.GetFirstToken(),
+            0,
+            options
+        ).Holds();
 
     private static bool HoldsBrokenChain(ExpressionSyntax condition) =>
         condition.DescendantNodesAndSelf()
             .OfType<ExpressionSyntax>()
             .Any(end =>
-                new ChainLinks(end)
-                    .AreBroken()
+                new AreBroken(new ChainLinks(end)).Holds()
             );
 }

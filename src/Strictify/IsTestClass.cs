@@ -6,7 +6,7 @@ namespace Strictify;
 /// <summary>Whether xunit finds tests in the class: its own, inherited ones, or those of a class nested in it.</summary>
 public sealed class IsTestClass(INamedTypeSymbol type) : FactEnvelope(() =>
     new Lineage(type)
-        .Any(ancestor => ancestor.HoldsTests())
+        .Any(ancestor => new HoldsTests(ancestor).Holds())
     || type.GetTypeMembers()
-        .Any(nested => nested.IsTestClass())
+        .Any(nested => new IsTestClass(nested).Holds())
 );

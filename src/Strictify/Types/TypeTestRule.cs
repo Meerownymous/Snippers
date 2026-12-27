@@ -94,7 +94,7 @@ public sealed class TypeTestRule() : RuleEnvelope(
     /// <summary>Whether the operation reads the value of a OneOf that names the given case.</summary>
     private static bool ReadsTheCase(IOperation read, ITypeSymbol tested) =>
         read is IPropertyReferenceOperation { Property.Name: "Value" } value &&
-        value.Property.ContainingType.IsUnion() &&
+        new IsUnion(value.Property.ContainingType).Holds() &&
         // The type of a OneOf names every case, so no class comes next unseen. A class of a case may come next, as
         // anywhere.
         value.Property.ContainingType.TypeArguments

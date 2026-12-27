@@ -20,11 +20,16 @@ public sealed class TypeDocumentationRule() : RuleEnvelope(
 {
     private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
     {
-        if (type.IsPubliclyVisible() && IsAuthored(type, context.Options) && !type.IsDocumented() && !type.IsTestClass())
+        if (
+            new IsPubliclyVisible(type).Holds() &&
+            IsAuthored(type, context.Options) &&
+            !new IsDocumented(type).Holds() &&
+            !new IsTestClass(type).Holds()
+        )
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    type.AuthoredLocation(context.Options),
+                    new AuthoredLocation(type, context.Options).Value(),
                     type.Name
                 )
             );
@@ -35,7 +40,7 @@ public sealed class TypeDocumentationRule() : RuleEnvelope(
         // An extension block of C# 14 is a type without a name.
         type.CanBeReferencedByName &&
         type.DeclaringSyntaxReferences
-            .Where(part => !part.SyntaxTree.IsGenerated(options))
+            .Where(part => !new IsGenerated(part.SyntaxTree, options).Holds())
             // Top-level statements are a part of Program, which the web SDK makes public in a generated file.
             .Any(part =>
                 !part.GetSyntax()
