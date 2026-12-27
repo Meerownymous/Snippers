@@ -4,6 +4,8 @@ using Xunit;
 
 namespace Strictify.Tests.Names;
 
+// Named for its rule, which is about the word type.
+#pragma warning disable STRICT4004
 public sealed class TypeWordNameRuleTests
 {
     [Theory]
@@ -68,3 +70,4 @@ public sealed class TypeWordNameRuleTests
             ).Select(diagnostic => $"{diagnostic.Location.SourceTree?.FilePath}")
         );
 }
+#pragma warning restore STRICT4004

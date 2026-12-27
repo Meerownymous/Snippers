@@ -49,7 +49,7 @@ public sealed class NullableSignatureRuleTests
         );
 
     [Fact]
-    public void Rule_NamesTheType() =>
+    public void Rule_NamesWhatMayBeNull() =>
         Assert.Contains(
             "'string?'",
             new ReportedDiagnostics(new NullableSignatureRule(), "#nullable enable\npublic class Post { string? Title() => \"\"; }")

@@ -249,7 +249,7 @@ public sealed class ConditionalLineRuleTests
         );
 
     [Fact]
-    public void Rule_PassesAConditionalAccessAndANullableType() =>
+    public void Rule_PassesAConditionalAccessAndANullableSign() =>
         Assert.Empty(
             new ReportedIds(
                 new ConditionalLineRule(),

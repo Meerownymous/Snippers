@@ -39,7 +39,7 @@ public sealed class InheritanceRuleTests
     [InlineData("public struct Letter { }")]
     [InlineData("public enum Letter { Lost }")]
     [InlineData("public delegate void Letter();")]
-    public void Rule_PassesATypeWithoutABaseClassOfTheCode(string snippet) =>
+    public void Rule_PassesWhatHasNoBaseClassOfTheCode(string snippet) =>
         Assert.Empty(
             new ReportedIds(new InheritanceRule(), snippet)
         );

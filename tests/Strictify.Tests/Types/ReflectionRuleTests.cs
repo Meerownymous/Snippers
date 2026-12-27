@@ -35,7 +35,7 @@ public sealed class ReflectionRuleTests
     [InlineData("public class Post { public object Marks() => typeof(Post).GetCustomAttributes(false); }")]
     [InlineData("public class Post { public int Call(System.Func<int> likes) => likes.Invoke(); }")]
     [InlineData("public class Post { public object Read(System.Threading.ThreadLocal<int> likes) => likes.Value; }")]
-    public void Rule_PassesTheInspectionOfAType(string snippet) =>
+    public void Rule_PassesTheInspectionOfAClass(string snippet) =>
         Assert.Empty(
             new ReportedIds(new ReflectionRule(), snippet)
         );

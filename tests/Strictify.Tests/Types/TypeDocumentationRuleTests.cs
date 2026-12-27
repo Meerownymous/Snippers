@@ -5,6 +5,8 @@ using Xunit;
 
 namespace Strictify.Tests.Types;
 
+// Named for its rule, which is about types.
+#pragma warning disable STRICT4004
 public sealed class TypeDocumentationRuleTests
 {
     [Theory]
@@ -132,3 +134,4 @@ public sealed class TypeDocumentationRuleTests
                 .DefaultSeverity
         );
 }
+#pragma warning restore STRICT4004

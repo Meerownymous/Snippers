@@ -1,0 +1,7 @@
+# The maintainer alone approves a line: rule, file, reason.
+STRICT1003  tests/Strictify.Tests/ConfigOptions.cs  the compiler takes options only as its own base class, which has no interface
+STRICT1003  tests/Strictify.Tests/EditorConfigOptions.cs  the compiler takes options only as its own base class, which has no interface
+STRICT4004  tests/Strictify.Tests/Names/TypeWordCommentRuleTests.cs  named for its rule, which is about the word type
+STRICT4004  tests/Strictify.Tests/Names/TypeWordNameRuleTests.cs  named for its rule, which is about the word type
+STRICT4004  tests/Strictify.Tests/Types/TypeDocumentationRuleTests.cs  named for its rule, which is about types
+STRICT4004  tests/Strictify.Tests/Types/TypeTestRuleTests.cs  named for its rule, which is about types

@@ -13,7 +13,7 @@ public sealed class ClassArgumentRuleTests
     [InlineData("public sealed class RamPost { } public sealed class Posts { public System.Collections.Generic.List<System.Collections.Generic.List<RamPost>> All() => new(); }")]
     [InlineData("public sealed class RamPost { } public sealed class Posts { public object All() => System.Array.Empty<RamPost>(); }")]
     [InlineData("public sealed class RamPost { } public sealed class Likes : System.IEquatable<RamPost> { public bool Equals(RamPost other) => true; }")]
-    public void Rule_ReportsAClassAsTypeArgument(string snippet) =>
+    public void Rule_ReportsAClassAsGenericArgument(string snippet) =>
         Assert.Equal(
             ["STRICT1019"],
             new ReportedIds(new ClassArgumentRule(), snippet)
@@ -54,11 +54,11 @@ public sealed class ClassArgumentRuleTests
     [InlineData("public interface ILog<T> { void Write(string line); }", "ILog<RamPost>")]
     [InlineData("public sealed record Pair<TName, T>(T Value);", "Pair<RamPost, string>")]
     [InlineData("public sealed record NoTerms<TQuery>;", "System.Collections.Generic.List<NoTerms<RamPost>>")]
-    public void Rule_PassesAClassThatOnlyNames(string generic, string type) =>
+    public void Rule_PassesAClassThatOnlyNames(string generic, string answer) =>
         Assert.Empty(
             new ReportedIds(
                 new ClassArgumentRule(),
-                $"public sealed class RamPost {{ }} {generic} public sealed class Posts {{ public {type} All() => throw new System.Exception(); }}"
+                $"public sealed class RamPost {{ }} {generic} public sealed class Posts {{ public {answer} All() => throw new System.Exception(); }}"
             )
         );
 
@@ -72,12 +72,12 @@ public sealed class ClassArgumentRuleTests
     [InlineData("public sealed class Box<T> where T : new() { }", "Box<RamPost>")]
     [InlineData("public sealed class Box<T> : System.Collections.Generic.List<T> { }", "Box<RamPost>")]
     [InlineData("public interface IBox<T> : System.Collections.Generic.IEnumerable<T> { }", "IBox<RamPost>")]
-    public void Rule_ReportsAClassWhoseValueIsHeld(string generic, string type) =>
+    public void Rule_ReportsAClassWhoseValueIsHeld(string generic, string answer) =>
         Assert.Contains(
             "STRICT1019",
             new ReportedIds(
                 new ClassArgumentRule(),
-                $"public sealed class RamPost {{ }} {generic} public sealed class Posts {{ public {type} All() => throw new System.Exception(); }}"
+                $"public sealed class RamPost {{ }} {generic} public sealed class Posts {{ public {answer} All() => throw new System.Exception(); }}"
             )
         );
 
