@@ -39,11 +39,14 @@ public sealed class InstantiatingSmartRule() : RuleEnvelope(
     }
 
     private static bool IsExtension(ISymbol member) =>
-        member is IMethodSymbol { IsExtensionMethod: true } or { ContainingType.TypeKind: EXTENSION_BLOCK };
+        member is IMethodSymbol { IsExtensionMethod: true } ||
+        (member is { ContainingType.TypeKind: EXTENSION_BLOCK } and
+            // An operator has no name that a class could share.
+            not IMethodSymbol { MethodKind: MethodKind.UserDefinedOperator });
 
     private static bool Instantiates(IBlockOperation body, string name) =>
         body.Operations.Length == 1 &&
-        body.Operations[0] is IReturnOperation { ReturnedValue: { } returned } &&
+        body.Operations[0] is IReturnOperation { Kind: OperationKind.Return, ReturnedValue: { } returned } &&
         Unconverted(returned) is IObjectCreationOperation { Type: { } made } creation &&
         new IsInstantiation(creation).Holds() &&
         new IsNamesake(made.Name, name).Holds();

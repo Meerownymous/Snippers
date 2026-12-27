@@ -45,6 +45,7 @@ public sealed class InstantiatingSmartRuleTests
     [InlineData("static IPosts Cached(this IPosts posts) { var cached = new CachedPosts(posts); return cached; }")]
     [InlineData("static void Remove(this IPosts posts) => posts.Post(1);")]
     [InlineData("static void Remove(this IPosts posts) { }")]
+    [InlineData("static IEnumerable<IPosts> Cached(this IPosts posts) { yield return new CachedPosts(posts); }")]
     public void Rule_ReportsEverythingElse(string method) =>
         Assert.Equal(
             ["STRICT1025"],

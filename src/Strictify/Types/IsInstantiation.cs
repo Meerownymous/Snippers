@@ -11,6 +11,11 @@ public sealed class IsInstantiation(IOperation expression) : FactEnvelope(
         expression is IObjectCreationOperation && IsMade(expression)
 )
 {
+    /// <summary>The kind of a collection expression, and of the values handed to a `params` collection.</summary>
+    private const OperationKind COLLECTION_EXPRESSION =
+        // The compiler of these rules does not name that kind yet.
+        (OperationKind)127;
+
     private static bool IsMade(IOperation part) =>
         IsThere(part) || (IsPutTogether(part) && part.ChildOperations.All(IsMade));
 
@@ -23,6 +28,7 @@ public sealed class IsInstantiation(IOperation expression) : FactEnvelope(
     private static bool IsPutTogether(IOperation part) =>
         part is IObjectCreationOperation or IArgumentOperation or IConversionOperation or IDelegateCreationOperation
             or IMethodReferenceOperation or IArrayCreationOperation or IArrayInitializerOperation or ITupleOperation ||
-        // The compiler of these rules has no operation for a collection expression yet.
+        part.Kind == COLLECTION_EXPRESSION ||
+        // The compiler of the .NET 8 SDK has no kind for it.
         part.Syntax is CollectionExpressionSyntax;
 }
