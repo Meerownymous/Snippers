@@ -6,40 +6,31 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Names;
 
-/// <summary>A rule on each name that its declaration chose, which reports every fault found in it.</summary>
-public abstract class NameRuleEnvelope(
-    string id,
-    string title,
-    string message,
-    DiagnosticSeverity harshSeverity,
-    Func<ISymbol, IEnumerable<object[]>> nameAsFaults
-) : RuleEnvelope(
-    id,
-    title,
-    message,
-    harshSeverity,
-    (context, descriptor) => context.RegisterSyntaxNodeAction(
-        declaration => Report(declaration, nameAsFaults, descriptor),
-        SyntaxKind.ClassDeclaration,
-        SyntaxKind.StructDeclaration,
-        SyntaxKind.RecordDeclaration,
-        SyntaxKind.RecordStructDeclaration,
-        SyntaxKind.InterfaceDeclaration,
-        SyntaxKind.EnumDeclaration,
-        SyntaxKind.EnumMemberDeclaration,
-        SyntaxKind.DelegateDeclaration,
-        SyntaxKind.MethodDeclaration,
-        SyntaxKind.LocalFunctionStatement,
-        SyntaxKind.PropertyDeclaration,
-        SyntaxKind.EventDeclaration,
-        SyntaxKind.VariableDeclarator,
-        SyntaxKind.SingleVariableDesignation,
-        SyntaxKind.ForEachStatement,
-        SyntaxKind.Parameter,
-        SyntaxKind.TypeParameter
-    )
-)
+/// <summary>An inspection of each name that its declaration chose, which reports every fault found in it.</summary>
+public sealed class NameInspection(Func<ISymbol, IEnumerable<object[]>> nameAsFaults) : IInspection
 {
+    public void Begin(AnalysisContext analysis, DiagnosticDescriptor finding) =>
+        analysis.RegisterSyntaxNodeAction(
+            declaration => Report(declaration, nameAsFaults, finding),
+            SyntaxKind.ClassDeclaration,
+            SyntaxKind.StructDeclaration,
+            SyntaxKind.RecordDeclaration,
+            SyntaxKind.RecordStructDeclaration,
+            SyntaxKind.InterfaceDeclaration,
+            SyntaxKind.EnumDeclaration,
+            SyntaxKind.EnumMemberDeclaration,
+            SyntaxKind.DelegateDeclaration,
+            SyntaxKind.MethodDeclaration,
+            SyntaxKind.LocalFunctionStatement,
+            SyntaxKind.PropertyDeclaration,
+            SyntaxKind.EventDeclaration,
+            SyntaxKind.VariableDeclarator,
+            SyntaxKind.SingleVariableDesignation,
+            SyntaxKind.ForEachStatement,
+            SyntaxKind.Parameter,
+            SyntaxKind.TypeParameter
+        );
+
     private static void Report(
         SyntaxNodeAnalysisContext context,
         Func<ISymbol, IEnumerable<object[]>> nameAsFaults,

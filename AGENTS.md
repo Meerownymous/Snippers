@@ -24,7 +24,7 @@ the rules asks for it:
 | `STRICT1022` | a type pattern on a symbol, a node or an operation | Roslyn tells what it found by the class alone |
 | `STRICT4003`, `STRICT4004` | the word type in comments and names | the rules are about types, and so is the language of Roslyn |
 | `STRICT4004` in `tests/Strictify.Tests`, off in the `.editorconfig` | the word type in the name of a test | a test is named for what its rule reports |
-| `STRICT4010` | `RuleEnvelope`, `NameRuleEnvelope` and `CommentRuleEnvelope` | Roslyn knows a rule by its base class `DiagnosticAnalyzer` alone, which has no interface |
+| `STRICT4010` | `RuleEnvelope` | Roslyn knows a rule by its base class `DiagnosticAnalyzer` alone, which has no interface |
 | `STRICT4001` in `src`, listed in the `.editorconfig` | a class of `IFact` or `IScalar` without that noun | a fact is named for what holds, and a scalar for its value |
 
 ## Build and test

@@ -8,12 +8,14 @@ namespace Strictify.Names;
 
 /// <summary>A rule that reports a name of more than four words, the name of a test let pass.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class ShortNameRule() : NameRuleEnvelope(
+public sealed class ShortNameRule() : RuleEnvelope(
     "STRICT4009",
     "A name holds four words at most",
     "The {1} '{0}' holds {2} words. Keep four at most, and leave the rest to the folder and the signature.",
     DiagnosticSeverity.Warning,
-    Faults
+    new NameInspection(
+        Faults
+    )
 )
 {
     private const int MAX_WORDS = 4;
