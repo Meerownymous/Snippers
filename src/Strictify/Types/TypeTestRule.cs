@@ -7,7 +7,8 @@ using Microsoft.CodeAnalysis.Operations;
 namespace Strictify.Types;
 
 /// <summary>
-/// A rule that reports a type test, a pattern that names a type, and a call of GetType, the cases of a OneOf aside.
+/// A rule that reports a type test, a pattern that names a type, a call of GetType, and a filter of one object by its
+/// type, the cases of a OneOf aside.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TypeTestRule() : RuleEnvelope(
@@ -30,7 +31,7 @@ public sealed class TypeTestRule() : RuleEnvelope(
             OperationKind.DeclarationPattern
         );
         context.RegisterOperationAction(
-            call => ReportGetType(call, ((IInvocationOperation)call.Operation).TargetMethod, descriptor),
+            call => ReportCall(call, (IInvocationOperation)call.Operation, descriptor),
             OperationKind.Invocation
         );
         context.RegisterOperationAction(
@@ -65,14 +66,16 @@ public sealed class TypeTestRule() : RuleEnvelope(
             Report(context, descriptor);
     }
 
-    private static void ReportGetType(OperationAnalysisContext context, IMethodSymbol method, DiagnosticDescriptor descriptor)
+    private static void ReportCall(OperationAnalysisContext context, IInvocationOperation call, DiagnosticDescriptor descriptor)
     {
-        // An exception hides the method of object with one of its own.
-        if (method.Name == "GetType" &&
-            method.ContainingType.ToDisplayString() is "object" or "System.Exception" or "System.Type"
-        )
+        if (IsGetType(call.TargetMethod) || new IsLoneObjectFilter(call, context.Compilation).Holds())
             Report(context, descriptor);
     }
+
+    private static bool IsGetType(IMethodSymbol method) =>
+        method.Name == "GetType" &&
+        // An exception hides the method of object with one of its own.
+        method.ContainingType.ToDisplayString() is "object" or "System.Exception" or "System.Type";
 
     private static void ReportRecursivePattern(OperationAnalysisContext context, ITypeSymbol tested, DiagnosticDescriptor descriptor)
     {

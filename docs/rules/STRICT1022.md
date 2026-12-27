@@ -17,13 +17,24 @@ public decimal Fee(IPayment payment) =>
     payment.Fee();
 ```
 
-The rule reports an `is` with a type, a pattern that names one, a `case` on one, and a call of `GetType()`.
+The rule reports an `is` with a type, a pattern that names one, a `case` on one, and a call of `GetType()`. It also
+reports `OfType` and `Cast` on a collection of one object, for they ask the same in other words:
+
+```csharp
+// Breaks the rule
+public bool IsCard(IPayment payment) =>
+    new[] { payment }.OfType<CardPayment>().Any();
+```
 
 ## What passes
 
 - A pattern on a value passes: `is false`, `is { Length: 0 }`, `is OrderState.Paid`.
 - `nameof` and `typeof` pass, for the compiler knows their answer.
 - A `catch` that names its exception passes: `catch (IOException)`.
+- `OfType` on a collection of many passes: `payments.OfType<CardPayment>()`. So does one that only leaves null out, as
+  `new[] { folder }.OfType<string>()` does for a `string? folder`.
+
+The rule sees a collection of one object where the call makes it. One that a variable holds passes unseen.
 
 ## Equals asks for a type
 
