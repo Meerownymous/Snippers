@@ -80,6 +80,7 @@ A part that serves several folders lies in `src/Strictify` itself. A part of one
 | `trivia.IsDocComment()` | whether it is a doc comment, in a project without a documentation file too |
 | `new IsEnvelopeOf(type, contract)` | whether the class is the envelope of the interface |
 | `new ImplementsByItself(type, contract)` | whether the class itself declares the interface, whatever its type arguments |
+| `new OriginalMembers(member)` | the members it overrides, implements or completes |
 | `new Lineage(type)` | a class and its base classes, nearest first |
 
 - An answer is an object that wears `FactEnvelope` or `ScalarEnvelope<T>`, such as `IsTest` or `LineNumber`. New code asks
