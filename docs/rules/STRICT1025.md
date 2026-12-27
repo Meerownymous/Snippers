@@ -1,57 +1,56 @@
-# STRICT1025: An extension method only wraps
+# STRICT1025: An extension method only instantiates
 
 | Tolerant | Harsh |
 | --- | --- |
 | warning | error |
 
-We want to swap what does the work, and to test it by itself. Nobody can swap an extension method, for it is static. So
-it builds an object or makes one call, and the work stands in a class.
+We want every object to have a class that we can find, test and swap. An extension method that does work hides it in
+static code. One that makes an object of a lambda invents an object without a class. So it returns a new object of a
+class with its name, and does nothing else.
 
 ```csharp
 // Breaks the rule
-public static class OrderSmarts
+public static class PostSmarts
 {
-    public static bool IsLarge(this Order order) =>
-        order.Total > 1000m;
+    public static IPosts Trimmed(this IPosts posts) =>
+        new AsPosts(id => posts.Post(id).Trim());
 }
 
 // Follows it
-public sealed class IsLarge(Order order) : IFact
+public sealed class TrimmedPosts(IPosts inner) : IPosts
 {
-    public bool Holds() => order.Total > 1000m;
+    public string Post(int id) =>
+        inner.Post(id)
+            .Trim();
 }
 
-public static class LargeOrderSmarts
+public static class TrimmedPostSmarts
 {
-    public static bool IsLarge(this Order order) =>
-        new IsLarge(order)
-            .Holds();
+    public static IPosts Trimmed(this IPosts posts) =>
+        new TrimmedPosts(posts);
 }
 ```
 
-## What passes
+## The name of the class
 
-| The method | Example |
+The class has the name of the method, and a noun may follow. An `As` ahead of either name is optional:
+
+| Method | Class |
 | --- | --- |
-| builds an object | `new CachedPosts(posts)` |
-| builds one of others | `new CachedPosts(new SortedPosts(posts))` |
-| makes one call on what it extends | `posts.Sorted()` |
-| makes one call on what it builds | `new IsLarge(order).Holds()` |
-| hands over a function | `new AsPosts(id => posts.Post(id))` |
+| `Trimmed()` | `Trimmed`, `TrimmedPosts`, `AsTrimmed` |
+| `AsPosts()` | `AsPosts`, `Posts` |
 
-A value that is handed over is a parameter, a constant, a static member or a function. A function runs later, so its body
-is free. A call of an extension method may be handed over too: `new CachedPosts(posts.Sorted())`.
+## What the class may take
+
+A parameter, a constant, a static member, a method such as `posts.Post`, and a new object or an array of these.
 
 ## What it reports
 
 | The method | Example |
 | --- | --- |
-| makes a second call on the result of the first | `posts.Where(liked).Any()` |
-| calls a method to get a value it hands over | `new GivenPosts(posts.All())` |
-| reads a property | `order.Total` |
-| calculates, compares or chooses | `known ? post : other` |
-| calls a static method that extends nothing | `Sorted(posts)` |
-| awaits | `(await posts).First()` |
+| hands over a lambda | `new AsPosts(id => posts.Post(id))` |
+| makes an object of another name | `Trimmed()` with `new CachedPosts(posts)` |
+| makes a call, on a new object too | `new IsLarge(order).Holds()` |
+| reads a property | `new GivenPosts(page.Title)` |
+| calculates, chooses or awaits | `known ? post : other` |
 | has several statements, or none | `var all = posts.All(); return all;` |
-
-The report stands at the first piece of work.
