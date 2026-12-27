@@ -9,7 +9,7 @@ namespace Strictify.Types;
 public sealed class NullForgivingRule() : RuleEnvelope(
     "STRICT1024",
     "No ! hides a null",
-    "Drop the '!', for it hides a null from the compiler. Check the value where it comes from, and answer a missing one with a OneOf.",
+    "Drop the '!', for it hides a null from the compiler. Check the value where it comes from, and name the missing case there, with a OneOf for example.",
     DiagnosticSeverity.Error,
     (context, descriptor) => context.RegisterSyntaxNodeAction(
         forgiving => Report(forgiving, descriptor),

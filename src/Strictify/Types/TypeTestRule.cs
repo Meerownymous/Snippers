@@ -13,7 +13,7 @@ namespace Strictify.Types;
 public sealed class TypeTestRule() : RuleEnvelope(
     "STRICT1022",
     "No object is asked for its type",
-    "Let the object answer for itself, through a method of its interface, in place of asking for its type. Where it is one of several outcomes, answer a OneOf with Match.",
+    "Let the object answer for itself, through a method of its interface, in place of asking for its type. Where it is one of several outcomes, let each have its own case, as the Match of a OneOf does.",
     DiagnosticSeverity.Error,
     (context, descriptor) =>
     {
