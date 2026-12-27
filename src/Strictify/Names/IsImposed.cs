@@ -10,10 +10,10 @@ public sealed class IsImposed(ISymbol symbol) : FactEnvelope(() =>
     {
         IParameterSymbol { ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.Constructor, ContainingType: { IsRecord: true } record } } value =>
             IsImposedValue(record, value.Name),
-        IParameterSymbol parameter => Originals(parameter.ContainingSymbol)
+        IParameterSymbol parameter => new OriginalMembers(parameter.ContainingSymbol)
             .SelectMany(Parameters)
             .Any(original => original.Ordinal == parameter.Ordinal && original.Name == parameter.Name),
-        _ => Originals(symbol)
+        _ => new OriginalMembers(symbol)
             .Any()
     }
 )
@@ -22,58 +22,13 @@ public sealed class IsImposed(ISymbol symbol) : FactEnvelope(() =>
     private static bool IsImposedValue(INamedTypeSymbol record, string name) =>
         record.GetMembers(name)
             .Any(member =>
-                Originals(member)
+                new OriginalMembers(member)
                     .Any()
             )
         || new Lineage(record)
             .Skip(1)
             .SelectMany(ancestor => ancestor.GetMembers(name))
             .Any();
-
-    /// <summary>The members that the member overrides, implements or completes.</summary>
-    private static IEnumerable<ISymbol> Originals(ISymbol member) =>
-        StatedOriginals(member)
-            .Concat(
-                ImplicitOriginals(member)
-            );
-
-    /// <summary>
-    /// The members that the declaration of the member states: the one it overrides, those it implements explicitly, and the
-    /// partial definition it completes.
-    /// </summary>
-    private static IEnumerable<ISymbol> StatedOriginals(ISymbol member) =>
-        member switch
-        {
-            IMethodSymbol method => method.ExplicitInterfaceImplementations
-                .Concat(
-                    new[] { method.OverriddenMethod, method.PartialDefinitionPart }
-                        .OfType<ISymbol>()
-                ),
-            IPropertySymbol property => property.ExplicitInterfaceImplementations
-                .Concat(
-                    new[] { property.OverriddenProperty }
-                        .OfType<ISymbol>()
-                ),
-            IEventSymbol happening => happening.ExplicitInterfaceImplementations
-                .Concat(
-                    new[] { happening.OverriddenEvent }
-                        .OfType<ISymbol>()
-                ),
-            _ => Enumerable.Empty<ISymbol>()
-        };
-
-    /// <summary>The interface members that the member implements under their own name, without stating them.</summary>
-    private static IEnumerable<ISymbol> ImplicitOriginals(ISymbol member) =>
-        member.ContainingType is { } type
-            ? type.AllInterfaces
-                .SelectMany(contract => contract.GetMembers(member.Name))
-                .Where(declared =>
-                    SymbolEqualityComparer.Default.Equals(
-                        type.FindImplementationForInterfaceMember(declared),
-                        member
-                    )
-                )
-            : Enumerable.Empty<ISymbol>();
 
     /// <summary>The parameters of a method or an indexer.</summary>
     private static IEnumerable<IParameterSymbol> Parameters(ISymbol member) =>

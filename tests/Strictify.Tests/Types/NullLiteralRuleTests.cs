@@ -36,6 +36,8 @@ public sealed class NullLiteralRuleTests
     [InlineData("bool Set(string name) => System.Environment.GetEnvironmentVariable(name) is not null;")]
     [InlineData("bool Set(string name) => System.Environment.GetEnvironmentVariable(name) != null;")]
     [InlineData("bool Set(string name) => null != System.Environment.GetEnvironmentVariable(name);")]
+    [InlineData("string Set(string name) => System.Environment.GetEnvironmentVariable(name) is null ? \"none\" : \"some\";")]
+    [InlineData("string Set(string name) => System.Environment.GetEnvironmentVariable(name) is { } value ? value : \"none\";")]
     [InlineData("bool Nested(System.Type type) => type.DeclaringType is not null;")]
     [InlineData("string Set(string name) => System.Environment.GetEnvironmentVariable(name) switch { null => \"\", var value => value };")]
     [InlineData("string Set(string name) { switch (System.Environment.GetEnvironmentVariable(name)) { case null: return \"\"; default: return name; } }")]
