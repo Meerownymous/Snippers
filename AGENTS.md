@@ -49,6 +49,7 @@ A rule is four new files, and no standing file changes:
 | `tests/Breaches/<ID>.cs` | code that breaks it |
 
 - Every rule warns with Tolerant, for `Strictify.globalconfig` sets the category that `RuleEnvelope` gives each one.
+  `STRICT1026` alone is silent there.
 - A rule reports a symbol at its `AuthoredLocation`. The compiler drops a report in a generated part of a class.
 - The third row of the page's table reads `| warning | error |`, or `| warning | warning |` for a rule that warns with
   Harsh. `package-check` holds the rule to it.

@@ -35,4 +35,6 @@ private static OneOf<Order, NoOrder> Parsed(Order? order) =>
 #pragma warning restore STRICT1016
 ```
 
+[The list of exceptions](STRICT1026.md) names the file.
+
 The signs `??` and `!` have rules of their own: [STRICT1023](STRICT1023.md) and [STRICT1024](STRICT1024.md).

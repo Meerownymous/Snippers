@@ -7,6 +7,16 @@
         <EditorConfigFiles Include="$(MSBuildThisFileDirectory)*.globalconfig" />
     </ItemGroup>
 
+    <!-- STRICT1026 holds the exceptions of Harsh to this list, which lies beside the project or above it. -->
+    <PropertyGroup>
+        <StrictifyPackageName>$(MSBuildThisFileName)</StrictifyPackageName>
+        <StrictifyExceptions>$([MSBuild]::GetPathOfFileAbove('strictify.exceptions', '$(MSBuildProjectDirectory)'))</StrictifyExceptions>
+    </PropertyGroup>
+    <ItemGroup>
+        <CompilerVisibleProperty Include="StrictifyPackageName" />
+        <AdditionalFiles Condition="'$(StrictifyExceptions)' != ''" Include="$(StrictifyExceptions)" />
+    </ItemGroup>
+
     <!--
       With Harsh an analyzer that did not load fails the build, for silence would look like code without a breach. All
       analyzers share these codes, so a broken one from another package fails the build as well. Tolerant promises a

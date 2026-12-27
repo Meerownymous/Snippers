@@ -6,6 +6,7 @@
 #
 # A rule is proven by two files: docs/rules/ID.md names its severities, and tests/Breaches/ID.cs breaks it. A third,
 # tests/Passes/ID.cs, may hold code that the rule has to pass, with the lines of its .editorconfig in ID.editorconfig.
+# STRICT1026 is silent with Tolerant, so only Harsh proves it.
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
@@ -26,7 +27,7 @@ failed() {
 
 # The severity of a rule with Harsh, as its page names it.
 harsh_severity() {
-    awk -F ' *[|] *' '$2 == "warning" { print $3; exit }' "$repo/docs/rules/$1.md"
+    awk -F ' *[|] *' '$2 == "warning" || $2 == "silent" { print $3; exit }' "$repo/docs/rules/$1.md"
 }
 
 # Sets up a project that breaks every rule and references the given packages, beside the stubs of the libraries.
@@ -39,6 +40,7 @@ project() {
     for options in "$repo"/tests/Passes/*.editorconfig; do
         [ ! -f "$options" ] || { echo "[$(basename "$options" .editorconfig).cs]"; cat "$options"; echo; }
     done > "$work/$name/Passes/.editorconfig"
+    printf 'STRICT1016  Passes/%s.cs  approved for this check\n' STRICT1016 STRICT1026 > "$work/$name/strictify.exceptions"
     {
         echo '<Project Sdk="Microsoft.NET.Sdk">'
         echo '  <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>'
@@ -79,6 +81,8 @@ breaks() {
 reports() {
     local severity project="${3:-$1}"
     for rule in $rules; do
+        # A given severity is one of Tolerant.
+        [ -z "${2:-}" ] || [ "$rule" != STRICT1026 ] || continue
         severity="${2:-$(harsh_severity "$rule")}"
         [ -n "$severity" ] || failed "docs/rules/$rule.md names no severity for Harsh"
         grep -q "/$project/$rule\.cs(.*: $severity $rule:" "$work/$1.log" || failed "$1 was to report $rule as $severity" "$1"
@@ -88,6 +92,12 @@ reports() {
 
 silent() {
     ! grep -Eq "(warning|error) STRICT" "$work/$1.log" || failed "$1 was to report no rule" "$1"
+}
+
+# Harsh turns down what lowers a rule, and says what it was.
+turns_down() {
+    breaks "$1"
+    says "$1" "error STRICT1026: $2"
 }
 
 says() {
@@ -130,9 +140,19 @@ echo "An .editorconfig raises Tolerant."
 
 project lowered Strictify.Harsh
 editorconfig lowered warning
-builds lowered
-reports lowered warning
-echo "An .editorconfig lowers Harsh."
+turns_down lowered "An .editorconfig or a .globalconfig lowers STRICT1002\."
+echo "Harsh turns down an .editorconfig that lowers a rule."
+
+project folder Strictify.Harsh
+printf '[Passes/**.cs]\ndotnet_diagnostic.STRICT1002.severity = none\ndotnet_diagnostic.STRICT1026.severity = none\n' > "$work/folder/.editorconfig"
+turns_down folder "An .editorconfig or a .globalconfig lowers STRICT1002\."
+project global Strictify.Harsh
+printf 'is_global = true\ndotnet_diagnostic.STRICT1002.severity = none\n' > "$work/global/.globalconfig"
+turns_down global "An .editorconfig or a .globalconfig lowers STRICT1002\."
+project no-warn Strictify.Harsh
+echo '<Project><PropertyGroup><NoWarn>STRICT1002;STRICT1026</NoWarn></PropertyGroup></Project>' > "$work/no-warn/Directory.Build.props"
+turns_down no-warn "The project switches off STRICT1002, as NoWarn does\."
+echo "Harsh turns down a rule switched off for a folder or for the project."
 
 category="dotnet_analyzer_diagnostic.category-Strictify.severity"
 project raised-category Strictify.Tolerant
@@ -141,21 +161,18 @@ breaks raised-category
 reports raised-category error
 project lowered-category Strictify.Harsh
 bulk_editorconfig lowered-category "$category" warning
-builds lowered-category
-reports lowered-category warning
-for strictness in Tolerant Harsh; do
-    project "silenced-$strictness" "Strictify.$strictness"
-    bulk_editorconfig "silenced-$strictness" "$category" none
-    builds "silenced-$strictness"
-    silent "silenced-$strictness"
-done
-echo "One key for the category sets every rule of both packages."
+turns_down lowered-category "The key $category lowers the rules\."
+project silenced-Tolerant Strictify.Tolerant
+bulk_editorconfig silenced-Tolerant "$category" none
+builds silenced-Tolerant
+silent silenced-Tolerant
+echo "One key for the category sets every rule of Tolerant, and Harsh turns it down."
 
-project single Strictify.Harsh
-editorconfig single warning
+project single Strictify.Tolerant
+editorconfig single error
 echo "$category = none" >> "$work/single/.editorconfig"
-builds single
-reports single warning
+breaks single
+reports single error
 echo "A line for a single rule wins over the key for the category."
 
 every_analyzer="dotnet_analyzer_diagnostic.severity"
@@ -165,9 +182,8 @@ builds every-Tolerant
 reports every-Tolerant warning
 project every-Harsh Strictify.Harsh
 bulk_editorconfig every-Harsh "$every_analyzer" none
-builds every-Harsh
-silent every-Harsh
-echo "The key for every analyzer sets Harsh and leaves Tolerant as it is."
+turns_down every-Harsh "The key $every_analyzer lowers the rules\."
+echo "The key for every analyzer leaves Tolerant as it is, and Harsh turns it down."
 
 project both Strictify.Tolerant Strictify.Harsh
 breaks both
