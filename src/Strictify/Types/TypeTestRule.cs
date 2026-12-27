@@ -83,20 +83,10 @@ public sealed class TypeTestRule() : RuleEnvelope(
 
     /// <summary>Whether the test asks if the value of a OneOf holds the given case.</summary>
     private static bool AsksForACase(IOperation test, ITypeSymbol tested) =>
-        test switch
-        {
-            IIsTypeOperation check => ReadsTheCase(check.ValueOperand, tested),
-            { Parent: IPropertySubpatternOperation property } => ReadsTheCase(property.Member, tested),
-            { Parent: IIsPatternOperation check } => ReadsTheCase(check.Value, tested),
-            { Parent: ISwitchExpressionArmOperation { Parent: ISwitchExpressionOperation choice } } =>
-                ReadsTheCase(choice.Value, tested),
-            { Parent: IPatternCaseClauseOperation { Parent: ISwitchCaseOperation { Parent: ISwitchOperation choice } } } =>
-                ReadsTheCase(choice.Value, tested),
-            // A case may stand in an or, an and or a not.
-            { Parent: (INegatedPatternOperation or IBinaryPatternOperation) and { } combined } =>
-                AsksForACase(combined, tested),
-            _ => false
-        };
+        test is IIsTypeOperation check
+            ? ReadsTheCase(check.ValueOperand, tested)
+            : new MatchedValues(test)
+                .Any(value => ReadsTheCase(value, tested));
 
     /// <summary>Whether the operation reads the value of a OneOf that names the given case.</summary>
     private static bool ReadsTheCase(IOperation read, ITypeSymbol tested) =>

@@ -17,6 +17,6 @@ public string Title(OneOf<Post, NoPost> answer) =>
     answer.Match(post => post.Title, _ => "Untitled");
 ```
 
-Where a library hands you a null, one statement replaces it. [STRICT1016](STRICT1016.md) shows how to mark it.
+Where a library hands you a null, one expression replaces it. [STRICT1016](STRICT1016.md) shows how.
 
 A `!` in front of a condition and a `!=` are other signs, and pass.
