@@ -119,7 +119,7 @@ Each rule has a page with its reason, an example and its severities:
 
 | Ids | Group |
 | --- | --- |
-| `STRICT1001` to `STRICT1024` | types, null, casts and reflection |
+| `STRICT1001` to `STRICT1025` | types, null, casts and reflection |
 | `STRICT2001` to `STRICT2006` | layout |
 | `STRICT3001`, `STRICT3002` | flow |
 | `STRICT4001` to `STRICT4010` | names and doc comments |

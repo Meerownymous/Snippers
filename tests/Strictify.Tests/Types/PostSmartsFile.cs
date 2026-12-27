@@ -1,0 +1,48 @@
+using System.Collections;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+
+namespace Strictify.Tests.Types;
+
+/// <summary>A file with a static class that holds the given methods, beside posts to extend.</summary>
+public sealed class PostSmartsFile(string methods) : IEnumerable<SyntaxTree>
+{
+    public IEnumerator<SyntaxTree> GetEnumerator() =>
+        Enumerable.Repeat(
+            CSharpSyntaxTree.ParseText(
+                $$"""
+                using System;
+                using System.Collections.Generic;
+                using System.Linq;
+                using System.Threading.Tasks;
+
+                interface IPosts { string Post(int id); IPosts With(IPosts others); }
+                class GivenPosts(string post) : IPosts { public IPosts With(IPosts others) => others; public string Post(int id) => post; }
+                class CachedPosts(IPosts posts) : IPosts { public IPosts With(IPosts others) => others; public string Post(int id) => posts.Post(id); }
+                class AsPosts(Func<int, string> post) : IPosts { public IPosts With(IPosts others) => others; public string Post(int id) => post(id); }
+                class JoinedPosts(params IPosts[] posts) : IPosts { public IPosts With(IPosts others) => others; public string Post(int id) => posts[0].Post(id); }
+                class AreMany(IPosts posts, int limit, string name) { public bool Holds() => limit > 0; }
+
+                class Page
+                {
+                    public const string TITLE = "Posts";
+                    public static readonly string Nobody = "nobody";
+                    public IPosts Posts;
+                    public string Title { get; set; }
+                    public string Author { get; set; }
+                }
+
+                static class CachedSmarts
+                {
+                    public static IPosts Cached(this IPosts posts) => new CachedPosts(posts);
+                }
+
+                static class PostSmarts { {{methods}} }
+                """,
+                path: "Snippet.cs"
+            ),
+            1
+        ).GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+}

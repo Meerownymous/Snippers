@@ -82,7 +82,8 @@ A part that serves several folders lies in `src/Strictify` itself. A part of one
 | `new ImplementsByItself(type, contract)` | whether the class itself declares the interface, whatever its type arguments |
 | `new Lineage(type)` | a class and its base classes, nearest first |
 
-- A smart answers through one object that wears `FactEnvelope` or `ScalarEnvelope<T>`, such as `IsTest` or `LineNumber`.
+- An answer is an object that wears `FactEnvelope` or `ScalarEnvelope<T>`, such as `IsTest` or `LineNumber`. New code asks
+  it directly, `new IsTest(member).Holds()`, for the smarts in the table are older than `STRICT1025`.
 - An option's key begins with `strictify.` and is written in small letters. The page of its rule explains it.
 - A test hands its options to `ReportedIds` or `ReportedDiagnostics` as the lines of an `.editorconfig`.
 - A project without a documentation file reads `///` as an ordinary comment. `DocumentationMode.None` shows it to a test.
