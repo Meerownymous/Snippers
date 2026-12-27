@@ -7,7 +7,7 @@
         <EditorConfigFiles Include="$(MSBuildThisFileDirectory)*.globalconfig" />
     </ItemGroup>
 
-    <!-- STRICT1026 holds the exceptions of Harsh to this list, which lies beside the project or above it. -->
+    <!-- STRICT1027 holds the exceptions of Harsh to this list, which lies beside the project or above it. -->
     <PropertyGroup>
         <StrictifyExceptions>$([MSBuild]::GetPathOfFileAbove('strictify.exceptions', '$(MSBuildProjectDirectory)'))</StrictifyExceptions>
     </PropertyGroup>

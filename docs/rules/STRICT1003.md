@@ -120,7 +120,7 @@ Some frameworks know a class by its base class or by a method of a certain name,
 - A middleware has a public `InvokeAsync`.
 
 The framework calls the public methods of such a class, so [STRICT1010](STRICT1010.md) reports each of them too. A pragma
-with the reason marks each class, and [the list of exceptions](STRICT1026.md) names its file:
+with the reason marks each class, and [the list of exceptions](STRICT1027.md) names its file:
 
 ```csharp
 // SignalR knows a hub by its base class alone.

@@ -17,14 +17,14 @@ public sealed class UnapprovedExceptionRuleTests
     [InlineData("[assembly: System.Diagnostics.CodeAnalysis.SuppressMessage(\"Strictify\", \"STRICT1016\")]")]
     public void Rule_ReportsAnUnapprovedException(string snippet) =>
         Assert.Equal(
-            ["STRICT1026"],
+            ["STRICT1027"],
             new HarshReportedIds(new UnapprovedExceptionRule(), snippet)
         );
 
     [Fact]
     public void Rule_ReportsEachRuleOfAPragma() =>
         Assert.Equal(
-            ["STRICT1026", "STRICT1026"],
+            ["STRICT1027", "STRICT1027"],
             new HarshReportedIds(
                 new UnapprovedExceptionRule(),
                 "#pragma warning disable STRICT1016, STRICT1022\npublic class Post { }"
@@ -37,7 +37,7 @@ public sealed class UnapprovedExceptionRuleTests
     [InlineData("dotnet_analyzer_diagnostic.category-Strictify.severity = warning")]
     public void Rule_ReportsAKeyThatLowersManyRules(string line) =>
         Assert.Equal(
-            ["STRICT1026"],
+            ["STRICT1027"],
             new HarshReportedIds(new UnapprovedExceptionRule(), "public class Post { }", line)
         );
 

@@ -6,7 +6,7 @@
 #
 # A rule is proven by two files: docs/rules/ID.md names its severities, and tests/Breaches/ID.cs breaks it. A third,
 # tests/Passes/ID.cs, may hold code that the rule has to pass, with the lines of its .editorconfig in ID.editorconfig.
-# STRICT1026 is silent with Tolerant, so only Harsh proves it.
+# STRICT1027 is silent with Tolerant, so only Harsh proves it.
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
@@ -40,7 +40,7 @@ project() {
     for options in "$repo"/tests/Passes/*.editorconfig; do
         [ ! -f "$options" ] || { echo "[$(basename "$options" .editorconfig).cs]"; cat "$options"; echo; }
     done > "$work/$name/Passes/.editorconfig"
-    printf 'STRICT1016  Passes/%s.cs  approved for this check\n' STRICT1016 STRICT1026 > "$work/$name/strictify.exceptions"
+    printf 'STRICT1016  Passes/%s.cs  approved for this check\n' STRICT1016 STRICT1027 > "$work/$name/strictify.exceptions"
     {
         echo '<Project Sdk="Microsoft.NET.Sdk">'
         echo '  <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>'
@@ -82,7 +82,7 @@ reports() {
     local severity project="${3:-$1}"
     for rule in $rules; do
         # A given severity is one of Tolerant.
-        [ -z "${2:-}" ] || [ "$rule" != STRICT1026 ] || continue
+        [ -z "${2:-}" ] || [ "$rule" != STRICT1027 ] || continue
         severity="${2:-$(harsh_severity "$rule")}"
         [ -n "$severity" ] || failed "docs/rules/$rule.md names no severity for Harsh"
         grep -q "/$project/$rule\.cs(.*: $severity $rule:" "$work/$1.log" || failed "$1 was to report $rule as $severity" "$1"
@@ -97,7 +97,7 @@ silent() {
 # Harsh turns down what lowers a rule, and says what it was.
 turns_down() {
     breaks "$1"
-    says "$1" "error STRICT1026: $2"
+    says "$1" "error STRICT1027: $2"
 }
 
 says() {
@@ -142,18 +142,18 @@ project lowered Strictify.Harsh
 editorconfig lowered warning
 breaks lowered
 for rule in $rules; do
-    says lowered "error STRICT1026: An .editorconfig or a .globalconfig sets $rule below error\."
+    says lowered "error STRICT1027: An .editorconfig or a .globalconfig sets $rule below error\."
 done
 echo "Harsh turns down an .editorconfig that lowers a rule."
 
 project folder Strictify.Harsh
-printf '[Passes/**.cs]\ndotnet_diagnostic.STRICT1002.severity = none\ndotnet_diagnostic.STRICT1026.severity = none\n' > "$work/folder/.editorconfig"
+printf '[Passes/**.cs]\ndotnet_diagnostic.STRICT1002.severity = none\ndotnet_diagnostic.STRICT1027.severity = none\n' > "$work/folder/.editorconfig"
 turns_down folder "An .editorconfig or a .globalconfig sets STRICT1002 below error\."
 project global Strictify.Harsh
 printf 'is_global = true\ndotnet_diagnostic.STRICT1002.severity = none\n' > "$work/global/.globalconfig"
 turns_down global "An .editorconfig or a .globalconfig sets STRICT1002 below error\."
 project no-warn Strictify.Harsh
-echo '<Project><PropertyGroup><NoWarn>STRICT1002;STRICT1026</NoWarn></PropertyGroup></Project>' > "$work/no-warn/Directory.Build.props"
+echo '<Project><PropertyGroup><NoWarn>STRICT1002;STRICT1027</NoWarn></PropertyGroup></Project>' > "$work/no-warn/Directory.Build.props"
 turns_down no-warn "The project sets STRICT1002 below error, as NoWarn does\."
 echo "Harsh turns down a rule switched off for a folder or for the project."
 
@@ -162,7 +162,7 @@ project unapproved Strictify.Harsh
 printf '%s\n' "STRICT1016  Passes/STRICT1016.cs" "STRICT1016  Passes  reason" "STRICT1016  STRICT1016.cs  reason" \
     "STRICT1002  Passes/STRICT1016.cs  reason" > "$work/unapproved/strictify.exceptions"
 breaks unapproved
-says unapproved "/Passes/STRICT1016\.cs(.*: error STRICT1026: A pragma switches off STRICT1016 here\."
+says unapproved "/Passes/STRICT1016\.cs(.*: error STRICT1027: A pragma switches off STRICT1016 here\."
 project unrun Strictify.Harsh
 echo '<Project><PropertyGroup><RunAnalyzers>false</RunAnalyzers></PropertyGroup></Project>' > "$work/unrun/Directory.Build.props"
 breaks unrun

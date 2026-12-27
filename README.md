@@ -64,7 +64,7 @@ STRICT1016  src/Shop/ParsedOrder.cs  System.Text.Json answers null
 ```
 
 A pragma holds in a file that the list names. Any other one fails the build, and so does a rule that `NoWarn` or an
-`.editorconfig` sets below `error`. No line covers a folder. What the rule cannot see is on its page: [STRICT1026](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1026.md).
+`.editorconfig` sets below `error`. No line covers a folder. What the rule cannot see is on its page: [STRICT1027](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1027.md).
 
 ## A project names its own words
 
@@ -129,7 +129,7 @@ Each rule has a page with its reason, an example and its severities:
 
 | Ids | Group |
 | --- | --- |
-| `STRICT1001` to `STRICT1026` | types, null, casts, reflection and exceptions |
+| `STRICT1001` to `STRICT1027` | types, null, casts, reflection and exceptions |
 | `STRICT2001` to `STRICT2006` | layout |
 | `STRICT3001`, `STRICT3002` | flow |
 | `STRICT4001` to `STRICT4010` | names and doc comments |

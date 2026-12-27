@@ -45,7 +45,7 @@ Some frameworks find the members of a class by their names or attributes, and no
 | a middleware | a public `InvokeAsync` |
 
 Most of them have no interface at all, so [STRICT1003](STRICT1003.md) reports them too. A pragma with the reason marks
-each class, and [the list of exceptions](STRICT1026.md) names its file:
+each class, and [the list of exceptions](STRICT1027.md) names its file:
 
 ```csharp
 // ASP.NET Core calls each action by its public method.

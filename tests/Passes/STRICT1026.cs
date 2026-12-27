@@ -1,9 +1,10 @@
+#nullable enable
+using System.Collections.Generic;
+
 namespace Passes.STRICT1026;
 
-// The list of the project names this file.
-#pragma warning disable STRICT1016
-public sealed class Post
+public sealed class TitleOrder : IComparer<string>
 {
-    public string Title() => null;
+    // The interface of the SDK gives the signature.
+    public int Compare(string? x, string? y) => string.CompareOrdinal(x, y);
 }
-#pragma warning restore STRICT1016

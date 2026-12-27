@@ -49,10 +49,10 @@ A rule is four new files, and no standing file changes:
 | `tests/Breaches/<ID>.cs` | code that breaks it |
 
 - Every rule warns with Tolerant, for `Strictify.globalconfig` sets the category that `RuleEnvelope` gives each one.
-  `STRICT1026` alone is silent there.
+  `STRICT1027` alone is silent there.
 - A rule reports a symbol at its `AuthoredLocation`. The compiler drops a report in a generated part of a class.
 - The third row of the page's table reads `| warning | error |`, or `| warning | warning |` for a rule that warns with
-  Harsh. `STRICT1026` has `| silent | error |`. `package-check` holds the rule to it.
+  Harsh. `STRICT1027` has `| silent | error |`. `package-check` holds the rule to it.
 - `Rules_PassTheExamplesThatFollowThem` holds the code of every page to all rules, less what stands under
   `// Breaks the rule`.
 - All breach files compile together, so the types of each have a namespace of their own.
@@ -81,6 +81,7 @@ A part that serves several folders lies in `src/Strictify` itself. A part of one
 | `trivia.IsDocComment()` | whether it is a doc comment, in a project without a documentation file too |
 | `new IsEnvelopeOf(type, contract)` | whether the class is the envelope of the interface |
 | `new ImplementsByItself(type, contract)` | whether the class itself declares the interface, whatever its type arguments |
+| `new OriginalMembers(member)` | the members it overrides, implements or completes |
 | `new Lineage(type)` | a class and its base classes, nearest first |
 
 - An answer is an object that wears `FactEnvelope` or `ScalarEnvelope<T>`, such as `IsTest` or `LineNumber`. New code asks
@@ -95,6 +96,9 @@ A part that serves several folders lies in `src/Strictify` itself. A part of one
 The maintainer tags a commit of `main` with the version, such as `0.1.0-preview.1`, and pushes the tag. That starts the
 workflow `publish`, which repeats the tests and the check. NuGet takes each version once, so every release needs a new
 tag.
+
+NuGet can take an hour to show a new version. The workflow also attaches both packages to the GitHub release of the tag.
+Download them into a folder, and `dotnet restore -p:RestoreAdditionalProjectSources=<folder>` finds them there.
 
 The workflow stores no key, for nuget.org trusts it through a policy under Trusted Publishing. The policy names the
 owner `Meerownymous`, the repository `Strictify` and the workflow file `publish.yml`. The repository secret `NUGET_USER`

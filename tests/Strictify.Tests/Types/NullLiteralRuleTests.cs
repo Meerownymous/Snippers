@@ -32,6 +32,57 @@ public sealed class NullLiteralRuleTests
             new ReportedIds(new NullLiteralRule(), snippet)
         );
 
+    [Theory]
+    [InlineData("bool Set(string name) => System.Environment.GetEnvironmentVariable(name) is not null;")]
+    [InlineData("bool Set(string name) => System.Environment.GetEnvironmentVariable(name) != null;")]
+    [InlineData("bool Set(string name) => null != System.Environment.GetEnvironmentVariable(name);")]
+    [InlineData("string Set(string name) => System.Environment.GetEnvironmentVariable(name) is null ? \"none\" : \"some\";")]
+    [InlineData("string Set(string name) => System.Environment.GetEnvironmentVariable(name) is { } value ? value : \"none\";")]
+    [InlineData("bool Nested(System.Type type) => type.DeclaringType is not null;")]
+    [InlineData("string Set(string name) => System.Environment.GetEnvironmentVariable(name) switch { null => \"\", var value => value };")]
+    [InlineData("string Set(string name) { switch (System.Environment.GetEnvironmentVariable(name)) { case null: return \"\"; default: return name; } }")]
+    [InlineData("bool Bare(System.Exception failure) => failure is { InnerException: null };")]
+    [InlineData("bool Bare(System.Exception failure) => failure is { InnerException: null or { InnerException: null } };")]
+    [InlineData("bool Undated(System.Net.Http.Headers.HttpContentHeaders headers) => headers.LastModified == null;")]
+    [InlineData("async System.Threading.Tasks.Task<bool> Ended(System.IO.TextReader reader) => await reader.ReadLineAsync() is null;")]
+    [InlineData("void Clear(string name) => System.Environment.SetEnvironmentVariable(name, null);")]
+    [InlineData("System.Exception Failure() => new System.Exception(\"gone\", null);")]
+    [InlineData("[System.Obsolete(null)] void Clear() { }")]
+    [InlineData("void Clear(System.Net.Http.HttpClient client) => client.BaseAddress = null;")]
+    public void Rule_PassesTheNullThatMeetsAThirdPartyApiAtOnce(string member) =>
+        Assert.Empty(
+            new ReportedIds(new NullLiteralRule(), $"public class Post {{ {member} }}")
+        );
+
+    [Theory]
+    [InlineData("bool Unknown(string[] titles) => System.Linq.Enumerable.FirstOrDefault(titles) is null;")]
+    [InlineData("bool Unknown(System.Collections.Generic.Dictionary<string, string> titles) => titles[\"first\"] == null;")]
+    [InlineData("async System.Threading.Tasks.Task<bool> Unknown(System.Threading.Tasks.Task<string> title) => await title is null;")]
+    [InlineData("void Add(System.Collections.Generic.List<string> titles) => titles.Add(null);")]
+    [InlineData("bool Unknown(string title) => ReferenceEquals(title, null);")]
+    [InlineData("bool Unknown(string title) => Equals(title, null);")]
+    [InlineData("bool Unknown(string name) { var value = System.Environment.GetEnvironmentVariable(name); return value is null; }")]
+    [InlineData("string Set(string name) => System.Environment.GetEnvironmentVariable(name) is { } value ? value : null;")]
+    [InlineData("bool Trimmed(string title) => title.Trim() is null;")]
+    [InlineData("void Rename(string title) { } void Clear() => Rename(null);")]
+    [InlineData("string Title { get; set; } void Clear() => Title = null;")]
+    public void Rule_ReportsTheNullWhoseThirdPartyApiIsNotInSight(string member) =>
+        Assert.Equal(
+            ["STRICT1016"],
+            new ReportedIds(new NullLiteralRule(), $"public class Post {{ {member} }}")
+        );
+
+    [Fact]
+    public void Rule_ReportsTheNullOfAnotherProjectOfTheCode() =>
+        Assert.Equal(
+            ["STRICT1016"],
+            new ReportedIds(
+                new NullLiteralRule(),
+                "public class Post { public bool Set(string name) => System.Environment.GetEnvironmentVariable(name) is null; }",
+                "build_property.StrictifyProjects = System.Private.CoreLib, System.Runtime.Extensions, System.Runtime"
+            )
+        );
+
     [Fact]
     public void Rule_PassesTheBorderOfAThirdPartyApiMarkedByAPragma() =>
         Assert.Empty(
@@ -40,9 +91,9 @@ public sealed class NullLiteralRuleTests
                 """
                 public class Post
                 {
-                    // System.Text.Json marks a property without a getter with null.
+                    // System.Text.Json answers null for the JSON literal null.
                     #pragma warning disable STRICT1016
-                    public bool Readable(System.Text.Json.Serialization.Metadata.JsonPropertyInfo member) => member.Get is not null;
+                    public bool Untitled(string json) => System.Text.Json.JsonSerializer.Deserialize<string>(json) is null;
                     #pragma warning restore STRICT1016
                 }
                 """

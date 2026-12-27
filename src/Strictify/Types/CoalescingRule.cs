@@ -9,7 +9,7 @@ namespace Strictify.Types;
 public sealed class CoalescingRule() : RuleEnvelope(
     "STRICT1023",
     "No ?? stands in for a missing value",
-    "Drop the '{0}', for it hides a null in place of handling it. Answer a missing value with a OneOf where the value comes from.",
+    "Drop the '{0}', for it hides a null in place of handling it. Name the missing case where the value comes from, with a OneOf for example.",
     DiagnosticSeverity.Error,
     (context, descriptor) =>
     {

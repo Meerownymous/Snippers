@@ -11,7 +11,7 @@ namespace Strictify.Approval;
 /// <summary>A rule that reports what switches a rule off without approval.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class UnapprovedExceptionRule() : RuleEnvelope(
-    "STRICT1026",
+    "STRICT1027",
     "An exception to a rule is approved",
     "{0} Follow the rule. An exception holds for one file, and the maintainer approves it in strictify.exceptions.",
     DiagnosticSeverity.Error,

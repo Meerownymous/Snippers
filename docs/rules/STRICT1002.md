@@ -27,7 +27,7 @@ They are plumbing of the language and say nothing about a role:
 ## Two interfaces at the border of a third-party API
 
 Some libraries ask one object for two of their interfaces, and offer no other way. The class stays at that border and
-does nothing else. A pragma marks it, a comment names the API, and [the list of exceptions](STRICT1026.md) names the file:
+does nothing else. A pragma marks it, a comment names the API, and [the list of exceptions](STRICT1027.md) names the file:
 
 ```csharp
 // Marten asks the operation itself to translate its failure,

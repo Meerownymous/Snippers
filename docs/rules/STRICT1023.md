@@ -19,5 +19,5 @@ public string Title(OneOf<Post, NoPost> answer) =>
     answer.Match(post => post.Title, _ => "Untitled");
 ```
 
-Where a library hands you a null, one statement replaces it. [STRICT1016](STRICT1016.md) shows how to mark it. That
-statement compares with `null` and needs no `??`.
+Where a library hands you a null, one expression replaces it, and [STRICT1016](STRICT1016.md) shows how. It compares with
+`null` and needs no `??`.
