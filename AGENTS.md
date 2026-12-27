@@ -96,6 +96,9 @@ The maintainer tags a commit of `main` with the version, such as `0.1.0-preview.
 workflow `publish`, which repeats the tests and the check. NuGet takes each version once, so every release needs a new
 tag.
 
+NuGet can take an hour to show a new version. The workflow also attaches both packages to the GitHub release of the tag.
+Download them into a folder, and `dotnet restore -p:RestoreAdditionalProjectSources=<folder>` finds them there.
+
 The workflow stores no key, for nuget.org trusts it through a policy under Trusted Publishing. The policy names the
 owner `Meerownymous`, the repository `Strictify` and the workflow file `publish.yml`. The repository secret `NUGET_USER`
 holds the profile name of the nuget.org account that owns the policy.

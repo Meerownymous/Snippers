@@ -6,7 +6,8 @@ on:
     tags: ['[0-9]*']
 
 permissions:
-  contents: read
+  # The workflow creates the release of the tag.
+  contents: write
   # nuget.org trusts this workflow by its identity token, so no lasting key is stored.
   id-token: write
 
@@ -37,3 +38,13 @@ jobs:
       - run: dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+
+      # NuGet shows a new version up to an hour later, and the release has the packages at once.
+      # A second run keeps the packages of the first one.
+      - run: >
+          gh release view "$VERSION" ||
+          gh release create "$VERSION" artifacts/*.nupkg --verify-tag --title "$VERSION" --generate-notes $PRERELEASE
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ github.ref_name }}
+          PRERELEASE: ${{ contains(github.ref_name, '-') && '--prerelease' || '' }}
