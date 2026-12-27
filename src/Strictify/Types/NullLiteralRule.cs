@@ -9,7 +9,7 @@ namespace Strictify.Types;
 public sealed class NullLiteralRule() : RuleEnvelope(
     "STRICT1016",
     "The code holds no null",
-    "Answer a missing value with a OneOf in place of 'null'. Where a third-party API needs null, name that API in a comment and wrap the one statement in '#pragma warning disable STRICT1016'.",
+    "Answer a missing value with a OneOf in place of 'null'. Where a third-party API needs null, wrap the one statement in '#pragma warning disable STRICT1016', name that API in a comment and ask the maintainer to approve the file in strictify.exceptions.",
     DiagnosticSeverity.Error,
     (context, descriptor) => context.RegisterSyntaxNodeAction(
         literal => Report(literal, descriptor),

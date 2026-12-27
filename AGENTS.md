@@ -52,7 +52,7 @@ A rule is four new files, and no standing file changes:
   `STRICT1026` alone is silent there.
 - A rule reports a symbol at its `AuthoredLocation`. The compiler drops a report in a generated part of a class.
 - The third row of the page's table reads `| warning | error |`, or `| warning | warning |` for a rule that warns with
-  Harsh. `package-check` holds the rule to it.
+  Harsh. `STRICT1026` has `| silent | error |`. `package-check` holds the rule to it.
 - `Rules_PassTheExamplesThatFollowThem` holds the code of every page to all rules, less what stands under
   `// Breaks the rule`.
 - All breach files compile together, so the types of each have a namespace of their own.

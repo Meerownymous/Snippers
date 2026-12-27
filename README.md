@@ -56,7 +56,7 @@ The key for every analyzer, `dotnet_analyzer_diagnostic.severity`, leaves Tolera
 
 ## Harsh takes an exception from a list alone
 
-As a maintainer, I want to approve each exception, so that nobody switches a rule off beside me.
+As a maintainer, I want to approve each exception, so that no rule is off without my word.
 
 ```text
 # strictify.exceptions
@@ -64,7 +64,7 @@ STRICT1016  src/Shop/ParsedOrder.cs  System.Text.Json answers null
 ```
 
 A pragma holds in a file that the list names. Any other one fails the build, and so does a rule that `NoWarn` or an
-`.editorconfig` lowers. No exception covers a folder: [STRICT1026](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1026.md).
+`.editorconfig` sets below `error`. No line covers a folder. What the rule cannot see is on its page: [STRICT1026](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1026.md).
 
 ## A project names its own words
 

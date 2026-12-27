@@ -14,7 +14,8 @@ public abstract class RuleEnvelope(DiagnosticDescriptor descriptor, Action<Analy
         string title,
         string message,
         DiagnosticSeverity harshSeverity,
-        Action<AnalysisContext, DiagnosticDescriptor> registration
+        Action<AnalysisContext, DiagnosticDescriptor> registration,
+        params string[] customTags
     ) : this(
         new DiagnosticDescriptor(
             id,
@@ -23,7 +24,8 @@ public abstract class RuleEnvelope(DiagnosticDescriptor descriptor, Action<Analy
             "Strictify",
             harshSeverity,
             isEnabledByDefault: true,
-            helpLinkUri: $"https://github.com/Meerownymous/Strictify/blob/main/docs/rules/{id}.md"
+            helpLinkUri: $"https://github.com/Meerownymous/Strictify/blob/main/docs/rules/{id}.md",
+            customTags: customTags
         ),
         registration
     )
