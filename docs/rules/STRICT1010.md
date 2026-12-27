@@ -44,11 +44,11 @@ Some frameworks find the members of a class by their names or attributes, and no
 | a component of Blazor | a public property for each `[Parameter]` |
 | a middleware | a public `InvokeAsync` |
 
-Most of them have no interface at all, so [STRICT1003](STRICT1003.md) reports them too. We keep these classes in folders
-of their own and switch both rules off there, in the `.editorconfig` of the project:
+Most of them have no interface at all, so [STRICT1003](STRICT1003.md) reports them too. A pragma with the reason marks
+each class, and [the list of exceptions](STRICT1027.md) names its file:
 
-```ini
-[{Controllers,Hubs,Middleware}/**.cs]
-dotnet_diagnostic.STRICT1003.severity = none
-dotnet_diagnostic.STRICT1010.severity = none
+```csharp
+// ASP.NET Core calls each action by its public method.
+#pragma warning disable STRICT1003, STRICT1010
+public sealed class OrderController : ControllerBase
 ```

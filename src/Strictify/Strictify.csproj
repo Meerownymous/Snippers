@@ -12,7 +12,7 @@
     <PropertyGroup>
         <Strictness Condition="'$(Strictness)' == ''">Harsh</Strictness>
         <PackageId>Strictify.$(Strictness)</PackageId>
-        <Description Condition="'$(Strictness)' == 'Harsh'">Design rules for C# that fail the build. A project's .editorconfig sets each rule to another severity. Strictify.Tolerant holds the same rules and warns.</Description>
+        <Description Condition="'$(Strictness)' == 'Harsh'">Design rules for C# that fail the build. A project lists each exception in a file. Strictify.Tolerant holds the same rules and warns.</Description>
         <Description Condition="'$(Strictness)' == 'Tolerant'">Design rules for C# that warn while the code compiles. A project's .editorconfig sets each rule to another severity. Strictify.Harsh holds the same rules and fails the build.</Description>
         <Authors>Meerownymous</Authors>
         <PackageTags>analyzer;roslyn;csharp;design-rules;code-quality;object-oriented</PackageTags>

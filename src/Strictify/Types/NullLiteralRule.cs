@@ -9,7 +9,7 @@ namespace Strictify.Types;
 public sealed class NullLiteralRule() : RuleEnvelope(
     "STRICT1016",
     "The code holds no null",
-    "Name the missing case in place of 'null', with a OneOf for example. Turn the null of a third-party API into that case in the expression that calls it. Where the rule does not see the API, name it in a comment and wrap the one statement in '#pragma warning disable STRICT1016'.",
+    "Name the missing case in place of 'null', with a OneOf for example. Turn the null of a third-party API into that case in the expression that calls it. Where the rule does not see the API, name it in a comment, wrap the one statement in '#pragma warning disable STRICT1016' and ask the maintainer to approve the file in strictify.exceptions.",
     DiagnosticSeverity.Error,
     (context, descriptor) => context.RegisterSyntaxNodeAction(
         literal => Report(literal, descriptor),

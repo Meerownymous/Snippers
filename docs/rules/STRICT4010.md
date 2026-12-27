@@ -56,5 +56,4 @@ base class, for a base class would bring work of its own. An envelope that inher
 ## A base class of a framework
 
 Some frameworks offer a base class and no interface, as .NET does with `Stream`. A class over it that hands calls on is
-no envelope of ours, and another name says so: `ForwardingStream`. If we want to keep the name, we switch the rule off
-for that file in the `.editorconfig`.
+no envelope of ours, and another name says so: `ForwardingStream`.

@@ -48,6 +48,49 @@ public sealed class ClassArgumentRuleTests
             new ReportedIds(new ClassArgumentRule(), snippet)
         );
 
+    [Theory]
+    [InlineData("public sealed record NoTerms<TQuery>;", "NoTerms<RamPost>")]
+    [InlineData("public interface IFixtureOf<T> { }", "IFixtureOf<RamPost>")]
+    [InlineData("public interface ILog<T> { void Write(string line); }", "ILog<RamPost>")]
+    [InlineData("public sealed record Pair<TName, T>(T Value);", "Pair<RamPost, string>")]
+    [InlineData("public sealed record NoTerms<TQuery>;", "System.Collections.Generic.List<NoTerms<RamPost>>")]
+    public void Rule_PassesAClassThatOnlyNames(string generic, string type) =>
+        Assert.Empty(
+            new ReportedIds(
+                new ClassArgumentRule(),
+                $"public sealed class RamPost {{ }} {generic} public sealed class Posts {{ public {type} All() => throw new System.Exception(); }}"
+            )
+        );
+
+    [Theory]
+    [InlineData("public sealed record Pair<TName, T>(T Value);", "Pair<string, RamPost>")]
+    [InlineData("public interface IBox<T> { T Value(); }", "IBox<RamPost>")]
+    [InlineData("public interface IBox<T> { void Put(T[] values); }", "IBox<RamPost>")]
+    [InlineData("public interface IBox<T> { System.Collections.Generic.List<T> Values { get; } }", "IBox<RamPost>")]
+    [InlineData("public interface IBox<T> { event System.Action<T> Filled; }", "IBox<RamPost>")]
+    [InlineData("public sealed class Box<T> { private readonly T value; }", "Box<RamPost>")]
+    [InlineData("public sealed class Box<T> where T : new() { }", "Box<RamPost>")]
+    [InlineData("public sealed class Box<T> : System.Collections.Generic.List<T> { }", "Box<RamPost>")]
+    [InlineData("public interface IBox<T> : System.Collections.Generic.IEnumerable<T> { }", "IBox<RamPost>")]
+    public void Rule_ReportsAClassWhoseValueIsHeld(string generic, string type) =>
+        Assert.Contains(
+            "STRICT1019",
+            new ReportedIds(
+                new ClassArgumentRule(),
+                $"public sealed class RamPost {{ }} {generic} public sealed class Posts {{ public {type} All() => throw new System.Exception(); }}"
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsTheClassThatAMethodIsMadeFor() =>
+        Assert.Equal(
+            ["STRICT1019"],
+            new ReportedIds(
+                new ClassArgumentRule(),
+                "public sealed class RamPost { } public sealed class Posts { public void Register<T>() { } public void All() => Register<RamPost>(); }"
+            )
+        );
+
     [Fact]
     public void Rule_PassesAClassInADocComment() =>
         Assert.Empty(

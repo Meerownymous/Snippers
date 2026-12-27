@@ -23,13 +23,18 @@ public List<IPost> Drafts() => drafts;
 
 A class of a project that you reference belongs to your code, so the rule reports it.
 
-## A library that asks for the class
+## A class that only names
 
-Some libraries want the class itself, as `ILogger<FilePosts>` does. A pragma with the reason marks that place:
+A class may stand where the generic type has no value of it. Nothing there could be swapped, for the class serves as a
+name alone:
 
 ```csharp
-// The logger names its entries after the class.
-#pragma warning disable STRICT1019
-public sealed class FilePosts(ILogger<FilePosts> log) : IPosts;
-#pragma warning restore STRICT1019
+public sealed record NoTerms<TQuery>;
+
+// Follows it: the name tells one query's terms from another's
+public NoTerms<AllPostsQuery> Terms() => new();
 ```
+
+The rule reads what the generic type declares: its fields, its members, its base class and its interfaces. A constraint
+such as `where T : new()` counts as a use. `ILogger<FilePosts>` and `IClassFixture<Database>` pass, for neither declares
+a member of its type parameter. A type argument of a method is always reported.

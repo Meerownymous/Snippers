@@ -28,6 +28,7 @@ public sealed class ClassArgumentRule() : RuleEnvelope(
             if (context.SemanticModel.GetTypeInfo(argument).Type is { TypeKind: TypeKind.Class, IsRecord: false } type &&
                 type.ContainingAssembly.IsOfTheCode(context.Compilation, context.Options) &&
                 !IsNamedByItself(type, argument, context.ContainingSymbol) &&
+                !IsNameAlone(list, argument, context) &&
                 !IsClassByLaw(type)
             )
                 context.ReportDiagnostic(
@@ -46,6 +47,18 @@ public sealed class ClassArgumentRule() : RuleEnvelope(
         && declaration is { } holder
         && new[] { holder, holder.ContainingType }
             .Contains(type, SymbolEqualityComparer.Default);
+
+    /// <summary>Whether the type that takes the argument has no value of it, so there is nothing to swap.</summary>
+    private static bool IsNameAlone(TypeArgumentListSyntax list, TypeSyntax argument, SyntaxNodeAnalysisContext context) =>
+        list.Parent is GenericNameSyntax taker
+        && context.SemanticModel.GetSymbolInfo(taker, context.CancellationToken).Symbol is INamedTypeSymbol
+        {
+            OriginalDefinition: { } generic
+        }
+        && generic.TypeParameters
+            .Skip(list.Arguments.IndexOf(argument))
+            .Take(1)
+            .Any(parameter => new IsWithoutValue(parameter, generic).Holds());
 
     /// <summary>Whether the language asks for a base class, so no interface and no record can stand in.</summary>
     private static bool IsClassByLaw(ITypeSymbol type) =>

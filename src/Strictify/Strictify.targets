@@ -7,6 +7,15 @@
         <EditorConfigFiles Include="$(MSBuildThisFileDirectory)*.globalconfig" />
     </ItemGroup>
 
+    <!-- STRICT1027 holds the exceptions of Harsh to this list, which lies beside the project or above it. -->
+    <PropertyGroup>
+        <StrictifyExceptions>$([MSBuild]::GetPathOfFileAbove('strictify.exceptions', '$(MSBuildProjectDirectory)'))</StrictifyExceptions>
+    </PropertyGroup>
+    <ItemGroup>
+        <CompilerVisibleProperty Include="StrictifyPackageName" />
+        <AdditionalFiles Condition="'$(StrictifyExceptions)' != ''" Include="$(StrictifyExceptions)" />
+    </ItemGroup>
+
     <!--
       With Harsh an analyzer that did not load fails the build, for silence would look like code without a breach. All
       analyzers share these codes, so a broken one from another package fails the build as well. Tolerant promises a
@@ -31,8 +40,17 @@
             <StrictifyProject Include="@(ReferencePath->WithMetadataValue('ReferenceSourceTarget', 'ProjectReference')->'%(Filename)')" />
         </ItemGroup>
         <PropertyGroup>
+            <StrictifyPackageName>$(MSBuildThisFileName)</StrictifyPackageName>
             <StrictifyProjects>@(StrictifyProject, ',')</StrictifyProjects>
         </PropertyGroup>
+    </Target>
+
+    <!-- A build without analyzers would look like code without a breach. -->
+    <Target Name="RunStrictify"
+            BeforeTargets="CoreCompile"
+            Condition="'$(MSBuildThisFileName)' == 'Strictify.Harsh' And ('$(RunAnalyzers)' == 'false' Or '$(RunAnalyzersDuringBuild)' == 'false')">
+        <Error Code="STRICT0002"
+               Text="RunAnalyzers or RunAnalyzersDuringBuild switches every rule off. Remove it: Strictify.Harsh runs in each build." />
     </Target>
 
     <Target Name="ChooseOneStrictify" BeforeTargets="CoreCompile" Condition="'@(StrictifyPackage->Count())' != '1'">
