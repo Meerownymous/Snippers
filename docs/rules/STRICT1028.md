@@ -4,7 +4,7 @@
 | --- | --- |
 | warning | error |
 
-We compose objects. A base class of our own hides its work in the inheritance, where a reader has to look for it and no
+We compose objects. A base class of our own hides its work in the inheritance. A reader has to look for it there, and no
 test can swap it. A class may inherit from an envelope, for an envelope only hands calls on.
 
 ```csharp
@@ -16,7 +16,8 @@ public abstract class TitledText(string title)
     public string Titled(string text) => $"{title}: {text}";
 }
 
-public sealed class SalesReport(string title) : TitledText(title), IReport
+public sealed class SalesReport(string title)
+    : TitledText(title), IReport
 {
     public string Text() => Titled("12 orders");
 }

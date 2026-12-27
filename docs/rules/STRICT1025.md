@@ -71,7 +71,9 @@ public sealed class AsStep(Func<string, string> textAsText) : IStep
 
 public static class StepSmarts
 {
-    public static IChain Step(this IChain chain, Func<string, string> textAsText) =>
+    public static IChain Step(
+        this IChain chain, Func<string, string> textAsText
+    ) =>
         chain.Step(new AsStep(textAsText));
 }
 ```
