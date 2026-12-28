@@ -1,9 +1,0 @@
-# The published package that checks src reads this list: rule, file, reason.
-STRICT1021  src/Snippers/SymbolInspection.cs  Roslyn hands over each symbol as its base interface
-STRICT1021  src/Snippers/OperationInspection.cs  Roslyn hands over each operation as its base interface
-STRICT1021  src/Snippers/NodeInspection.cs  Roslyn hands over each node as its base class
-STRICT4003  src/Snippers/Names/TypeWordCommentRule.cs  the rule is about the word type
-STRICT4003  src/Snippers/Names/TypeWordNameRule.cs  the rule is about the word type
-STRICT4004  src/Snippers/Names/TypeWordCommentRule.cs  the rule is about the word type
-STRICT4004  src/Snippers/Names/TypeWordNameRule.cs  the rule is about the word type
-STRICT4010  src/Snippers/RuleEnvelope.cs  Roslyn knows a rule by its base class alone, which has no interface

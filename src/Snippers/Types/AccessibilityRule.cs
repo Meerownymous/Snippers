@@ -28,9 +28,9 @@ public sealed class AccessibilityRule() : RuleEnvelope(
 {
     private static void Report(SymbolAnalysisContext context, DiagnosticDescriptor descriptor)
     {
-        if (IsChosen(context.Symbol))
+        if (IsAccessibilityChosen(context.Symbol))
             foreach (var keyword in
-                Keywords(context.Symbol)
+                AccessibilityKeywords(context.Symbol)
                     .Take(1)
             )
                 context.ReportDiagnostic(
@@ -44,23 +44,19 @@ public sealed class AccessibilityRule() : RuleEnvelope(
                 );
     }
 
-    /// <summary>Whether the author chose the accessibility of the symbol, where the language often sets it.</summary>
-    private static bool IsChosen(ISymbol symbol) =>
+    private static bool IsAccessibilityChosen(ISymbol symbol) =>
         !symbol.IsImplicitlyDeclared && !symbol.IsOverride &&
         symbol is not IMethodSymbol { AssociatedSymbol: not null } and not IMethodSymbol { MethodKind: MethodKind.Destructor } &&
         !IsPrimaryConstructor(symbol) && !IsTopLevelProgram(symbol);
 
-    /// <summary>Whether the symbol is a primary constructor, which is protected in an abstract class.</summary>
     private static bool IsPrimaryConstructor(ISymbol symbol) =>
         symbol is IMethodSymbol { MethodKind: MethodKind.Constructor } &&
         symbol.DeclaringSyntaxReferences.Any(part => part.GetSyntax() is TypeDeclarationSyntax);
 
-    /// <summary>Whether the symbol is the class that the compiler makes of top-level statements.</summary>
     private static bool IsTopLevelProgram(ISymbol symbol) =>
         symbol.DeclaringSyntaxReferences.All(part => part.GetSyntax() is CompilationUnitSyntax);
 
-    /// <summary>The keywords beside public and private that the symbol and its accessors stand under.</summary>
-    private static IEnumerable<string> Keywords(ISymbol symbol) =>
+    private static IEnumerable<string> AccessibilityKeywords(ISymbol symbol) =>
         (symbol is IPropertySymbol property ? new ISymbol?[] { property, property.GetMethod, property.SetMethod } : new[] { symbol })
             .OfType<ISymbol>()
             .Select(Keyword)

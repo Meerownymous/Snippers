@@ -17,7 +17,7 @@ public sealed class IsApprovedException(string id, string path, AnalyzerOptions 
                 $"{list.GetText(token)}"
                     .Split('\n')
                     .Any(line =>
-                        Covers(
+                        ApprovesWithReason(
                             line,
                             id,
                             WithForwardSlashes(path),
@@ -30,8 +30,7 @@ public sealed class IsApprovedException(string id, string path, AnalyzerOptions 
     private const string FILE_NAME = "snippers.exceptions";
     private const int COLUMN_COUNT = 3;
 
-    /// <summary>Whether the line has the rule, the file and a reason, in this order.</summary>
-    private static bool Covers(string line, string id, string path, string folder) =>
+    private static bool ApprovesWithReason(string line, string id, string path, string folder) =>
         line.Trim()
             .Split(new[] { ' ', '\t' }, COLUMN_COUNT, StringSplitOptions.RemoveEmptyEntries) is { Length: COLUMN_COUNT } columns &&
         columns[0] == id &&
@@ -41,6 +40,5 @@ public sealed class IsApprovedException(string id, string path, AnalyzerOptions 
         WithForwardSlashes(list.Path)
             .Substring(0, list.Path.Length - FILE_NAME.Length);
 
-    // Windows writes a path with backslashes.
     private static string WithForwardSlashes(string path) => path.Replace('\\', '/');
 }

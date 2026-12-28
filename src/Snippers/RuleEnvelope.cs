@@ -7,10 +7,10 @@ namespace Snippers;
 
 /// <summary>A rule with a page of its own, which leaves out generated code.</summary>
 // Roslyn knows a rule by its base class alone, which has no interface.
-#pragma warning disable STRICT4010
+#pragma warning disable SNIP4010_EnvelopeName
 public abstract class RuleEnvelope(DiagnosticDescriptor descriptor, Action<AnalysisContext, DiagnosticDescriptor> registration)
     : DiagnosticAnalyzer
-#pragma warning restore STRICT4010
+#pragma warning restore SNIP4010_EnvelopeName
 {
     public RuleEnvelope(
         string id,

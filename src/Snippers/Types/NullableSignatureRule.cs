@@ -21,7 +21,6 @@ public sealed class NullableSignatureRule() : RuleEnvelope(
 {
     private static void Report(SyntaxNodeAnalysisContext context, DiagnosticDescriptor descriptor)
     {
-        // The nearest of these tells whether the type stands in a signature or in the body behind it.
         var place = context.Node
             .Ancestors()
             .First(ancestor =>
@@ -42,19 +41,16 @@ public sealed class NullableSignatureRule() : RuleEnvelope(
             );
     }
 
-    /// <summary>Whether the declaration names what a record holds: its head, a property or a constructor.</summary>
     private static bool IsValueOfRecord(SyntaxNode declaration) =>
         declaration is RecordDeclarationSyntax ||
         declaration is PropertyDeclarationSyntax or ConstructorDeclarationSyntax &&
         declaration.Parent is RecordDeclarationSyntax;
 
-    /// <summary>Whether a third-party class or interface gives the member its signature.</summary>
     private static bool IsForeignSignature(SyntaxNodeAnalysisContext context, SyntaxNode declaration) =>
         context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken) is { } member
-        && (IsLeftOpen(member) || IsForeignSignature(member, context.Compilation, context.Options));
+        && (OverridesUnknownMember(member) || IsForeignSignature(member, context.Compilation, context.Options));
 
-    /// <summary>Whether the member overrides one that the compiler does not find, in code that is not done yet.</summary>
-    private static bool IsLeftOpen(ISymbol member) =>
+    private static bool OverridesUnknownMember(ISymbol member) =>
         member.IsOverride
         && !new OriginalMembers(member)
             .Any();

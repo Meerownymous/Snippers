@@ -13,14 +13,13 @@ public sealed class Assigns(SyntaxNode node) : FactEnvelope(() =>
 {
     private static bool IsAssigning(SyntaxNode node) =>
         node is AssignmentExpressionSyntax ||
-        node is ArgumentListSyntax list && list.Arguments.Any(HandsOverAVariable) ||
+        node is ArgumentListSyntax list && list.Arguments.Any(PassesByReference) ||
         node.IsKind(SyntaxKind.PreIncrementExpression) ||
         node.IsKind(SyntaxKind.PreDecrementExpression) ||
         node.IsKind(SyntaxKind.PostIncrementExpression) ||
         node.IsKind(SyntaxKind.PostDecrementExpression);
 
-    /// <summary>Whether the call may change a variable that was there before it, through ref or out.</summary>
-    private static bool HandsOverAVariable(ArgumentSyntax argument) =>
+    private static bool PassesByReference(ArgumentSyntax argument) =>
         argument.RefKindKeyword.Kind() is SyntaxKind.RefKeyword or SyntaxKind.OutKeyword &&
         argument.Expression is not DeclarationExpressionSyntax;
 }

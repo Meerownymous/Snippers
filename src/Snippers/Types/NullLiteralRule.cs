@@ -19,7 +19,6 @@ public sealed class NullLiteralRule() : RuleEnvelope(
 {
     private static void Report(SyntaxNodeAnalysisContext context, DiagnosticDescriptor descriptor)
     {
-        // Code that does not compile may hold a null without an operation.
         if (context.SemanticModel.GetOperation(context.Node, context.CancellationToken) is not { } given
             || !new IsThirdPartyNull(given, context.Compilation, context.Options)
                 .Holds()

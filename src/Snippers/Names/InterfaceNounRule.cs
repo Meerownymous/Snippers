@@ -46,26 +46,20 @@ public sealed class InterfaceNounRule() : RuleEnvelope(
                 );
     }
 
-    /// <summary>The interfaces of the class, less those that another one of them is built on.</summary>
     private static IEnumerable<INamedTypeSymbol> OutermostInterfaces(INamedTypeSymbol symbol) =>
         symbol.AllInterfaces
             .Where(contract =>
-                // While its author still types, a class may name an interface that nobody declares.
                 contract.TypeKind == TypeKind.Interface
                 && !symbol.AllInterfaces.Any(other =>
                     other.AllInterfaces.Contains(contract, SymbolEqualityComparer.Default)
                 )
             );
 
-    /// <summary>Whether the interface hands its noun to its classes.</summary>
     private static bool GivesNoun(INamedTypeSymbol contract) =>
         !IsGeneral(contract)
-        // A name in -able tells a trait, and the class is whatever has it.
         && !contract.Name.EndsWith("able", StringComparison.Ordinal)
-        // These say what something does, so a name does better without them.
         && Noun(contract) is not ("" or "Handler" or "Producer" or "Factory" or "Manager" or "Service" or "Helper");
 
-    /// <summary>Whether the interface is one of System or Xunit, where a class is whatever it holds.</summary>
     private static bool IsGeneral(INamedTypeSymbol contract) =>
         contract.ContainingNamespace
             .ToDisplayString()
@@ -79,7 +73,6 @@ public sealed class InterfaceNounRule() : RuleEnvelope(
                 Noun(contract)
             );
 
-    /// <summary>Whether the interface arrives only through a base class of a package that is no envelope.</summary>
     private static bool IsBroughtByPackage(
         INamedTypeSymbol symbol,
         INamedTypeSymbol contract,
@@ -91,7 +84,6 @@ public sealed class InterfaceNounRule() : RuleEnvelope(
                 new IsOfTheCode(ancestor.ContainingAssembly, compilation, options)
                     .Holds()
             ).Any(ancestor => ancestor.Interfaces.Contains(contract, SymbolEqualityComparer.Default))
-        // Whoever wears an envelope chose its interface.
         && !new Lineage(symbol)
             .First(ancestor =>
                 !new IsOfTheCode(ancestor.ContainingAssembly, compilation, options)
@@ -99,7 +91,6 @@ public sealed class InterfaceNounRule() : RuleEnvelope(
             ).Name
             .EndsWith("Envelope", StringComparison.Ordinal);
 
-    /// <summary>The last word of the interface's name, empty where the name holds none.</summary>
     private static string Noun(INamedTypeSymbol contract) =>
         new NameWords(
             new BareName(contract)

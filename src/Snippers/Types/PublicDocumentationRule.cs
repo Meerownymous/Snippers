@@ -23,7 +23,7 @@ public sealed class PublicDocumentationRule() : RuleEnvelope(
         if (
             new IsPubliclyVisible(symbol)
                 .Holds() &&
-            IsAuthored(symbol, context.Options) &&
+            IsNamedByAuthor(symbol, context.Options) &&
             !new IsDocumented(symbol)
                 .Holds() &&
             !new IsTestClass(symbol)
@@ -39,17 +39,12 @@ public sealed class PublicDocumentationRule() : RuleEnvelope(
             );
     }
 
-    /// <summary>Whether an author declared the symbol by its name.</summary>
-    private static bool IsAuthored(INamedTypeSymbol symbol, AnalyzerOptions options) =>
-        // An extension block of C# 14 is a type without a name.
+    private static bool IsNamedByAuthor(INamedTypeSymbol symbol, AnalyzerOptions options) =>
         symbol.CanBeReferencedByName &&
         symbol.DeclaringSyntaxReferences
-            .Where(part =>
-                !new IsGenerated(part.SyntaxTree, options)
-                    .Holds()
-            )
-            // Top-level statements are a part of Program, which the web SDK makes public in a generated file.
             .Any(part =>
+                !new IsGenerated(part.SyntaxTree, options)
+                    .Holds() &&
                 !part.GetSyntax()
                     .IsKind(SyntaxKind.CompilationUnit)
             );

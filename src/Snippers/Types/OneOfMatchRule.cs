@@ -27,7 +27,7 @@ public sealed class OneOfMatchRule() : RuleEnvelope(
 {
     private static void Report(OperationAnalysisContext context, ISymbol member, DiagnosticDescriptor descriptor)
     {
-        if (IsPositional(member.Name) &&
+        if (NamesCaseByNumber(member.Name) &&
         new IsUnion(member.ContainingType)
             .Holds()
         )
@@ -40,8 +40,7 @@ public sealed class OneOfMatchRule() : RuleEnvelope(
             );
     }
 
-    /// <summary>Whether the name is one of the three with the number of a case behind it.</summary>
-    private static bool IsPositional(string name) =>
+    private static bool NamesCaseByNumber(string name) =>
         new[] { "IsT", "AsT", "TryPickT" }
             .Any(access =>
                 name.StartsWith(access, StringComparison.Ordinal)

@@ -21,7 +21,7 @@ public sealed class ClosingLineRule() : RuleEnvelope(
         foreach (var sign in
             context.Tree.GetRoot(context.CancellationToken)
                 .DescendantTokens()
-                .Where(IsDropped)
+                .Where(BeginsBelowClosingLine)
         )
             context.ReportDiagnostic(
                 Diagnostic.Create(
@@ -33,8 +33,7 @@ public sealed class ClosingLineRule() : RuleEnvelope(
             );
     }
 
-    /// <summary>Whether the token leads to a member from the line right under a closing line.</summary>
-    private static bool IsDropped(SyntaxToken token) =>
+    private static bool BeginsBelowClosingLine(SyntaxToken token) =>
         (token.IsKind(SyntaxKind.DotToken) || token.Parent is ConditionalAccessExpressionSyntax) &&
         new IsBelowClosingLine(token)
             .Holds();

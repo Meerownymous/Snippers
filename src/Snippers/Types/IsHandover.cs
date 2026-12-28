@@ -32,7 +32,6 @@ public sealed class IsHandover(IOperation expression, string methodName) : FactE
         new IsExtensionBlock(holder)
             .Holds();
 
-    /// <summary>Whether the words of one name stand together in another.</summary>
     private static bool HoldsWords(string name, string words) =>
         $" {string.Join(" ", new NameWords(name))} "
             .Contains($" {string.Join(" ", new NameWords(words))} ");

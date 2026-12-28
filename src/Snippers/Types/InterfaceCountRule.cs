@@ -37,7 +37,6 @@ public sealed class InterfaceCountRule() : RuleEnvelope(
             );
     }
 
-    /// <summary>The interfaces that the class and its base classes in the same project declare, each once.</summary>
     private static IEnumerable<INamedTypeSymbol> ProjectInterfaces(INamedTypeSymbol symbol) =>
         new Lineage(symbol)
             .TakeWhile(ancestor => SymbolEqualityComparer.Default.Equals(ancestor.ContainingAssembly, symbol.ContainingAssembly))

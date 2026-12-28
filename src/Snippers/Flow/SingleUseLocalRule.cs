@@ -33,24 +33,21 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
                 );
     }
 
-    /// <summary>Whether the local is given a value and read once, at a place where the value could stand.</summary>
     private static bool IsReplaceable(SemanticModel model, LocalDeclarationStatementSyntax statement, VariableDeclaratorSyntax local) =>
         local.Initializer is { Value: { } value } &&
-        FitsByItself(model, value) &&
-        !IsInDisabledCode(statement, local) &&
+        FitsWithoutConversion(model, value) &&
+        !OccursInDisabledCode(statement, local) &&
         Reads(model, statement, local) is { Count: 1 } reads &&
-        IsReached(statement, value, reads[0]) &&
-        !IsVariable(model, value, reads[0]) &&
-        FitsThePlace(value, reads[0]) &&
-        IsStill(model, statement, local, value, reads[0]);
+        IsReachedOnce(statement, value, reads[0]) &&
+        !NeedsVariable(model, value, reads[0]) &&
+        LanguageAllowsValue(value, reads[0]) &&
+        KeepsEvaluationOrder(model, statement, local, value, reads[0]);
 
-    /// <summary>Whether the value fits the local by itself, as a lambda or a converted number has not.</summary>
-    private static bool FitsByItself(SemanticModel model, ExpressionSyntax value) =>
+    private static bool FitsWithoutConversion(SemanticModel model, ExpressionSyntax value) =>
         model.GetTypeInfo(value) is { Type: { } own } typing &&
         SymbolEqualityComparer.Default.Equals(own, typing.ConvertedType);
 
-    /// <summary>Whether code that another build compiles, in an #if, names the local too.</summary>
-    private static bool IsInDisabledCode(LocalDeclarationStatementSyntax statement, VariableDeclaratorSyntax local) =>
+    private static bool OccursInDisabledCode(LocalDeclarationStatementSyntax statement, VariableDeclaratorSyntax local) =>
         Scope(statement)
             .DescendantTrivia()
             .Any(trivia =>
@@ -59,7 +56,6 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
                     .Contains(local.Identifier.ValueText)
             );
 
-    /// <summary>The places that name the local.</summary>
     private static IReadOnlyList<IdentifierNameSyntax> Reads(SemanticModel model, LocalDeclarationStatementSyntax statement, VariableDeclaratorSyntax local) =>
         Scope(statement)
             .DescendantNodes()
@@ -73,27 +69,24 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
                 )
             ).ToList();
 
-    /// <summary>The code that sees the local: all sections of a switch, where one of them declares it.</summary>
     private static SyntaxNode Scope(LocalDeclarationStatementSyntax statement) =>
         statement.Ancestors()
             .First(node => node is not SwitchSectionSyntax);
 
-    /// <summary>Whether the place is reached once, with nothing but declarations between, and shares no await with the value.</summary>
-    private static bool IsReached(LocalDeclarationStatementSyntax statement, ExpressionSyntax value, IdentifierNameSyntax read) =>
-        Following(statement, read) is { Count: > 0 } following &&
+    private static bool IsReachedOnce(LocalDeclarationStatementSyntax statement, ExpressionSyntax value, IdentifierNameSyntax read) =>
+        StatementsUpToRead(statement, read) is { Count: > 0 } following &&
         following.Take(following.Count - 1)
             .All(IsAwaitlessDeclaration) &&
         !read.Ancestors()
             .TakeWhile(node => node != statement.Parent)
-            .Any(node => IsRepeating(node, read) || node is BlockSyntax or TryStatementSyntax or LockStatementSyntax) &&
+            .Any(node => RunsLaterOrRepeatedly(node, read) || node is BlockSyntax or TryStatementSyntax or LockStatementSyntax) &&
         !(new Awaits(value)
             .Holds() &&
         new Awaits(following[following.Count - 1])
             .Holds()
         );
 
-    /// <summary>The statements behind the declaration, up to the one that holds the place.</summary>
-    private static IReadOnlyList<StatementSyntax> Following(LocalDeclarationStatementSyntax statement, IdentifierNameSyntax read) =>
+    private static IReadOnlyList<StatementSyntax> StatementsUpToRead(LocalDeclarationStatementSyntax statement, IdentifierNameSyntax read) =>
         statement.Ancestors()
             .First()
             .ChildNodes()
@@ -107,32 +100,28 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
         !new Awaits(declaration)
             .Holds();
 
-    /// <summary>Whether the node runs what it holds at the place more than once, or later.</summary>
-    private static bool IsRepeating(SyntaxNode node, IdentifierNameSyntax read) =>
+    private static bool RunsLaterOrRepeatedly(SyntaxNode node, IdentifierNameSyntax read) =>
         new IsNestedCallable(node)
             .Holds() ||
         node is WhileStatementSyntax or DoStatementSyntax or ForStatementSyntax or QueryExpressionSyntax ||
         node is CommonForEachStatementSyntax loop && !loop.Expression.Span.Contains(read.Span);
 
-    /// <summary>Whether the place needs a variable: it assigns, refers to or names the local, or changes the struct in it.</summary>
-    private static bool IsVariable(SemanticModel model, ExpressionSyntax value, IdentifierNameSyntax read) =>
+    private static bool NeedsVariable(SemanticModel model, ExpressionSyntax value, IdentifierNameSyntax read) =>
         read.Parent is AssignmentExpressionSyntax assignment && assignment.Left == read ||
         read.Parent is PrefixUnaryExpressionSyntax or PostfixUnaryExpressionSyntax or RefExpressionSyntax ||
         read.Parent is ArgumentSyntax argument && !argument.RefKindKeyword.IsKind(SyntaxKind.None) ||
         read.Ancestors()
             .OfType<InvocationExpressionSyntax>()
             .Any(call => call.Expression is IdentifierNameSyntax { Identifier.ValueText: "nameof" }) ||
-        model.GetTypeInfo(value).Type is { IsValueType: true, IsReadOnly: false } && IsChanged(read);
+        model.GetTypeInfo(value).Type is { IsValueType: true, IsReadOnly: false } && ChangesMember(read);
 
-    /// <summary>Whether a member of the local is called or assigned.</summary>
-    private static bool IsChanged(IdentifierNameSyntax read) =>
+    private static bool ChangesMember(IdentifierNameSyntax read) =>
         read.Parent is MemberAccessExpressionSyntax { Parent: InvocationExpressionSyntax } access && access.Expression == read ||
         read.Ancestors()
             .OfType<AssignmentExpressionSyntax>()
             .Any(assignment => assignment.Left.Span.Contains(read.Span));
 
-    /// <summary>Whether the language lets the value stand at the place.</summary>
-    private static bool FitsThePlace(ExpressionSyntax value, IdentifierNameSyntax read) =>
+    private static bool LanguageAllowsValue(ExpressionSyntax value, IdentifierNameSyntax read) =>
         !value.DescendantNodes()
             .Any(node => node is SingleVariableDesignationSyntax) &&
         !(
@@ -142,8 +131,7 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
                 .Any(sign => sign is '"' or '\'' or '\n')
         );
 
-    /// <summary>Whether the value is the same at the place, and the code around runs as before: no call changes its turn.</summary>
-    private static bool IsStill(
+    private static bool KeepsEvaluationOrder(
         SemanticModel model,
         LocalDeclarationStatementSyntax statement,
         VariableDeclaratorSyntax local,
@@ -151,7 +139,7 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
         IdentifierNameSyntax read
     )
     {
-        var between = Between(statement, local, read)
+        var between = EvaluatedBetween(statement, local, read)
             .ToList();
         return !between.Any(node =>
             new Assigns(node)
@@ -171,25 +159,22 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
             new IsSkippable(read, statement)
                 .Holds()
             ) &&
-            // A compound assignment reads its target ahead of the value.
             !(new Awaits(value)
                 .Holds() &&
             IsInCompoundAssignment(read)
             );
     }
 
-    /// <summary>What is evaluated after the value and ahead of the place.</summary>
-    private static IEnumerable<SyntaxNode> Between(LocalDeclarationStatementSyntax statement, VariableDeclaratorSyntax local, IdentifierNameSyntax read) =>
+    private static IEnumerable<SyntaxNode> EvaluatedBetween(LocalDeclarationStatementSyntax statement, VariableDeclaratorSyntax local, IdentifierNameSyntax read) =>
         statement.Declaration.Variables
             .SkipWhile(other => other != local)
             .Skip(1)
             .Concat(
-                Following(statement, read)
+                StatementsUpToRead(statement, read)
                     .SelectMany(following => following.Evaluated())
                     .Where(node => node.Span.End <= read.SpanStart)
             );
 
-    /// <summary>Whether the place lies in a compound assignment such as +=.</summary>
     private static bool IsInCompoundAssignment(IdentifierNameSyntax read) =>
         read.Ancestors()
             .Any(node => node is AssignmentExpressionSyntax && !node.IsKind(SyntaxKind.SimpleAssignmentExpression));

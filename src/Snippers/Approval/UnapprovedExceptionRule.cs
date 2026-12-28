@@ -25,11 +25,9 @@ public sealed class UnapprovedExceptionRule() : RuleEnvelope(
             }
         }
     ),
-    // No pragma, no .editorconfig and no NoWarn switches this one off.
     WellKnownDiagnosticTags.NotConfigurable
 )
 {
-    // Snippers.targets names the package. Any name but Tolerant counts as Harsh, so a changed one switches nothing off.
     private static bool TakesHarsh(AnalyzerOptions options) =>
         new ListedNames(
             options.AnalyzerConfigOptionsProvider.GlobalOptions,
@@ -58,7 +56,6 @@ public sealed class UnapprovedExceptionRule() : RuleEnvelope(
                 );
     }
 
-    /// <summary>The rules that the pragma names, or all of them where it names no code.</summary>
     private static IEnumerable<string> DisabledRules(PragmaWarningDirectiveTriviaSyntax pragma) =>
         pragma.ErrorCodes.Count == 0
             ? new[] { "every rule" }
@@ -95,7 +92,6 @@ public sealed class UnapprovedExceptionRule() : RuleEnvelope(
             );
     }
 
-    // The category of an attribute is the word Snippers, which has no digit after its first six letters.
     private static bool IsRuleId(string text) =>
         text.StartsWith("SNIP", StringComparison.OrdinalIgnoreCase) &&
         text.Skip("SNIP".Length)

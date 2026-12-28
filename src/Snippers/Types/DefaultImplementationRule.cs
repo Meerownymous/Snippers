@@ -22,7 +22,7 @@ public sealed class DefaultImplementationRule() : RuleEnvelope(
         if (symbol.TypeKind == TypeKind.Interface)
             foreach (var member in
                 symbol.GetMembers()
-                    .Where(IsImplemented)
+                    .Where(HasBody)
             )
                 context.ReportDiagnostic(
                     Diagnostic.Create(
@@ -35,8 +35,7 @@ public sealed class DefaultImplementationRule() : RuleEnvelope(
                 );
     }
 
-    /// <summary>Whether the member is a method, operator, property or event with a body.</summary>
-    private static bool IsImplemented(ISymbol member) =>
+    private static bool HasBody(ISymbol member) =>
         !member.IsAbstract && !member.IsImplicitlyDeclared &&
         member is IPropertySymbol or IEventSymbol or IMethodSymbol
         {

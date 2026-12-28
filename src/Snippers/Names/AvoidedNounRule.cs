@@ -24,7 +24,7 @@ public sealed class AvoidedNounRule() : RuleEnvelope(
     {
         foreach (var noun in
             new[] { "Handler", "Producer", "Factory", "Manager", "Service", "Helper" }
-                .Where(noun => symbol.Name.EndsWith(noun, StringComparison.Ordinal) && !IsOfEvent(symbol))
+                .Where(noun => symbol.Name.EndsWith(noun, StringComparison.Ordinal) && !IsEventDelegate(symbol))
         )
             context.ReportDiagnostic(
                 Diagnostic.Create(
@@ -37,7 +37,6 @@ public sealed class AvoidedNounRule() : RuleEnvelope(
             );
     }
 
-    /// <summary>Whether it is the delegate of an event, for which .NET asks for this ending.</summary>
-    private static bool IsOfEvent(INamedTypeSymbol symbol) =>
+    private static bool IsEventDelegate(INamedTypeSymbol symbol) =>
         symbol.TypeKind == TypeKind.Delegate && symbol.Name.EndsWith("EventHandler", StringComparison.Ordinal);
 }

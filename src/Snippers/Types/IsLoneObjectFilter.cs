@@ -23,7 +23,6 @@ public sealed class IsLoneObjectFilter(IInvocationOperation call, Compilation co
         )
 )
 {
-    /// <summary>The one element of a collection written in place, or none.</summary>
     private static IEnumerable<ExpressionSyntax> LoneObjects(SyntaxNode collection) =>
         collection switch
         {

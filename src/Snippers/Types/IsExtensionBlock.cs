@@ -8,6 +8,5 @@ public sealed class IsExtensionBlock(ISymbol symbol) : FactEnvelope(
 )
 {
     private const TypeKind EXTENSION_BLOCK =
-        // The compiler of these rules does not name that kind yet.
         (TypeKind)14;
 }

@@ -40,23 +40,21 @@ public sealed class RecordValuesRule() : RuleEnvelope(
                     );
     }
 
-    /// <summary>What each record holds in the property or field: nothing where the compiler added it or all share it.</summary>
     private static IEnumerable<ITypeSymbol> HeldSymbols(ISymbol member) =>
         member switch
         {
             { IsStatic: true } or { CanBeReferencedByName: false } => [],
-            IPropertySymbol property => Parts(property.Type),
-            IFieldSymbol field => Parts(field.Type),
+            IPropertySymbol property => ValueParts(property.Type),
+            IFieldSymbol field => ValueParts(field.Type),
             _ => []
         };
 
-    /// <summary>What a value is made of: itself, then its elements and generic arguments.</summary>
-    private static IEnumerable<ITypeSymbol> Parts(ITypeSymbol symbol) =>
+    private static IEnumerable<ITypeSymbol> ValueParts(ITypeSymbol symbol) =>
         (
             symbol switch
             {
-                IArrayTypeSymbol array => Parts(array.ElementType),
-                INamedTypeSymbol named => named.TypeArguments.SelectMany(Parts),
+                IArrayTypeSymbol array => ValueParts(array.ElementType),
+                INamedTypeSymbol named => named.TypeArguments.SelectMany(ValueParts),
                 _ => Array.Empty<ITypeSymbol>()
             }
         ).Prepend(symbol);

@@ -19,7 +19,7 @@ public sealed class ReflectionRule() : RuleEnvelope(
 {
     private static void Report(OperationAnalysisContext context, IMethodSymbol method, DiagnosticDescriptor descriptor)
     {
-        if (ActsOnAnInstance(method))
+        if (ActsThroughReflection(method))
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
@@ -30,9 +30,7 @@ public sealed class ReflectionRule() : RuleEnvelope(
             );
     }
 
-    /// <summary>Whether the method goes beyond the shape of a class.</summary>
-    private static bool ActsOnAnInstance(IMethodSymbol method) =>
-        // The rest of reflection reads the shape of a type.
+    private static bool ActsThroughReflection(IMethodSymbol method) =>
         method.ContainingType.ToDisplayString() switch
         {
             "System.Reflection.MethodBase" => method.Name is "Invoke",

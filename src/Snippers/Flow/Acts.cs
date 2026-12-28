@@ -6,7 +6,6 @@ namespace Snippers.Flow;
 
 /// <summary>Whether the node calls, constructs, awaits or assigns something.</summary>
 public sealed class Acts(SyntaxNode node) : FactEnvelope(() =>
-    // Another piece of code could notice each of these.
     node.Evaluated()
         .Any(part => part is InvocationExpressionSyntax or BaseObjectCreationExpressionSyntax or AwaitExpressionSyntax)
     || new Assigns(node)

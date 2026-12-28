@@ -20,7 +20,6 @@ public sealed class IsForeignQuestion(ITypeSymbol declared, ITypeSymbol asked, C
         new Lineage(symbol)
             .Any(ancestor => ancestor.ToDisplayString() == "System.Exception");
 
-    /// <summary>Whether the API has no other way to tell its objects apart.</summary>
     private static bool TellsApartByClass(INamedTypeSymbol symbol) => IsExpression(symbol) || !IsOfDotNet(symbol);
 
     private static bool IsExpression(INamedTypeSymbol symbol) =>

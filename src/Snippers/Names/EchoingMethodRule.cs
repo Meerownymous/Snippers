@@ -35,13 +35,12 @@ public sealed class EchoingMethodRule() : RuleEnvelope(
     }
 
     private static bool Echoes(IMethodSymbol method) =>
-        Awaited(method.ReturnType) is var result
+        WithoutTask(method.ReturnType) is var result
         && method.Name == new BareName(result)
             .Value()
         && method.Parameters.Any(parameter => SymbolEqualityComparer.Default.Equals(parameter.Type, result));
 
-    /// <summary>What a task yields, or the symbol itself where it is no task.</summary>
-    private static ITypeSymbol Awaited(ITypeSymbol result) =>
+    private static ITypeSymbol WithoutTask(ITypeSymbol result) =>
         result is INamedTypeSymbol { Name: "Task" or "ValueTask", Arity: 1 } task
             ? task.TypeArguments[0]
             : result;

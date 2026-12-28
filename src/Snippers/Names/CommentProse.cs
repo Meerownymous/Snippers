@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace Snippers.Names;
 
 /// <summary>The words of a doc comment, where a piece of code and a reference count as one word each.</summary>
-public sealed class AsProse(string comment) : ScalarEnvelope<string>(() =>
+public sealed class CommentProse(string comment) : ScalarEnvelope<string>(() =>
     Regex.Replace(
         WebUtility.HtmlDecode(
             Without(

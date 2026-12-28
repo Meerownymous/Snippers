@@ -50,7 +50,7 @@ public sealed class ClassQuestionRule() : RuleEnvelope(
 
     private static void ReportTest(OperationAnalysisContext context, ITypeSymbol tested, DiagnosticDescriptor descriptor)
     {
-        if (!AsksForACase(context.Operation, tested) && !AsksAForeignApi(context, tested))
+        if (!AsksForCase(context.Operation, tested) && !AsksForeignApi(context, tested))
             Report(context, descriptor);
     }
 
@@ -60,8 +60,7 @@ public sealed class ClassQuestionRule() : RuleEnvelope(
         DiagnosticDescriptor descriptor
     )
     {
-        // A var pattern takes every value, null included, and asks for no type.
-        if (!pattern.MatchesNull && !AsksForACase(pattern, pattern.NarrowedType) && !AsksAForeignApi(context, pattern.NarrowedType))
+        if (!pattern.MatchesNull && !AsksForCase(pattern, pattern.NarrowedType) && !AsksForeignApi(context, pattern.NarrowedType))
             Report(context, descriptor);
     }
 
@@ -76,25 +75,21 @@ public sealed class ClassQuestionRule() : RuleEnvelope(
 
     private static bool AsksForClass(IMethodSymbol method) =>
         method.Name == "GetType" &&
-        // An exception hides the method of object with one of its own.
         method.ContainingType.ToDisplayString() is "object" or "System.Exception" or "System.Type";
 
     private static void ReportRecursivePattern(OperationAnalysisContext context, ITypeSymbol tested, DiagnosticDescriptor descriptor)
     {
-        // Roslyn makes a pattern without syntax of its own for each step of { Post.Title: 0 }, and it names no type.
         if (context.Operation.Syntax is RecursivePatternSyntax { Type: { } })
             ReportTest(context, tested, descriptor);
     }
 
-    /// <summary>Whether the value that is asked comes from a third-party API, which tells its objects apart by class alone.</summary>
-    private static bool AsksAForeignApi(OperationAnalysisContext context, ITypeSymbol tested) =>
+    private static bool AsksForeignApi(OperationAnalysisContext context, ITypeSymbol tested) =>
         AskedSymbols(context.Operation)
             .Any(declared =>
                 new IsForeignQuestion(declared, tested, context.Compilation, context.Options)
                     .Holds()
             );
 
-    /// <summary>What the asked value is declared as, or none where the compiler cannot tell.</summary>
     private static IEnumerable<ITypeSymbol> AskedSymbols(IOperation test) =>
         test switch
         {
@@ -103,20 +98,16 @@ public sealed class ClassQuestionRule() : RuleEnvelope(
             _ => []
         };
 
-    /// <summary>Whether the test asks if the value of a OneOf holds the given case.</summary>
-    private static bool AsksForACase(IOperation test, ITypeSymbol tested) =>
+    private static bool AsksForCase(IOperation test, ITypeSymbol tested) =>
         test is IIsTypeOperation check
-            ? ReadsTheCase(check.ValueOperand, tested)
+            ? ReadsCase(check.ValueOperand, tested)
             : new MatchedValues(test)
-                .Any(value => ReadsTheCase(value, tested));
+                .Any(value => ReadsCase(value, tested));
 
-    /// <summary>Whether the operation reads the value of a OneOf that names the given case.</summary>
-    private static bool ReadsTheCase(IOperation read, ITypeSymbol tested) =>
+    private static bool ReadsCase(IOperation read, ITypeSymbol tested) =>
         read is IPropertyReferenceOperation { Property.Name: "Value" } value &&
         new IsUnion(value.Property.ContainingType)
             .Holds() &&
-        // The type of a OneOf names every case, so no class comes next unseen. A class of a case may come next, as
-        // anywhere.
         value.Property.ContainingType.TypeArguments
             .Contains(tested, SymbolEqualityComparer.Default);
 }

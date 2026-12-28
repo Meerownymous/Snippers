@@ -68,4 +68,15 @@ public sealed class UnapprovedExceptionRuleTests
                 "build_property.SnippersPackageName = Snippers.Tolerant"
             )
         );
+
+    [Fact]
+    public void Rule_ReportsWithAPackageOfAnotherName() =>
+        Assert.Contains(
+            "SNIP1027_UnapprovedException",
+            new ReportedIds(
+                new UnapprovedExceptionRule(),
+                "#pragma warning disable SNIP1016_NullLiteral\npublic class Post { }",
+                "build_property.SnippersPackageName = Renamed"
+            )
+        );
 }

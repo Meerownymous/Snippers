@@ -38,19 +38,19 @@
     </ItemGroup>
 
     <!--
-      The rules hold their own code to themselves, by the version published last. That one is called Strictify.Harsh and
-      reads strictify.exceptions. A download brings its files alone, for a package cannot reference itself.
+      The rules hold their own code to themselves, by the version published last. A download brings its files alone, for a
+      package cannot reference itself.
     -->
     <PropertyGroup>
-        <SnippersInUse>0.1.0-preview.6</SnippersInUse>
-        <SnippersInUseTargets>$(NuGetPackageRoot)strictify.harsh/$(SnippersInUse)/build/Strictify.Harsh.targets</SnippersInUseTargets>
+        <SnippersInUse>0.1.0-preview.8</SnippersInUse>
+        <SnippersInUseTargets>$(NuGetPackageRoot)snippers.harsh/$(SnippersInUse)/build/Snippers.Harsh.targets</SnippersInUseTargets>
     </PropertyGroup>
     <ItemGroup>
-        <PackageDownload Include="Strictify.Harsh" Version="[$(SnippersInUse)]" />
+        <PackageDownload Include="Snippers.Harsh" Version="[$(SnippersInUse)]" />
     </ItemGroup>
     <Import Project="$(SnippersInUseTargets)" Condition="Exists('$(SnippersInUseTargets)')" />
     <Target Name="FindSnippersInUse" BeforeTargets="CoreCompile" Condition="!Exists('$(SnippersInUseTargets)')">
-        <Error Text="Strictify.Harsh $(SnippersInUse) is not restored, so no rule would check this project." />
+        <Error Text="Snippers.Harsh $(SnippersInUse) is not restored, so no rule would check this project." />
     </Target>
 
     <!-- The name of each page is the id of its rule, and the assembly knows every id by them. -->

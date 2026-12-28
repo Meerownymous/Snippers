@@ -39,7 +39,6 @@ public sealed class StepDepth(SyntaxNode node) : ScalarEnvelope<int>(() =>
     }
 )
 {
-    /// <summary>The depth of a step with these arguments: none where it takes none.</summary>
     private static int DepthOfCall(ArgumentListSyntax list) =>
         list.Arguments.Count > 0
             ? 1 + list.Arguments.Max(argument =>
@@ -48,7 +47,6 @@ public sealed class StepDepth(SyntaxNode node) : ScalarEnvelope<int>(() =>
             )
             : 0;
 
-    /// <summary>The depth of a construction with these arguments: none where they are values that hold no such construction.</summary>
     private static int DepthOfConstruction(ArgumentListSyntax list) =>
         list.Arguments.Any(argument =>
             new StepDepth(argument)

@@ -37,10 +37,10 @@ public sealed class EnvelopeRule() : RuleEnvelope(
         if (context.Symbol is INamedTypeSymbol { TypeKind: TypeKind.Class or TypeKind.Struct } symbol)
             foreach (var contract in symbol.Interfaces.Select(implemented => implemented.OriginalDefinition))
                 foreach (var envelope in
-                    envelopes.Where(candidate => IsWithinReach(candidate, contract, context.Compilation))
+                    envelopes.Where(candidate => IsUsableEnvelope(candidate, contract, context.Compilation))
                         .Take(1)
                 )
-                    if (!Wears(symbol, contract) && !DoesGenericWork(symbol, contract, envelope))
+                    if (!WearsEnvelope(symbol, contract) && !AnswersGenericMember(symbol, contract, envelope))
                         context.ReportDiagnostic(
                             Diagnostic.Create(
                                 descriptor,
@@ -53,34 +53,30 @@ public sealed class EnvelopeRule() : RuleEnvelope(
                         );
     }
 
-    /// <summary>Whether the class is the envelope of the interface, and this project may derive from it.</summary>
-    private static bool IsWithinReach(INamedTypeSymbol candidate, INamedTypeSymbol contract, Compilation compilation) =>
+    private static bool IsUsableEnvelope(INamedTypeSymbol candidate, INamedTypeSymbol contract, Compilation compilation) =>
         new IsEnvelopeOf(candidate, contract)
             .Holds() &&
         compilation.IsSymbolAccessibleWithin(candidate, compilation.Assembly);
 
-    /// <summary>Whether the class is the envelope of the interface or derives from it.</summary>
-    private static bool Wears(INamedTypeSymbol symbol, INamedTypeSymbol contract) =>
+    private static bool WearsEnvelope(INamedTypeSymbol symbol, INamedTypeSymbol contract) =>
         new Lineage(symbol)
             .Any(ancestor =>
                 new IsEnvelopeOf(ancestor, contract)
                     .Holds()
             );
 
-    /// <summary>Whether the class answers a generic member, which no lambda states, and no class takes a lambda for it.</summary>
-    private static bool DoesGenericWork(INamedTypeSymbol symbol, INamedTypeSymbol contract, INamedTypeSymbol envelope) =>
+    private static bool AnswersGenericMember(INamedTypeSymbol symbol, INamedTypeSymbol contract, INamedTypeSymbol envelope) =>
         contract.GetMembers()
             .OfType<IMethodSymbol>()
             .Any(member => member.IsGenericMethod)
         && (
-            IsLambdaClass(symbol, contract, envelope)
+            IsMadeOfLambdas(symbol, contract, envelope)
             || !envelope.ContainingNamespace
                 .GetTypeMembers()
-                .Any(neighbour => IsLambdaClass(neighbour, contract, envelope))
+                .Any(neighbour => IsMadeOfLambdas(neighbour, contract, envelope))
         );
 
-    /// <summary>Whether the class stands beside the envelope and is made of lambdas alone.</summary>
-    private static bool IsLambdaClass(INamedTypeSymbol symbol, INamedTypeSymbol contract, INamedTypeSymbol envelope) =>
+    private static bool IsMadeOfLambdas(INamedTypeSymbol symbol, INamedTypeSymbol contract, INamedTypeSymbol envelope) =>
         symbol.TypeKind == TypeKind.Class
         && !symbol.IsAbstract
         && new ImplementsByItself(symbol, contract)

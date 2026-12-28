@@ -20,7 +20,7 @@ public sealed class CastRule() : RuleEnvelope(
 {
     private static void Report(OperationAnalysisContext context, IConversionOperation conversion, DiagnosticDescriptor descriptor)
     {
-        if (!conversion.IsImplicit && conversion.Type is { } symbol && (conversion.IsTryCast || IsOfAnObject(conversion)))
+        if (!conversion.IsImplicit && conversion.Type is { } symbol && (conversion.IsTryCast || KeepsSameObject(conversion)))
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
@@ -30,9 +30,7 @@ public sealed class CastRule() : RuleEnvelope(
             );
     }
 
-    /// <summary>Whether the object stays as it is under another class, where a conversion would make a new value.</summary>
-    private static bool IsOfAnObject(IConversionOperation conversion) =>
-        // A null literal has no type of its own, and the cast gives it one.
+    private static bool KeepsSameObject(IConversionOperation conversion) =>
         conversion.Operand.Type is { } &&
         conversion.GetConversion() is { IsReference: true } or { IsUnboxing: true };
 }
