@@ -16,7 +16,8 @@ public sealed class RoleGivingInterfaces(IEnumerable<INamedTypeSymbol> interface
 
     /// <summary>Whether the interface is plumbing of the language, which says nothing about a role.</summary>
     private bool IsOfDotNet(INamedTypeSymbol contract) =>
-        new IsDisposal(contract).Holds() ||
+        new IsDisposal(contract)
+            .Holds() ||
         FullName(contract) switch
         {
             "System.IEquatable`1" => true,

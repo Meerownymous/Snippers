@@ -24,27 +24,44 @@ public sealed class ChainLineRule() : RuleEnvelope(
                 .DescendantNodes()
                 .OfType<ExpressionSyntax>()
                 .Select(end => new ChainLinks(end))
-                .Where(chain => new AreBroken(chain).Holds())
+                .Where(chain =>
+                    new AreBroken(chain)
+                        .Holds()
+                )
         )
             foreach (var (sign, start, isLaterCall) in chain)
                 // A sign that drops below a closing line belongs behind it, and ClosingLineRule says so.
                 if (
-                    new BeginsLine(sign).Holds()
-                        ? !new IsBelowClosingLine(sign).Holds() && !IsBelow(sign, start, context.Options)
-                        : isLaterCall && !new FollowsClosingLine(sign).Holds()
+                    new BeginsLine(sign)
+                        .Holds()
+                            ? IsMisplaced(sign, start, context.Options)
+                            : isLaterCall && SharesLine(sign)
                 )
                     context.ReportDiagnostic(
                         Diagnostic.Create(
                             descriptor,
                             sign.GetLocation(),
                             sign.Text,
-                            new LineNumber(start.GetFirstToken()).Value()
+                            new LineNumber(start.GetFirstToken())
+                                .Value()
                         )
                     );
     }
 
+    private static bool IsMisplaced(SyntaxToken sign, ExpressionSyntax start, AnalyzerOptions options) =>
+        !new IsBelowClosingLine(sign)
+            .Holds() &&
+        !IsBelow(sign, start, options);
+
+    private static bool SharesLine(SyntaxToken sign) =>
+        !new FollowsClosingLine(sign)
+            .Holds();
+
     /// <summary>Whether the sign is one level under the start: at any depth under a string that spans lines.</summary>
     private static bool IsBelow(SyntaxToken sign, ExpressionSyntax start, AnalyzerOptions options) =>
-        start is LiteralExpressionSyntax or InterpolatedStringExpressionSyntax && new SpansLines(start).Holds() ||
-        new IsDeeper(sign, start.GetFirstToken(), 1, options).Holds();
+        start is LiteralExpressionSyntax or InterpolatedStringExpressionSyntax &&
+        new SpansLines(start)
+            .Holds() ||
+        new IsDeeper(sign, start.GetFirstToken(), 1, options)
+            .Holds();
 }

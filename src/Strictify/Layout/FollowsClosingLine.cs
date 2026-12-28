@@ -8,7 +8,8 @@ public sealed class FollowsClosingLine(SyntaxToken token) : FactEnvelope(() =>
     IsClosingSign(
         token.GetPreviousToken()
     ) &&
-    new BeginsClosingLine(token.GetPreviousToken()).Holds()
+    new BeginsClosingLine(token.GetPreviousToken())
+        .Holds()
 )
 {
     private static bool IsClosingSign(SyntaxToken token) =>

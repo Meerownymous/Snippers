@@ -36,7 +36,8 @@ public sealed class AccessibilityRule() : RuleEnvelope(
                 context.ReportDiagnostic(
                     Diagnostic.Create(
                         descriptor,
-                        new AuthoredLocation(context.Symbol, context.Options).Value(),
+                        new AuthoredLocation(context.Symbol, context.Options)
+                            .Value(),
                         context.Symbol.Name,
                         keyword
                     )

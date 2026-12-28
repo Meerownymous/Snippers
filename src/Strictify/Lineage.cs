@@ -5,12 +5,12 @@ using Microsoft.CodeAnalysis;
 namespace Strictify;
 
 /// <summary>A class followed by each of its base classes, nearest first.</summary>
-public sealed class Lineage(INamedTypeSymbol type) : IEnumerable<INamedTypeSymbol>
+public sealed class Lineage(INamedTypeSymbol symbol) : IEnumerable<INamedTypeSymbol>
 {
     public IEnumerator<INamedTypeSymbol> GetEnumerator()
     {
-        yield return type;
-        if (type.BaseType is { } parent)
+        yield return symbol;
+        if (symbol.BaseType is { } parent)
             foreach (var ancestor in new Lineage(parent))
                 yield return ancestor;
     }

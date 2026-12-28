@@ -10,11 +10,20 @@ namespace Strictify.Approval;
 public sealed class IsApprovedException(string id, string path, AnalyzerOptions options, CancellationToken token)
     : FactEnvelope(() =>
         options.AdditionalFiles
-            .Where(list => WithForwardSlashes(list.Path).EndsWith($"/{FILE_NAME}", StringComparison.Ordinal))
-            .Any(list =>
+            .Where(list =>
+                WithForwardSlashes(list.Path)
+                    .EndsWith($"/{FILE_NAME}", StringComparison.Ordinal)
+            ).Any(list =>
                 $"{list.GetText(token)}"
                     .Split('\n')
-                    .Any(line => Covers(line, id, WithForwardSlashes(path), Folder(list)))
+                    .Any(line =>
+                        Covers(
+                            line,
+                            id,
+                            WithForwardSlashes(path),
+                            Folder(list)
+                        )
+                    )
             )
     )
 {

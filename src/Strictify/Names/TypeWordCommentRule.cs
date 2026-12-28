@@ -14,8 +14,12 @@ public sealed class TypeWordCommentRule() : RuleEnvelope(
     DiagnosticSeverity.Error,
     new CommentInspection(
         (comment, _, _) =>
-            Regex.Matches(new AsProse(comment).Value(), TYPE_WORD, RegexOptions.IgnoreCase)
-                .Cast<Match>()
+            Regex.Matches(
+                new AsProse(comment)
+                    .Value(),
+                TYPE_WORD,
+                RegexOptions.IgnoreCase
+            ).Cast<Match>()
                 .Take(1)
                 .Select(word => new object[] { word.Value })
     )

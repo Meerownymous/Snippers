@@ -11,25 +11,26 @@ public sealed class InterfaceMethodCountRule() : RuleEnvelope(
     "An interface has at most five methods",
     "'{0}' declares {1} methods, and five are the most. Split it by what its callers need, or join methods that answer one question.",
     DiagnosticSeverity.Error,
-    (context, descriptor) => context.RegisterSymbolAction(
-        symbol => Report(symbol, (INamedTypeSymbol)symbol.Symbol, descriptor),
+    new SymbolInspection<INamedTypeSymbol>(
+        Report,
         SymbolKind.NamedType
     )
 )
 {
     private const int MAX_METHODS = 5;
 
-    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
+    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol symbol, DiagnosticDescriptor descriptor)
     {
-        var count = type.GetMembers()
+        var count = symbol.GetMembers()
             .OfType<IMethodSymbol>()
             .Count(method => method.MethodKind == MethodKind.Ordinary);
-        if (type.TypeKind == TypeKind.Interface && count > MAX_METHODS)
+        if (symbol.TypeKind == TypeKind.Interface && count > MAX_METHODS)
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    new AuthoredLocation(type, context.Options).Value(),
-                    type.Name,
+                    new AuthoredLocation(symbol, context.Options)
+                        .Value(),
+                    symbol.Name,
                     count
                 )
             );

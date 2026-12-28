@@ -13,22 +13,23 @@ public sealed class InterfaceNounRule() : RuleEnvelope(
     "A class carries a word of its own and the noun of its interface",
     "'{0}' implements {1}. Give its name the word '{2}', spelled like this, and a word for what is special about it.",
     DiagnosticSeverity.Error,
-    (context, descriptor) => context.RegisterSymbolAction(
-        symbol => Report(symbol, (INamedTypeSymbol)symbol.Symbol, descriptor),
+    new SymbolInspection<INamedTypeSymbol>(
+        Report,
         SymbolKind.NamedType
     )
 )
 {
-    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
+    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol symbol, DiagnosticDescriptor descriptor)
     {
-        var place = new AuthoredLocation(type, context.Options).Value();
-        if (type.TypeKind == TypeKind.Class)
+        var place = new AuthoredLocation(symbol, context.Options)
+            .Value();
+        if (symbol.TypeKind == TypeKind.Class)
             foreach (var contract in
-                OutermostInterfaces(type)
+                OutermostInterfaces(symbol)
                     .Where(contract =>
                         GivesNoun(contract)
-                        && !IsNamedAfter(type, contract)
-                        && !IsBroughtByPackage(type, contract, context.Compilation, context.Options)
+                        && !IsNamedAfter(symbol, contract)
+                        && !IsBroughtByPackage(symbol, contract, context.Compilation, context.Options)
                         && !new ListedNames(context.Options, place, "strictify.interfaces_without_noun")
                             .Contains(contract.Name)
                     ).GroupBy(Noun)
@@ -38,7 +39,7 @@ public sealed class InterfaceNounRule() : RuleEnvelope(
                     Diagnostic.Create(
                         descriptor,
                         place,
-                        type.Name,
+                        symbol.Name,
                         contract.Name,
                         Noun(contract)
                     )
@@ -46,12 +47,12 @@ public sealed class InterfaceNounRule() : RuleEnvelope(
     }
 
     /// <summary>The interfaces of the class, less those that another one of them is built on.</summary>
-    private static IEnumerable<INamedTypeSymbol> OutermostInterfaces(INamedTypeSymbol type) =>
-        type.AllInterfaces
+    private static IEnumerable<INamedTypeSymbol> OutermostInterfaces(INamedTypeSymbol symbol) =>
+        symbol.AllInterfaces
             .Where(contract =>
                 // While its author still types, a class may name an interface that nobody declares.
                 contract.TypeKind == TypeKind.Interface
-                && !type.AllInterfaces.Any(other =>
+                && !symbol.AllInterfaces.Any(other =>
                     other.AllInterfaces.Contains(contract, SymbolEqualityComparer.Default)
                 )
             );
@@ -70,32 +71,39 @@ public sealed class InterfaceNounRule() : RuleEnvelope(
             .ToDisplayString()
             .Split('.')[0] is "System" or "Xunit";
 
-    private static bool IsNamedAfter(INamedTypeSymbol type, INamedTypeSymbol contract) =>
-        type.Name != new BareName(contract).Value()
-        && new NameWords(type.Name)
+    private static bool IsNamedAfter(INamedTypeSymbol symbol, INamedTypeSymbol contract) =>
+        symbol.Name != new BareName(contract)
+            .Value()
+        && new NameWords(symbol.Name)
             .Contains(
                 Noun(contract)
             );
 
     /// <summary>Whether the interface arrives only through a base class of a package that is no envelope.</summary>
     private static bool IsBroughtByPackage(
-        INamedTypeSymbol type,
+        INamedTypeSymbol symbol,
         INamedTypeSymbol contract,
         Compilation compilation,
         AnalyzerOptions options
     ) =>
-        !new Lineage(type)
-            .TakeWhile(ancestor => new IsOfTheCode(ancestor.ContainingAssembly, compilation, options).Holds())
-            .Any(ancestor => ancestor.Interfaces.Contains(contract, SymbolEqualityComparer.Default))
+        !new Lineage(symbol)
+            .TakeWhile(ancestor =>
+                new IsOfTheCode(ancestor.ContainingAssembly, compilation, options)
+                    .Holds()
+            ).Any(ancestor => ancestor.Interfaces.Contains(contract, SymbolEqualityComparer.Default))
         // Whoever wears an envelope chose its interface.
-        && !new Lineage(type)
-            .First(ancestor => !new IsOfTheCode(ancestor.ContainingAssembly, compilation, options).Holds())
-            .Name
+        && !new Lineage(symbol)
+            .First(ancestor =>
+                !new IsOfTheCode(ancestor.ContainingAssembly, compilation, options)
+                    .Holds()
+            ).Name
             .EndsWith("Envelope", StringComparison.Ordinal);
 
     /// <summary>The last word of the interface's name, empty where the name holds none.</summary>
     private static string Noun(INamedTypeSymbol contract) =>
-        new NameWords(new BareName(contract).Value())
-            .DefaultIfEmpty(string.Empty)
+        new NameWords(
+            new BareName(contract)
+                .Value()
+        ).DefaultIfEmpty(string.Empty)
             .Last();
 }

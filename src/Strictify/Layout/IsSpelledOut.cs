@@ -6,6 +6,11 @@ namespace Strictify.Layout;
 public sealed class IsSpelledOut(ExpressionSyntax expression) : FactEnvelope(() =>
     expression is LiteralExpressionSyntax or InterpolatedStringExpressionSyntax or TypeOfExpressionSyntax or
         SizeOfExpressionSyntax or DefaultExpressionSyntax ||
-    expression is InvocationExpressionSyntax call && new IsNameOf(call).Holds() ||
-    expression is ParenthesizedExpressionSyntax && new StepDepth(expression).Value() == 0 && new Steps(expression).Value() == 0
+    expression is InvocationExpressionSyntax call &&
+    new IsNameOf(call)
+        .Holds() ||
+    expression is ParenthesizedExpressionSyntax &&
+    new StepDepth(expression)
+        .Value() == 0 && new Steps(expression)
+            .Value() == 0
 );

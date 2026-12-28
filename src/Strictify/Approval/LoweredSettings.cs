@@ -30,7 +30,7 @@ public sealed class LoweredSettings(Compilation compilation, AnalyzerOptions opt
     private IEnumerable<string> OfOneRule() =>
         compilation.Options.SyntaxTreeOptionsProvider is { } provider
             ? RuleIds()
-                .Where(id => IsLoweredForAllFiles(provider, id) || compilation.SyntaxTrees.Any(file => IsLoweredForFile(provider, file, id)))
+                .Where(id => IsLoweredForAll(provider, id) || compilation.SyntaxTrees.Any(file => IsLoweredForFile(provider, file, id)))
                 .Select(id => $"An .editorconfig or a .globalconfig sets {id} below error.")
             : Array.Empty<string>();
 
@@ -47,7 +47,7 @@ public sealed class LoweredSettings(Compilation compilation, AnalyzerOptions opt
                 }
             ).Where(setting => setting.Length > 0);
 
-    private bool IsLoweredForAllFiles(SyntaxTreeOptionsProvider provider, string id) =>
+    private bool IsLoweredForAll(SyntaxTreeOptionsProvider provider, string id) =>
         provider.TryGetGlobalDiagnosticValue(id, token, out var severity) && IsLowered(severity);
 
     private bool IsLoweredForFile(SyntaxTreeOptionsProvider provider, SyntaxTree file, string id) =>

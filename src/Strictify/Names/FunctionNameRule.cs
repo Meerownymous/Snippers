@@ -23,12 +23,14 @@ public sealed class FunctionNameRule() : RuleEnvelope(
         if (!context.Symbol.IsImplicitlyDeclared
             && !Regex.IsMatch(context.Symbol.Name, @"[\p{Ll}\d]As\p{Lu}")
             && MakesOneOfAnother(context.Symbol)
-            && !new IsImposed(context.Symbol).Holds()
+            && !new IsImposed(context.Symbol)
+                .Holds()
         )
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    new AuthoredLocation(context.Symbol, context.Options).Value(),
+                    new AuthoredLocation(context.Symbol, context.Options)
+                        .Value(),
                     context.Symbol.Name
                 )
             );
@@ -43,20 +45,20 @@ public sealed class FunctionNameRule() : RuleEnvelope(
             _ => false
         };
 
-    private static bool IsConversion(ITypeSymbol declaredType) =>
-        declaredType is INamedTypeSymbol { Name: "Func", Arity: 2 } function
+    private static bool IsConversion(ITypeSymbol declared) =>
+        declared is INamedTypeSymbol { Name: "Func", Arity: 2 } function
         && function.ContainingNamespace.ToDisplayString() == "System"
         && IsThing(
             Awaited(function.TypeArguments[1])
         );
 
     /// <summary>Whether a name can tell what is made: a fact, a mere deed and what the caller picks have none.</summary>
-    private static bool IsThing(ITypeSymbol madeType) =>
-        madeType is not ITypeParameterSymbol
-        && madeType.SpecialType != SpecialType.System_Boolean
-        && !IsTask(madeType);
+    private static bool IsThing(ITypeSymbol made) =>
+        made is not ITypeParameterSymbol
+        && made.SpecialType != SpecialType.System_Boolean
+        && !IsTask(made);
 
-    /// <summary>The type a task yields, the type itself where it is no task.</summary>
+    /// <summary>What a task yields, or the symbol itself where it is no task.</summary>
     private static ITypeSymbol Awaited(ITypeSymbol result) =>
         result is INamedTypeSymbol { Arity: 1 } task && IsTask(task)
             ? task.TypeArguments[0]

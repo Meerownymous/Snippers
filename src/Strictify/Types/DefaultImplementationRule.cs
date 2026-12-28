@@ -11,24 +11,25 @@ public sealed class DefaultImplementationRule() : RuleEnvelope(
     "An interface member has no body",
     "'{0}.{1}' has a body. Declare it without one, and write the behaviour in a class that implements '{0}'.",
     DiagnosticSeverity.Error,
-    (context, descriptor) => context.RegisterSymbolAction(
-        symbol => Report(symbol, (INamedTypeSymbol)symbol.Symbol, descriptor),
+    new SymbolInspection<INamedTypeSymbol>(
+        Report,
         SymbolKind.NamedType
     )
 )
 {
-    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
+    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol symbol, DiagnosticDescriptor descriptor)
     {
-        if (type.TypeKind == TypeKind.Interface)
+        if (symbol.TypeKind == TypeKind.Interface)
             foreach (var member in
-                type.GetMembers()
+                symbol.GetMembers()
                     .Where(IsImplemented)
             )
                 context.ReportDiagnostic(
                     Diagnostic.Create(
                         descriptor,
-                        new AuthoredLocation(member, context.Options).Value(),
-                        type.Name,
+                        new AuthoredLocation(member, context.Options)
+                            .Value(),
+                        symbol.Name,
                         member.Name
                     )
                 );

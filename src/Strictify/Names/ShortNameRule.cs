@@ -25,7 +25,10 @@ public sealed class ShortNameRule() : RuleEnvelope(
         var count = new NameWords(
             CountedName(symbol)
         ).Count();
-        if (count > MAX_WORDS && !new IsTest(symbol).Holds())
+        if (count > MAX_WORDS &&
+        !new IsTest(symbol)
+            .Holds()
+        )
             yield return new object[] { symbol.Name, Kind(symbol), count };
     }
 
@@ -33,9 +36,10 @@ public sealed class ShortNameRule() : RuleEnvelope(
     private static string CountedName(ISymbol symbol) =>
         symbol switch
         {
-            INamedTypeSymbol { TypeKind: TypeKind.Class } type when type.Name.EndsWith("Tests", StringComparison.Ordinal) =>
-                type.Name.Substring(0, type.Name.Length - "Tests".Length),
-            INamedTypeSymbol type => new BareName(type).Value(),
+            INamedTypeSymbol { TypeKind: TypeKind.Class } declared when declared.Name.EndsWith("Tests", StringComparison.Ordinal) =>
+                declared.Name.Substring(0, declared.Name.Length - "Tests".Length),
+            INamedTypeSymbol named => new BareName(named)
+                .Value(),
             _ => symbol.Name
         };
 
@@ -44,7 +48,7 @@ public sealed class ShortNameRule() : RuleEnvelope(
         symbol switch
         {
             INamedTypeSymbol { IsRecord: true } => "record",
-            INamedTypeSymbol type => type.TypeKind
+            INamedTypeSymbol declared => declared.TypeKind
                 .ToString()
                 .ToLowerInvariant(),
             IMethodSymbol { MethodKind: MethodKind.LocalFunction } => "local function",

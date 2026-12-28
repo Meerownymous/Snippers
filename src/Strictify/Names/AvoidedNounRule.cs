@@ -14,29 +14,30 @@ public sealed class AvoidedNounRule() : RuleEnvelope(
     "Nothing is named Handler, Producer or Factory",
     "'{0}' ends in '{1}', which leaves open what it is. Name it for that: the noun of its interface, with what sets it apart in front.",
     DiagnosticSeverity.Error,
-    (context, descriptor) => context.RegisterSymbolAction(
-        symbol => Report(symbol, (INamedTypeSymbol)symbol.Symbol, descriptor),
+    new SymbolInspection<INamedTypeSymbol>(
+        Report,
         SymbolKind.NamedType
     )
 )
 {
-    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
+    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol symbol, DiagnosticDescriptor descriptor)
     {
         foreach (var noun in
             new[] { "Handler", "Producer", "Factory" }
-                .Where(noun => type.Name.EndsWith(noun, StringComparison.Ordinal) && !IsOfEvent(type))
+                .Where(noun => symbol.Name.EndsWith(noun, StringComparison.Ordinal) && !IsOfEvent(symbol))
         )
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    new AuthoredLocation(type, context.Options).Value(),
-                    type.Name,
+                    new AuthoredLocation(symbol, context.Options)
+                        .Value(),
+                    symbol.Name,
                     noun
                 )
             );
     }
 
     /// <summary>Whether it is the delegate of an event, for which .NET asks for this ending.</summary>
-    private static bool IsOfEvent(INamedTypeSymbol type) =>
-        type.TypeKind == TypeKind.Delegate && type.Name.EndsWith("EventHandler", StringComparison.Ordinal);
+    private static bool IsOfEvent(INamedTypeSymbol symbol) =>
+        symbol.TypeKind == TypeKind.Delegate && symbol.Name.EndsWith("EventHandler", StringComparison.Ordinal);
 }

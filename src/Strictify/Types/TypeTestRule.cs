@@ -7,8 +7,7 @@ using Microsoft.CodeAnalysis.Operations;
 namespace Strictify.Types;
 
 /// <summary>
-/// A rule that reports a type test, a pattern that names a type, a call of GetType, and a filter of one object by its
-/// type, the cases of a OneOf aside.
+/// A rule that reports a question for the class of one object, the cases of a OneOf let pass.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TypeTestRule() : RuleEnvelope(
@@ -16,29 +15,28 @@ public sealed class TypeTestRule() : RuleEnvelope(
     "No object is asked for its type",
     "Let the object answer for itself, through a method of its interface, in place of asking for its type. Where it is one of several outcomes, let each have its own case, as the Match of a OneOf does.",
     DiagnosticSeverity.Error,
-    (context, descriptor) =>
-    {
-        context.RegisterOperationAction(
-            test => ReportTest(test, ((IIsTypeOperation)test.Operation).TypeOperand, descriptor),
+    new JoinedInspection(
+        new OperationInspection<IIsTypeOperation>(
+            (test, operation, descriptor) => ReportTest(test, operation.TypeOperand, descriptor),
             OperationKind.IsType
-        );
-        context.RegisterOperationAction(
-            pattern => ReportTest(pattern, ((IPatternOperation)pattern.Operation).NarrowedType, descriptor),
+        ),
+        new OperationInspection<IPatternOperation>(
+            (pattern, operation, descriptor) => ReportTest(pattern, operation.NarrowedType, descriptor),
             OperationKind.TypePattern
-        );
-        context.RegisterOperationAction(
-            pattern => ReportDeclaration(pattern, (IDeclarationPatternOperation)pattern.Operation, descriptor),
+        ),
+        new OperationInspection<IDeclarationPatternOperation>(
+            ReportDeclaration,
             OperationKind.DeclarationPattern
-        );
-        context.RegisterOperationAction(
-            call => ReportCall(call, (IInvocationOperation)call.Operation, descriptor),
+        ),
+        new OperationInspection<IInvocationOperation>(
+            ReportCall,
             OperationKind.Invocation
-        );
-        context.RegisterOperationAction(
-            pattern => ReportRecursivePattern(pattern, ((IPatternOperation)pattern.Operation).NarrowedType, descriptor),
+        ),
+        new OperationInspection<IPatternOperation>(
+            (pattern, operation, descriptor) => ReportRecursivePattern(pattern, operation.NarrowedType, descriptor),
             OperationKind.RecursivePattern
-        );
-    }
+        )
+    )
 )
 {
     private static void Report(OperationAnalysisContext context, DiagnosticDescriptor descriptor) =>
@@ -68,11 +66,14 @@ public sealed class TypeTestRule() : RuleEnvelope(
 
     private static void ReportCall(OperationAnalysisContext context, IInvocationOperation call, DiagnosticDescriptor descriptor)
     {
-        if (IsGetType(call.TargetMethod) || new IsLoneObjectFilter(call, context.Compilation).Holds())
+        if (AsksForClass(call.TargetMethod) ||
+        new IsLoneObjectFilter(call, context.Compilation)
+            .Holds()
+        )
             Report(context, descriptor);
     }
 
-    private static bool IsGetType(IMethodSymbol method) =>
+    private static bool AsksForClass(IMethodSymbol method) =>
         method.Name == "GetType" &&
         // An exception hides the method of object with one of its own.
         method.ContainingType.ToDisplayString() is "object" or "System.Exception" or "System.Type";
@@ -94,7 +95,8 @@ public sealed class TypeTestRule() : RuleEnvelope(
     /// <summary>Whether the operation reads the value of a OneOf that names the given case.</summary>
     private static bool ReadsTheCase(IOperation read, ITypeSymbol tested) =>
         read is IPropertyReferenceOperation { Property.Name: "Value" } value &&
-        new IsUnion(value.Property.ContainingType).Holds() &&
+        new IsUnion(value.Property.ContainingType)
+            .Holds() &&
         // The type of a OneOf names every case, so no class comes next unseen. A class of a case may come next, as
         // anywhere.
         value.Property.ContainingType.TypeArguments

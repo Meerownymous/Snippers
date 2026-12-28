@@ -43,12 +43,12 @@ public sealed class OriginalMembers(ISymbol member) : IEnumerable<ISymbol>
 
     /// <summary>The interface members that the member implements under their own name, without stating them.</summary>
     private static IEnumerable<ISymbol> ImplicitOriginals(ISymbol member) =>
-        member.ContainingType is { } type
-            ? type.AllInterfaces
+        member.ContainingType is { } symbol
+            ? symbol.AllInterfaces
                 .SelectMany(contract => contract.GetMembers(member.Name))
                 .Where(declared =>
                     SymbolEqualityComparer.Default.Equals(
-                        type.FindImplementationForInterfaceMember(declared),
+                        symbol.FindImplementationForInterfaceMember(declared),
                         member
                     )
                 )

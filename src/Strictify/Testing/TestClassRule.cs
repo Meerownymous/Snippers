@@ -11,23 +11,33 @@ public sealed class TestClassRule() : RuleEnvelope(
     "A test class holds only tests",
     "'{0}' is no test. Arrange it within the test that needs it, or give it a class of its own beside the tests.",
     DiagnosticSeverity.Error,
-    (context, descriptor) => context.RegisterSymbolAction(
-        symbol => Report(symbol, (INamedTypeSymbol)symbol.Symbol, descriptor),
+    new SymbolInspection<INamedTypeSymbol>(
+        Report,
         SymbolKind.NamedType
     )
 )
 {
-    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
+    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol symbol, DiagnosticDescriptor descriptor)
     {
-        if (type.TypeKind == TypeKind.Class && new HoldsTests(type).Holds())
+        if (
+            symbol.TypeKind == TypeKind.Class &&
+            new HoldsTests(symbol)
+                .Holds()
+        )
             foreach (var member in
-                type.GetMembers()
-                    .Where(member => !member.IsImplicitlyDeclared && IsDeclaration(member) && !new IsTest(member).Holds())
+                symbol.GetMembers()
+                    .Where(member =>
+                        !member.IsImplicitlyDeclared &&
+                        IsDeclaration(member) &&
+                        !new IsTest(member)
+                            .Holds()
+                    )
             )
                 context.ReportDiagnostic(
                     Diagnostic.Create(
                         descriptor,
-                        new AuthoredLocation(member, context.Options).Value(),
+                        new AuthoredLocation(member, context.Options)
+                            .Value(),
                         member.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat)
                     )
                 );

@@ -5,5 +5,8 @@ namespace Strictify;
 /// <summary>Whether the symbol is public, and everything around it too.</summary>
 public sealed class IsPubliclyVisible(ISymbol symbol) : FactEnvelope(() =>
     symbol.DeclaredAccessibility == Accessibility.Public &&
-    (symbol.ContainingType is not { } surrounding || new IsPubliclyVisible(surrounding).Holds())
+    (symbol.ContainingType is not { } surrounding ||
+    new IsPubliclyVisible(surrounding)
+        .Holds()
+    )
 );

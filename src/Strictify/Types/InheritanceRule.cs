@@ -11,36 +11,38 @@ public sealed class InheritanceRule() : RuleEnvelope(
     "A class inherits from an envelope alone",
     "'{0}' inherits from '{1}'. Compose it: hand it an object that does the work, or let a record repeat the values.",
     DiagnosticSeverity.Error,
-    (context, descriptor) => context.RegisterSymbolAction(
-        symbol => Report(symbol, (INamedTypeSymbol)symbol.Symbol, descriptor),
+    new SymbolInspection<INamedTypeSymbol>(
+        Report,
         SymbolKind.NamedType
     )
 )
 {
-    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
+    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol symbol, DiagnosticDescriptor descriptor)
     {
         if (
-            type is { TypeKind: TypeKind.Class, BaseType: { TypeKind: TypeKind.Class } parent } &&
-            new IsOfTheCode(parent.ContainingAssembly, context.Compilation, context.Options).Holds() &&
-            !IsWorn(type, parent) &&
+            symbol is { TypeKind: TypeKind.Class, BaseType: { TypeKind: TypeKind.Class } parent } &&
+            new IsOfTheCode(parent.ContainingAssembly, context.Compilation, context.Options)
+                .Holds() &&
+            !IsWorn(symbol, parent) &&
             // STRICT4010 reports an envelope with a base class.
-            !IsEnvelope(type)
+            !IsEnvelope(symbol)
         )
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    new AuthoredLocation(type, context.Options).Value(),
-                    type.Name,
+                    new AuthoredLocation(symbol, context.Options)
+                        .Value(),
+                    symbol.Name,
                     parent.Name
                 )
             );
     }
 
     /// <summary>Whether the base class is an envelope that a class may wear.</summary>
-    private static bool IsWorn(INamedTypeSymbol type, INamedTypeSymbol parent) =>
-        !type.IsRecord && IsEnvelope(parent);
+    private static bool IsWorn(INamedTypeSymbol symbol, INamedTypeSymbol parent) =>
+        !symbol.IsRecord && IsEnvelope(parent);
 
-    private static bool IsEnvelope(INamedTypeSymbol type) =>
-        type is { IsAbstract: true, IsRecord: false } &&
-        type.Name.EndsWith("Envelope", StringComparison.Ordinal);
+    private static bool IsEnvelope(INamedTypeSymbol symbol) =>
+        symbol is { IsAbstract: true, IsRecord: false } &&
+        symbol.Name.EndsWith("Envelope", StringComparison.Ordinal);
 }

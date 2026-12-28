@@ -19,34 +19,43 @@ public sealed class StepDepth(SyntaxNode node) : ScalarEnvelope<int>(() =>
         ),
         ImplicitObjectCreationExpressionSyntax creation => DepthWithin(creation),
         ObjectCreationExpressionSyntax creation => Math.Max(
-            DepthOfConstruction(creation.ArgumentList),
+            creation.ArgumentList is { } arguments ? DepthOfConstruction(arguments) : 0,
             creation.Initializer is { } initializer ? DepthWithin(initializer) : 0
         ),
-        InvocationExpressionSyntax call when new IsNameOf(call).Holds() => 0,
+        InvocationExpressionSyntax call when new IsNameOf(call)
+            .Holds() => 0,
         InvocationExpressionSyntax call => new[]
         {
             DepthOfCall(call.ArgumentList),
-            new StepDepth(call.Expression).Value(),
-            new Steps(call).Value() > 1 ? 1 : 0
+            new StepDepth(call.Expression)
+                .Value(),
+            Math.Min(
+                1,
+                new Steps(call)
+                    .Value() - 1
+            )
         }.Max(),
         _ => DepthWithin(node)
     }
 )
 {
     /// <summary>The depth of a step with these arguments: none where it takes none.</summary>
-    private static int DepthOfCall(ArgumentListSyntax? list) =>
-        list is { Arguments.Count: > 0 }
-            ? 1 + list.Arguments.Max(argument => new StepDepth(argument).Value())
+    private static int DepthOfCall(ArgumentListSyntax list) =>
+        list.Arguments.Count > 0
+            ? 1 + list.Arguments.Max(argument =>
+                new StepDepth(argument)
+                    .Value()
+            )
             : 0;
 
-    /// <summary>
-    /// The depth of a construction with these arguments: none where they are values that hold no construction with
-    /// arguments, so a construction of a construction is a step of its own.
-    /// </summary>
-    private static int DepthOfConstruction(ArgumentListSyntax? list) =>
-        list is { } && list.Arguments.Any(argument => new StepDepth(argument).Value() > 0 || HoldsConstruction(argument))
-            ? DepthOfCall(list)
-            : 0;
+    /// <summary>The depth of a construction with these arguments: none where they are values that hold no such construction.</summary>
+    private static int DepthOfConstruction(ArgumentListSyntax list) =>
+        list.Arguments.Any(argument =>
+            new StepDepth(argument)
+                .Value() > 0 || HoldsConstruction(argument)
+        )
+                ? DepthOfCall(list)
+                : 0;
 
     private static bool HoldsConstruction(ArgumentSyntax argument) =>
         argument.DescendantNodes()
@@ -55,7 +64,9 @@ public sealed class StepDepth(SyntaxNode node) : ScalarEnvelope<int>(() =>
 
     private static int DepthWithin(SyntaxNode node) =>
         node.ChildNodes()
-            .Select(child => new StepDepth(child).Value())
-            .DefaultIfEmpty(0)
+            .Select(child =>
+                new StepDepth(child)
+                    .Value()
+            ).DefaultIfEmpty(0)
             .Max();
 }

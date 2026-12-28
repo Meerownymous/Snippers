@@ -11,26 +11,27 @@ public sealed class MarkerInterfaceRule() : RuleEnvelope(
     "An interface declares members",
     "'{0}' declares no member. Give it the methods that its callers use, or remove it.",
     DiagnosticSeverity.Error,
-    (context, descriptor) => context.RegisterSymbolAction(
-        symbol => Report(symbol, (INamedTypeSymbol)symbol.Symbol, descriptor),
+    new SymbolInspection<INamedTypeSymbol>(
+        Report,
         SymbolKind.NamedType
     )
 )
 {
-    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
+    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol symbol, DiagnosticDescriptor descriptor)
     {
-        if (type.TypeKind == TypeKind.Interface && !DeclaresBehaviour(type))
+        if (symbol.TypeKind == TypeKind.Interface && !DeclaresBehaviour(symbol))
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    new AuthoredLocation(type, context.Options).Value(),
-                    type.Name
+                    new AuthoredLocation(symbol, context.Options)
+                        .Value(),
+                    symbol.Name
                 )
             );
     }
 
-    private static bool DeclaresBehaviour(INamedTypeSymbol type) =>
-        type.GetMembers()
+    private static bool DeclaresBehaviour(INamedTypeSymbol symbol) =>
+        symbol.GetMembers()
             .Any(IsBehaviour);
 
     /// <summary>Whether the member is a method, property or event that the code declares.</summary>

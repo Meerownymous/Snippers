@@ -14,8 +14,8 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
     "A local that is read once is written where it is read",
     "'{0}' is read once. Write its value where it is read.",
     DiagnosticSeverity.Warning,
-    (context, descriptor) => context.RegisterSyntaxNodeAction(
-        node => Report(node, (LocalDeclarationStatementSyntax)node.Node, descriptor),
+    new NodeInspection<LocalDeclarationStatementSyntax>(
+        Report,
         SyntaxKind.LocalDeclarationStatement
     )
 )
@@ -36,7 +36,7 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
     /// <summary>Whether the local is given a value and read once, at a place where the value could stand.</summary>
     private static bool IsReplaceable(SemanticModel model, LocalDeclarationStatementSyntax statement, VariableDeclaratorSyntax local) =>
         local.Initializer is { Value: { } value } &&
-        KeepsItsType(model, value) &&
+        FitsByItself(model, value) &&
         !IsInDisabledCode(statement, local) &&
         Reads(model, statement, local) is { Count: 1 } reads &&
         IsReached(statement, value, reads[0]) &&
@@ -44,8 +44,8 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
         FitsThePlace(value, reads[0]) &&
         IsStill(model, statement, local, value, reads[0]);
 
-    /// <summary>Whether the value has the type of the local by itself, as a lambda or a converted number has not.</summary>
-    private static bool KeepsItsType(SemanticModel model, ExpressionSyntax value) =>
+    /// <summary>Whether the value fits the local by itself, as a lambda or a converted number has not.</summary>
+    private static bool FitsByItself(SemanticModel model, ExpressionSyntax value) =>
         model.GetTypeInfo(value) is { Type: { } own } typing &&
         SymbolEqualityComparer.Default.Equals(own, typing.ConvertedType);
 
@@ -86,7 +86,11 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
         !read.Ancestors()
             .TakeWhile(node => node != statement.Parent)
             .Any(node => IsRepeating(node, read) || node is BlockSyntax or TryStatementSyntax or LockStatementSyntax) &&
-        !(new Awaits(value).Holds() && new Awaits(following[following.Count - 1]).Holds());
+        !(new Awaits(value)
+            .Holds() &&
+        new Awaits(following[following.Count - 1])
+            .Holds()
+        );
 
     /// <summary>The statements behind the declaration, up to the one that holds the place.</summary>
     private static IReadOnlyList<StatementSyntax> Following(LocalDeclarationStatementSyntax statement, IdentifierNameSyntax read) =>
@@ -100,11 +104,13 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
     private static bool IsAwaitlessDeclaration(StatementSyntax statement) =>
         statement is LocalDeclarationStatementSyntax declaration &&
         declaration.UsingKeyword.IsKind(SyntaxKind.None) &&
-        !new Awaits(declaration).Holds();
+        !new Awaits(declaration)
+            .Holds();
 
     /// <summary>Whether the node runs what it holds at the place more than once, or later.</summary>
     private static bool IsRepeating(SyntaxNode node, IdentifierNameSyntax read) =>
-        new IsNestedCallable(node).Holds() ||
+        new IsNestedCallable(node)
+            .Holds() ||
         node is WhileStatementSyntax or DoStatementSyntax or ForStatementSyntax or QueryExpressionSyntax ||
         node is CommonForEachStatementSyntax loop && !loop.Expression.Span.Contains(read.Span);
 
@@ -147,11 +153,29 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
     {
         var between = Between(statement, local, read)
             .ToList();
-        return !between.Any(node => new Assigns(node).Holds()) &&
-            !(between.Any(node => new Acts(node).Holds()) && (new Acts(value).Holds() || new ReadsState(value, model).Holds())) &&
-            !(new Acts(value).Holds() && new IsSkippable(read, statement).Holds()) &&
+        return !between.Any(node =>
+            new Assigns(node)
+                .Holds()
+        ) &&
+            !(between.Any(node =>
+                new Acts(node)
+                    .Holds()
+            ) && (new Acts(value)
+                .Holds() ||
+            new ReadsState(value, model)
+                .Holds()
+            )
+            ) &&
+            !(new Acts(value)
+                .Holds() &&
+            new IsSkippable(read, statement)
+                .Holds()
+            ) &&
             // A compound assignment reads its target ahead of the value.
-            !(new Awaits(value).Holds() && IsInCompoundAssignment(read));
+            !(new Awaits(value)
+                .Holds() &&
+            IsInCompoundAssignment(read)
+            );
     }
 
     /// <summary>What is evaluated after the value and ahead of the place.</summary>

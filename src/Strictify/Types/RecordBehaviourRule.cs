@@ -11,24 +11,25 @@ public sealed class RecordBehaviourRule() : RuleEnvelope(
     "A record is pure data",
     "'{0}' is a record with behaviour. Move the behaviour into a class with an interface, and leave the record its values.",
     DiagnosticSeverity.Warning,
-    (context, descriptor) => context.RegisterSymbolAction(
-        symbol => Report(symbol, (INamedTypeSymbol)symbol.Symbol, descriptor),
+    new SymbolInspection<INamedTypeSymbol>(
+        Report,
         SymbolKind.NamedType
     )
 )
 {
-    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
+    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol symbol, DiagnosticDescriptor descriptor)
     {
         if (
-            type.IsRecord &&
-            new AuthoredBehaviour(type, context.Options)
+            symbol.IsRecord &&
+            new AuthoredBehaviour(symbol, context.Options)
                 .Any()
         )
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    new AuthoredLocation(type, context.Options).Value(),
-                    type.Name
+                    new AuthoredLocation(symbol, context.Options)
+                        .Value(),
+                    symbol.Name
                 )
             );
     }

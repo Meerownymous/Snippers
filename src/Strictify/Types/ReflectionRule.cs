@@ -11,8 +11,8 @@ public sealed class ReflectionRule() : RuleEnvelope(
     "Reflection reads types only",
     "'{0}.{1}' acts through reflection, where the compiler checks nothing. Call the member or the constructor itself, through an interface where the type varies.",
     DiagnosticSeverity.Error,
-    (context, descriptor) => context.RegisterOperationAction(
-        call => Report(call, ((IInvocationOperation)call.Operation).TargetMethod, descriptor),
+    new OperationInspection<IInvocationOperation>(
+        (call, operation, descriptor) => Report(call, operation.TargetMethod, descriptor),
         OperationKind.Invocation
     )
 )
@@ -30,7 +30,7 @@ public sealed class ReflectionRule() : RuleEnvelope(
             );
     }
 
-    /// <summary>Whether the method goes beyond the shape of a type.</summary>
+    /// <summary>Whether the method goes beyond the shape of a class.</summary>
     private static bool ActsOnAnInstance(IMethodSymbol method) =>
         // The rest of reflection reads the shape of a type.
         method.ContainingType.ToDisplayString() switch
