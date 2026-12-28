@@ -1,0 +1,149 @@
+using Snippers.Layout;
+using Xunit;
+
+namespace Snippers.Tests.Layout;
+
+public sealed class NeedlessBreakRuleTests
+{
+    [Theory]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(new(
+                Guid.NewGuid()
+            ));
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                payment
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                order.Total
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                12
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                new Order()
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            new Retrying(
+                payment
+            ).Run();
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print<
+                Order
+            >(order, 1);
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (
+                order.IsOpen
+            )
+                Print(order);
+        }
+        """
+    )]
+    public void Rule_ReportsOnePlainValueOnALineOfItsOwn(string member) =>
+        Assert.Equal(
+            ["SNIP2007_NeedlessBreak"],
+            new ReportedIds(
+                new NeedlessBreakRule(),
+                $"public class Shop\n{{\n{member}\n}}"
+            ).Where(id => id.StartsWith("SNIP"))
+        );
+
+    [Theory]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(payment);
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                order,
+                payment
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                texts.Of(order)
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                order.Lines()
+                    .Count()
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                order // the open one
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                left && right
+            );
+        """
+    )]
+    public void Rule_PassesABreakThatSeparatesSomething(string member) =>
+        Assert.Empty(
+            new ReportedIds(
+                new NeedlessBreakRule(),
+                $"public class Shop\n{{\n{member}\n}}"
+            ).Where(id => id.StartsWith("SNIP"))
+        );
+}

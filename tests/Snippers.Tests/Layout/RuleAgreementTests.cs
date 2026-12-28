@@ -17,9 +17,7 @@ public sealed class RuleAgreementTests
         public async Task<Order[]> Overdue() => await
             orders
                 .Matching(
-                    new IsOverdue(
-                        clock.Today()
-                    )
+                    new IsOverdue(clock.Today())
                 ).ToListAsync();
         """
     )]
@@ -38,7 +36,8 @@ public sealed class RuleAgreementTests
         """
         public async Task Paid(IPayment payment) =>
             await new Retrying(
-                payment
+                payment,
+                clock
             ).Run();
         """,
         "SNIP2004_ExpressionBodyLine"
@@ -47,7 +46,8 @@ public sealed class RuleAgreementTests
         """
         public async Task Paid(IPayment payment) => await
             new Retrying(
-                payment
+                payment,
+                clock
             ).Run();
         """
     )]
@@ -55,7 +55,8 @@ public sealed class RuleAgreementTests
         """
         public async Task Paid(IPayment payment) => await
             new Retrying(
-                payment
+                payment,
+                clock
             )
                 .Run();
         """,

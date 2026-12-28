@@ -13,9 +13,7 @@ public sealed class ShortNameRule() : RuleEnvelope(
     "A name holds four words at most",
     "The {1} '{0}' holds {2} words. Keep four at most, and leave the rest to the folder and the signature.",
     DiagnosticSeverity.Warning,
-    new NameInspection(
-        Faults
-    )
+    new NameInspection(Faults)
 )
 {
     private const int MAX_WORDS = 4;
