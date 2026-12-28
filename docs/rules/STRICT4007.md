@@ -1,10 +1,10 @@
-# STRICT4007: Nothing is named Handler, Producer or Factory
+# STRICT4007: Nothing is named Handler, Producer, Factory, Manager, Service or Helper
 
 | Tolerant | Harsh |
 | --- | --- |
 | warning | error |
 
-We want a name to say what an object is. These three words say that it does something, and the reader still asks what.
+We want a name to say what an object is. These words say that it does something, and the reader still asks what.
 The name of its interface has the answer, and a word in front sets it apart.
 
 ```csharp

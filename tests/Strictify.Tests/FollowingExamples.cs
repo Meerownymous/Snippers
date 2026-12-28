@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace Strictify.Tests;
 
-/// <summary>Each block of C# on the page of a rule, less the part that breaks the rule.</summary>
+/// <summary>Each block of C# on the page of a rule, less the part that breaks the rule, as a script.</summary>
 public sealed class FollowingExamples(string page) : IEnumerable<SyntaxTree>
 {
     private const string BLOCK = "```csharp\n(.*?)```";
@@ -25,7 +25,6 @@ public sealed class FollowingExamples(string page) : IEnumerable<SyntaxTree>
                 RegexOptions.Singleline | RegexOptions.Multiline
             )
         ).Select(example =>
-            // A script holds a statement or a method without a class around it, as a page shows them.
             CSharpSyntaxTree.ParseText(
                 $"using Microsoft.CodeAnalysis;\nusing Xunit;\n{example}",
                 new CSharpParseOptions(kind: SourceCodeKind.Script),

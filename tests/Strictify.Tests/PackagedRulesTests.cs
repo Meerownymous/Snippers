@@ -40,11 +40,9 @@ public sealed class PackagedRulesTests
                         [example]
                     )
                 ).Where(diagnostic => diagnostic.Id.StartsWith("STRICT"))
-                // An example leaves out the interface of a class, its body and the doc comments.
                 .Where(diagnostic =>
-                    diagnostic.Id is not (
-                        "STRICT1003" or "STRICT1006" or "STRICT1008" or "STRICT1010" or "STRICT1014" or "STRICT1015"
-                    )
+                    !new LeftOutPartFact(diagnostic)
+                        .Holds()
                 ).Select(diagnostic => $"{diagnostic}")
         );
 }

@@ -56,7 +56,6 @@ public sealed class TestAssertionRuleTests
                     )
                 ],
                 "",
-                // An editor hands the other project over with its code.
                 CSharpCompilation.Create(
                     "Project",
                     [

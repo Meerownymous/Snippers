@@ -14,6 +14,8 @@ public sealed class ReportedDiagnostics(
     params MetadataReference[] projects
 ) : IEnumerable<Diagnostic>
 {
+    private const string THROWN_RULE = "AD0001";
+
     public ReportedDiagnostics(
         DiagnosticAnalyzer rule,
         IEnumerable<SyntaxTree> files,
@@ -55,8 +57,7 @@ public sealed class ReportedDiagnostics(
             .GetResult()
             .Where(diagnostic =>
                 diagnostic.Severity == DiagnosticSeverity.Error ||
-                // The compiler says with AD0001 that the rule threw, and that is no silence.
-                diagnostic.Id == "AD0001" ||
+                diagnostic.Id == THROWN_RULE ||
                 rules.SelectMany(rule => rule.SupportedDiagnostics)
                     .Any(known => known.Id == diagnostic.Id)
             ).GetEnumerator();

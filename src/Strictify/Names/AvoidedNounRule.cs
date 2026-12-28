@@ -6,12 +6,12 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Strictify.Names;
 
 /// <summary>
-/// A rule that reports a class, an interface or the like whose name ends in Handler, Producer or Factory.
+/// A rule that reports a class, an interface or the like whose name ends in Handler, Producer, Factory, Manager, Service or Helper.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class AvoidedNounRule() : RuleEnvelope(
     "STRICT4007",
-    "Nothing is named Handler, Producer or Factory",
+    "Nothing is named Handler, Producer, Factory, Manager, Service or Helper",
     "'{0}' ends in '{1}', which leaves open what it is. Name it for that: the noun of its interface, with what sets it apart in front.",
     DiagnosticSeverity.Error,
     new SymbolInspection<INamedTypeSymbol>(
@@ -23,7 +23,7 @@ public sealed class AvoidedNounRule() : RuleEnvelope(
     private static void Report(SymbolAnalysisContext context, INamedTypeSymbol symbol, DiagnosticDescriptor descriptor)
     {
         foreach (var noun in
-            new[] { "Handler", "Producer", "Factory" }
+            new[] { "Handler", "Producer", "Factory", "Manager", "Service", "Helper" }
                 .Where(noun => symbol.Name.EndsWith(noun, StringComparison.Ordinal) && !IsOfEvent(symbol))
         )
             context.ReportDiagnostic(
