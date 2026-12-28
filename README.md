@@ -1,22 +1,22 @@
-# Strictify
+# Snippers
 
-Strictify holds C# code to a set of design rules while it compiles. A breach shows where it is written, in the editor
+Snippers holds C# code to a set of design rules while it compiles. A breach shows where it is written, in the editor
 and in the build:
 
 ```text
-Person.cs(7,21): STRICT1002: 'Person' implements 2 interfaces.
-Split it into one class for each interface, or let one decorate
-the other.
+Person.cs(7,21): SNIP1002_InterfaceCount: 'Person' implements 2
+interfaces. Split it into one class for each interface, or let
+one decorate the other.
 ```
 
-The rules come as two packages. `Strictify.Tolerant` warns, and `Strictify.Harsh` fails the build.
+The rules come as two packages. `Snippers.Tolerant` warns, and `Snippers.Harsh` fails the build.
 
 ## Tolerant shows what the rules find
 
 As a developer, I want to see where my code leaves the rules while it still builds.
 
 ```bash
-dotnet add package Strictify.Tolerant --prerelease
+dotnet add package Snippers.Tolerant --prerelease
 ```
 
 Every rule warns. An existing project can start here and work through its warnings.
@@ -26,7 +26,7 @@ Every rule warns. An existing project can start here and work through its warnin
 As a developer, I want a breach to stop the build before it reaches a colleague.
 
 ```bash
-dotnet add package Strictify.Harsh --prerelease
+dotnet add package Snippers.Harsh --prerelease
 ```
 
 A rule fails the build, and the few that ask for judgement only warn. The page of a rule names its severity.
@@ -41,7 +41,7 @@ As a developer, I want to choose the severity of a single rule while I bring my 
 ```ini
 [*.cs]
 # A breach of this rule fails the build.
-dotnet_diagnostic.STRICT1002.severity = error
+dotnet_diagnostic.SNIP1002_InterfaceCount.severity = error
 ```
 
 The severity can be `error`, `warning`, `suggestion` or `none`. One key sets all rules at once, and a line for a single
@@ -49,7 +49,7 @@ rule wins over it:
 
 ```ini
 [*.cs]
-dotnet_analyzer_diagnostic.category-Strictify.severity = none
+dotnet_analyzer_diagnostic.category-Snippers.severity = none
 ```
 
 The key for every analyzer, `dotnet_analyzer_diagnostic.severity`, leaves Tolerant at its warnings.
@@ -59,12 +59,13 @@ The key for every analyzer, `dotnet_analyzer_diagnostic.severity`, leaves Tolera
 As a maintainer, I want to approve each exception, so that no rule is off without my word.
 
 ```text
-# strictify.exceptions
-STRICT1016  src/Shop/ParsedOrder.cs  System.Text.Json answers null
+# snippers.exceptions
+SNIP1016_NullLiteral  Shop/ParsedOrder.cs  System.Text.Json answers null
 ```
 
 A pragma holds in a file that the list names. Any other one fails the build, and so does a rule that `NoWarn` or an
-`.editorconfig` sets below `error`. No line covers a folder. What the rule cannot see is on its page: [STRICT1027](https://github.com/Meerownymous/Strictify/blob/main/docs/rules/STRICT1027.md).
+`.editorconfig` sets below `error`. No line covers a folder. What the rule cannot see is on its page:
+[SNIP1027_UnapprovedException](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1027_UnapprovedException.md).
 
 ## A project names its own words
 
@@ -73,33 +74,34 @@ As a developer, I want a rule to know the words of my project, so it stays on fo
 ```ini
 [*.cs]
 # A rule of our shop is named for the fact it states: IsOverdue.
-strictify.interfaces_without_noun = IRule
+snippers.interfaces_without_noun = IRule
 ```
 
 | Key | Rule | What it lists |
 | --- | --- | --- |
-| `strictify.interfaces_without_noun` | `STRICT4001` | interfaces whose classes leave their noun out |
-| `strictify.echoing_methods` | `STRICT4006` | methods that may be named for what they give back |
-| `strictify.interfaces_with_remarks` | `STRICT4008` | interfaces whose remarks may be longer |
-| `strictify.empty_types` | `STRICT1008` | types that may be empty |
+| `snippers.interfaces_without_noun` | `SNIP4001_InterfaceNoun` | interfaces whose classes leave their noun out |
+| `snippers.echoing_methods` | `SNIP4006_EchoingMethod` | methods that may be named for what they give back |
+| `snippers.interfaces_with_remarks` | `SNIP4008_OneSentenceComment` | interfaces whose remarks may be longer |
+| `snippers.empty_types` | `SNIP1008_EmptyObject` | types that may be empty |
 
 ## The rules about tests know xunit
 
 As a developer, I want my test classes to pass the rules for all other classes.
 
 A test needs no interface, no doc comment and no short name. The rules know one by the `[Fact]` or the `[Theory]` of
-xunit. A test of NUnit or MSTest looks like any other method to them, and `STRICT5001` and `STRICT5002` pass over it.
+xunit. A test of NUnit or MSTest looks like any other method to them, and `SNIP5001_TestClass` and
+`SNIP5002_TestAssertion` pass over it.
 Such a test project takes Tolerant and switches four rules off:
 
 ```ini
 [*.cs]
 # A test class implements no interface, and its tests are public.
-dotnet_diagnostic.STRICT1003.severity = none
-dotnet_diagnostic.STRICT1010.severity = none
+dotnet_diagnostic.SNIP1003_InterfaceRequired.severity = none
+dotnet_diagnostic.SNIP1010_PublicMember.severity = none
 # The name of a test class says what it holds to.
-dotnet_diagnostic.STRICT1014.severity = none
+dotnet_diagnostic.SNIP1014_PublicDocumentation.severity = none
 # The name of a test is a sentence.
-dotnet_diagnostic.STRICT4009.severity = none
+dotnet_diagnostic.SNIP4009_ShortName.severity = none
 ```
 
 ## A project takes one of the two
@@ -110,7 +112,7 @@ counts. The build fails and asks to choose one.
 ```xml
 <ItemGroup>
   <PackageReference
-    Include="Strictify.Harsh"
+    Include="Snippers.Harsh"
     Version="0.1.0-preview.1"
     PrivateAssets="all" />
 </ItemGroup>
@@ -125,17 +127,18 @@ the rules lie there.
 ## Rules
 
 Each rule has a page with its reason, an example and its severities:
-[docs/rules](https://github.com/Meerownymous/Strictify/tree/main/docs/rules). The first digit of an id names its group:
+[docs/rules](https://github.com/Meerownymous/Snippers/tree/main/docs/rules). An id is a number and a short name, such as
+`SNIP1002_InterfaceCount`. The first digit names its group:
 
 | Ids | Group |
 | --- | --- |
-| `STRICT1001` to `STRICT1028` | types, null, casts, reflection and exceptions |
-| `STRICT2001` to `STRICT2006` | layout |
-| `STRICT3001`, `STRICT3002` | flow |
-| `STRICT4001` to `STRICT4010` | names and doc comments |
-| `STRICT5001`, `STRICT5002` | tests |
+| `SNIP1001` to `SNIP1031` | types, null, casts, reflection and exceptions |
+| `SNIP2001` to `SNIP2006` | layout |
+| `SNIP3001` to `SNIP3004` | flow |
+| `SNIP4001` to `SNIP4013` | names and doc comments |
+| `SNIP5001_TestClass`, `SNIP5002_TestAssertion` | tests |
 
 ## Requirements
 
-Strictify needs the SDK of .NET 8 or newer, and your project may target any framework. An older compiler cannot run the
+Snippers needs the SDK of .NET 8 or newer, and your project may target any framework. An older compiler cannot run the
 rules and says so with CS9057: Harsh fails the build, and Tolerant warns.

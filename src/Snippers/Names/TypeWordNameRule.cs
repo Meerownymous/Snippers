@@ -1,0 +1,27 @@
+using System;
+using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.Diagnostics;
+
+namespace Snippers.Names;
+
+// The rule is about the word type.
+#pragma warning disable STRICT4003, STRICT4004
+/// <summary>A rule that reports a name that holds the word type, the media type of raw data let pass.</summary>
+[DiagnosticAnalyzer(LanguageNames.CSharp)]
+public sealed class TypeWordNameRule() : RuleEnvelope(
+    "SNIP4004_TypeWordName",
+    "A name leaves the word type out",
+    "'{0}' speaks of a type. Name the thing itself: what an 'IInvoice[] types' holds are 'invoices'.",
+    DiagnosticSeverity.Error,
+    new NameInspection(
+        symbol => Regex.IsMatch(symbol.Name, TYPE_WORD)
+            ? new[] { new object[] { symbol.Name } }
+            : Array.Empty<object[]>()
+    )
+)
+{
+    private const string TYPE_WORD =
+        "(?<![Mm]edia|[Cc]ontent|[Mm]ime|MIME|MEDIA_|CONTENT_|MIME_)(?:(?<![A-Za-z])types?|Types?|(?<![A-Z])TYPES?)(?![a-z]|Script)";
+}
+#pragma warning restore STRICT4003, STRICT4004

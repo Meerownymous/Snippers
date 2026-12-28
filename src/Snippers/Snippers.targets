@@ -1,0 +1,61 @@
+<Project>
+
+    <!-- Both packages carry this file, each under its own name. -->
+    <ItemGroup>
+        <SnippersPackage Include="$(MSBuildThisFileName)" />
+        <Analyzer Include="$(MSBuildThisFileDirectory)Snippers.dll" />
+        <EditorConfigFiles Include="$(MSBuildThisFileDirectory)*.globalconfig" />
+    </ItemGroup>
+
+    <!-- SNIP1027_UnapprovedException holds the exceptions of Harsh to this list, which lies beside the project or above it. -->
+    <PropertyGroup>
+        <SnippersExceptions>$([MSBuild]::GetPathOfFileAbove('snippers.exceptions', '$(MSBuildProjectDirectory)'))</SnippersExceptions>
+    </PropertyGroup>
+    <ItemGroup>
+        <CompilerVisibleProperty Include="SnippersPackageName" />
+        <AdditionalFiles Condition="'$(SnippersExceptions)' != ''" Include="$(SnippersExceptions)" />
+    </ItemGroup>
+
+    <!--
+      With Harsh an analyzer that did not load fails the build, for silence would look like code without a breach. All
+      analyzers share these codes, so a broken one from another package fails the build as well. Tolerant promises a
+      build that goes through and leaves the warnings as they are.
+    -->
+    <PropertyGroup Condition="'$(MSBuildThisFileName)' == 'Snippers.Harsh'">
+        <WarningsAsErrors>$(WarningsAsErrors);CS8032;CS8033;CS8034;CS9057</WarningsAsErrors>
+    </PropertyGroup>
+
+    <!--
+      The rules tell the code from what a package or the SDK delivers. A path does not tell it, for a project may keep its
+      packages in any folder, so the rules get the names of the projects that this one references.
+    -->
+    <ItemGroup>
+        <CompilerVisibleProperty Include="SnippersProjects" />
+    </ItemGroup>
+
+    <Target Name="NameSnippersProjects"
+            BeforeTargets="GenerateMSBuildEditorConfigFileCore"
+            DependsOnTargets="ResolveAssemblyReferences">
+        <ItemGroup>
+            <SnippersProject Include="@(ReferencePath->WithMetadataValue('ReferenceSourceTarget', 'ProjectReference')->'%(Filename)')" />
+        </ItemGroup>
+        <PropertyGroup>
+            <SnippersPackageName>$(MSBuildThisFileName)</SnippersPackageName>
+            <SnippersProjects>@(SnippersProject, ',')</SnippersProjects>
+        </PropertyGroup>
+    </Target>
+
+    <!-- A build without analyzers would look like code without a breach. -->
+    <Target Name="RunSnippers"
+            BeforeTargets="CoreCompile"
+            Condition="'$(MSBuildThisFileName)' == 'Snippers.Harsh' And ('$(RunAnalyzers)' == 'false' Or '$(RunAnalyzersDuringBuild)' == 'false')">
+        <Error Code="SNIP0002"
+               Text="RunAnalyzers or RunAnalyzersDuringBuild switches every rule off. Remove it: Snippers.Harsh runs in each build." />
+    </Target>
+
+    <Target Name="ChooseOneSnippers" BeforeTargets="CoreCompile" Condition="'@(SnippersPackage->Count())' != '1'">
+        <Error Code="SNIP0001"
+               Text="This project references @(SnippersPackage, ' and '). Choose one: Snippers.Tolerant warns, Snippers.Harsh fails the build." />
+    </Target>
+
+</Project>
