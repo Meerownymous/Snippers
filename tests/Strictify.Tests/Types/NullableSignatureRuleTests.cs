@@ -20,7 +20,7 @@ public sealed class NullableSignatureRuleTests
     [InlineData("Post(string? title) { }")]
     [InlineData("delegate string? Titled();")]
     [InlineData("void Print() { string? Title() => \"\"; Title(); }")]
-    [InlineData("record Draft(string? Title);")]
+    [InlineData("record Draft(string Title) { public string? Shown() => Title; }")]
     [InlineData("class Titles : System.Collections.Generic.List<string?> { }")]
     [InlineData("event System.Action? Renamed;")]
     [InlineData("string? this[int index] => \"\";")]
@@ -46,6 +46,17 @@ public sealed class NullableSignatureRuleTests
     public void Rule_PassesWhatIsNoSignatureOfTheCode(string member) =>
         Assert.Empty(
             new ReportedIds(new NullableSignatureRule(), $"#nullable enable\npublic class Post {{ {member} }}")
+        );
+
+    [Theory]
+    [InlineData("record Draft(string? Title);")]
+    [InlineData("record Draft(System.Collections.Generic.IReadOnlyList<string?> Titles);")]
+    [InlineData("record struct Draft(int? Likes);")]
+    [InlineData("record Draft { public string? Title { get; init; } }")]
+    [InlineData("record Draft(string Title) { public Draft(string? title, int likes) : this($\"{title}{likes}\") { } }")]
+    public void Rule_PassesTheValuesOfARecord(string declaration) =>
+        Assert.Empty(
+            new ReportedIds(new NullableSignatureRule(), $"#nullable enable\npublic {declaration}")
         );
 
     [Fact]

@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Types;
 
-/// <summary>A rule that reports a question mark behind a type in a signature of the code.</summary>
+/// <summary>A rule that reports a question mark behind a type in a signature of the code, the values of a record let pass.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class NullableSignatureRule() : RuleEnvelope(
     "STRICT1026",
@@ -28,7 +28,11 @@ public sealed class NullableSignatureRule() : RuleEnvelope(
                 ancestor is StatementSyntax or MemberDeclarationSyntax or CompilationUnitSyntax
                 || ancestor is ExpressionSyntax and not TypeSyntax
             );
-        if (place is LocalFunctionStatementSyntax or MemberDeclarationSyntax && !IsGivenByThirdParty(context, place))
+        if (
+            place is LocalFunctionStatementSyntax or MemberDeclarationSyntax &&
+            !IsValueOfRecord(place) &&
+            !IsGivenByThirdParty(context, place)
+        )
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
@@ -37,6 +41,12 @@ public sealed class NullableSignatureRule() : RuleEnvelope(
                 )
             );
     }
+
+    /// <summary>Whether the declaration names what a record holds: its head, a property or a constructor.</summary>
+    private static bool IsValueOfRecord(SyntaxNode declaration) =>
+        declaration is RecordDeclarationSyntax ||
+        declaration is PropertyDeclarationSyntax or ConstructorDeclarationSyntax &&
+        declaration.Parent is RecordDeclarationSyntax;
 
     /// <summary>Whether a third-party class or interface gives the member its signature.</summary>
     private static bool IsGivenByThirdParty(SyntaxNodeAnalysisContext context, SyntaxNode declaration) =>
