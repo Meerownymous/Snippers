@@ -37,6 +37,22 @@
         <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0" PrivateAssets="all" />
     </ItemGroup>
 
+    <!--
+      The rules hold their own code to themselves, by the version published last. A download brings its files alone, for a
+      package cannot reference itself.
+    -->
+    <PropertyGroup>
+        <StrictifyInUse>0.1.0-preview.6</StrictifyInUse>
+        <StrictifyInUseTargets>$(NuGetPackageRoot)strictify.harsh/$(StrictifyInUse)/build/Strictify.Harsh.targets</StrictifyInUseTargets>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageDownload Include="Strictify.Harsh" Version="[$(StrictifyInUse)]" />
+    </ItemGroup>
+    <Import Project="$(StrictifyInUseTargets)" Condition="Exists('$(StrictifyInUseTargets)')" />
+    <Target Name="FindStrictifyInUse" BeforeTargets="CoreCompile" Condition="!Exists('$(StrictifyInUseTargets)')">
+        <Error Text="Strictify.Harsh $(StrictifyInUse) is not restored, so no rule would check this project." />
+    </Target>
+
     <ItemGroup>
         <None Include="../../README.md" Pack="true" PackagePath="/" Visible="false" />
     </ItemGroup>
