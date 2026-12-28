@@ -97,6 +97,36 @@ public sealed class SingleUseLocalRuleTests
             new ReportedIds(new SingleUseLocalRule(), snippet)
         );
 
+    [Theory]
+    [InlineData("public sealed record Wish(int First, int Last); public class Plan { public async System.Threading.Tasks.Task<(bool, int)> Total(Wish wish) { var valid = HasDays(wish) && HasEnd(wish); var peak = await Peak(wish); return (valid, peak + peak); } private static System.Threading.Tasks.Task<int> Peak(Wish wish) => System.Threading.Tasks.Task.FromResult(wish.Last); private static bool HasDays(Wish wish) => wish.First <= wish.Last; private static bool HasEnd(Wish wish) => wish.Last is > 0 and <= 9; }")]
+    [InlineData("public sealed record Wish(int First, int Last); public class Plan { public async System.Threading.Tasks.Task<(bool, int)> Total(Wish wish) { var valid = wish.First < 2; var peak = await Peak(wish); return (valid, peak + peak); } private static System.Threading.Tasks.Task<int> Peak(Wish wish) => System.Threading.Tasks.Task.FromResult(wish.Last);  }")]
+    [InlineData("public sealed record Wish(int First, int Last); public class Plan { public async System.Threading.Tasks.Task<(bool, int)> Total(Wish wish) { var valid = HasDays(wish); var peak = await Peak(wish); return (valid, peak + peak); } private static System.Threading.Tasks.Task<int> Peak(Wish wish) => System.Threading.Tasks.Task.FromResult(wish.Last); private static bool HasDays(Wish wish) { var days = wish.Last - wish.First; return IsPositive(days); } private static bool IsPositive(int days) => days > 0; }")]
+    [InlineData("public sealed record Wish(int First, int Last); public class Plan { public async System.Threading.Tasks.Task<(bool, int)> Total(Wish wish) { bool HasDays(Wish asked) => asked.First <= asked.Last; var valid = HasDays(wish); var peak = await Peak(wish); return (valid, peak + peak); } private static System.Threading.Tasks.Task<int> Peak(Wish wish) => System.Threading.Tasks.Task.FromResult(wish.Last);  }")]
+    [InlineData("public class Net { public int Sum { get; init; } } public class Plan { public (int, int) Total(Net net) { var sum = net.Sum; return (Next(), sum); } private static int Next() => System.Environment.TickCount; }")]
+    [InlineData("public sealed record Wish(int First, int Last); public class Plan { public bool Total(Wish wish, bool open) { var valid = HasDays(wish); return open && valid; } private static bool HasDays(Wish wish) => wish.First <= wish.Last; }")]
+    public void Rule_ReportsALocalWhoseValueStaysTheSame(string snippet) =>
+        Assert.Contains(
+            "SNIP3002_SingleUseLocal",
+            new ReportedIds(new SingleUseLocalRule(), snippet)
+        );
+
+    [Theory]
+    [InlineData("public sealed record Wish(int First, int Last); public class Plan { public async System.Threading.Tasks.Task<(bool, int)> Total(Wish wish) { var valid = HasDays(wish); var peak = await Peak(wish); return (valid, peak + peak); } private static System.Threading.Tasks.Task<int> Peak(Wish wish) => System.Threading.Tasks.Task.FromResult(wish.Last); private int asked; private bool HasDays(Wish wish) => ++asked > wish.First; }")]
+    [InlineData("public sealed record Wish(int First, int Last); public class Plan { public async System.Threading.Tasks.Task<(bool, int)> Total(Wish wish) { var valid = HasDays(wish); var peak = await Peak(wish); return (valid, peak + peak); } private static System.Threading.Tasks.Task<int> Peak(Wish wish) => System.Threading.Tasks.Task.FromResult(wish.Last); private int asked; private bool HasDays(Wish wish) => asked > wish.First; }")]
+    [InlineData("public sealed record Wish(int First, int Last); public class Plan { public async System.Threading.Tasks.Task<(bool, int)> Total(Wish wish) { var valid = HasDays(wish); var peak = await Peak(wish); return (valid, peak + peak); } private static System.Threading.Tasks.Task<int> Peak(Wish wish) => System.Threading.Tasks.Task.FromResult(wish.Last); private static bool HasDays(Wish wish) => System.Environment.TickCount > wish.First; }")]
+    [InlineData("public sealed record Wish(int First, int Last); public class Plan { public async System.Threading.Tasks.Task<(bool, int)> Total(Wish wish) { var valid = HasDays(wish); var peak = await Peak(wish); return (valid, peak + peak); } private static System.Threading.Tasks.Task<int> Peak(Wish wish) => System.Threading.Tasks.Task.FromResult(wish.Last); private static bool HasDays(Wish wish) => wish.First > 0 ? true : throw new System.Exception(); }")]
+    [InlineData("public sealed record Wish(int First, int Last); public class Plan { public async System.Threading.Tasks.Task<(bool, int)> Total(Wish wish) { var valid = HasDays(wish); var peak = await Peak(wish); return (valid, peak + peak); } private static System.Threading.Tasks.Task<int> Peak(Wish wish) => System.Threading.Tasks.Task.FromResult(wish.Last); private static bool HasDays(Wish wish) => wish.First > 0 && HasDays(wish); }")]
+    [InlineData("public sealed record Wish(int First, int Last); public class Plan { public async System.Threading.Tasks.Task<(bool, int)> Total(Wish wish) { var valid = HasDays(wish); var peak = await Peak(wish); return (valid, peak + peak); } private static System.Threading.Tasks.Task<int> Peak(Wish wish) => System.Threading.Tasks.Task.FromResult(wish.Last); public virtual bool HasDays(Wish wish) => wish.First > 0; }")]
+    [InlineData("public sealed record Wish(int First, int Last); public class Plan { public async System.Threading.Tasks.Task<(System.Collections.Generic.IEnumerable<int>, int)> Total(Wish wish) { var valid = Days(wish); var peak = await Peak(wish); return (valid, peak + peak); } private static System.Threading.Tasks.Task<int> Peak(Wish wish) => System.Threading.Tasks.Task.FromResult(wish.Last); private static System.Collections.Generic.IEnumerable<int> Days(Wish wish) { yield return wish.First; } }")]
+    [InlineData("public class Plan { public async System.Threading.Tasks.Task<(int, int)> Total(int[] parts) { var first = First(parts); var peak = await Peak(); return (first, peak + peak); } private static System.Threading.Tasks.Task<int> Peak() => System.Threading.Tasks.Task.FromResult(1); private static int First(int[] parts) { foreach (var part in parts) return part; return 0; } }")]
+    [InlineData("public class Net { public int Sum { get; set; } } public class Plan { public (int, int) Total(Net net) { var sum = net.Sum; return (Next(), sum); } private static int Next() => System.Environment.TickCount; }")]
+    [InlineData("public class Net { public int Sum => System.Environment.TickCount; } public class Plan { public (int, int) Total(Net net) { var sum = net.Sum; return (Next(), sum); } private static int Next() => System.Environment.TickCount; }")]
+    [InlineData("public class Plan { public async System.Threading.Tasks.Task<(int, int)> Total(int net) { var old = net; var peak = await Peak(++net); return (old, peak + peak); } private static System.Threading.Tasks.Task<int> Peak(int net) => System.Threading.Tasks.Task.FromResult(net); }")]
+    public void Rule_PassesALocalWhoseValueCouldDiffer(string snippet) =>
+        Assert.Empty(
+            new ReportedIds(new SingleUseLocalRule(), snippet)
+        );
+
     [Fact]
     public void Rule_PassesALocalThatAnotherBuildReadsToo() =>
         Assert.Empty(

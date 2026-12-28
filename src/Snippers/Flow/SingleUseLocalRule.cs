@@ -76,7 +76,7 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
     private static bool IsReachedOnce(LocalDeclarationStatementSyntax statement, ExpressionSyntax value, IdentifierNameSyntax read) =>
         StatementsUpToRead(statement, read) is { Count: > 0 } following &&
         following.Take(following.Count - 1)
-            .All(IsAwaitlessDeclaration) &&
+            .All(IsDeclaration) &&
         !read.Ancestors()
             .TakeWhile(node => node != statement.Parent)
             .Any(node => RunsLaterOrRepeatedly(node, read) || node is BlockSyntax or TryStatementSyntax or LockStatementSyntax) &&
@@ -94,11 +94,9 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
             .Where(sibling => sibling.SpanStart > statement.SpanStart && sibling.SpanStart <= read.SpanStart)
             .ToList();
 
-    private static bool IsAwaitlessDeclaration(StatementSyntax statement) =>
+    private static bool IsDeclaration(StatementSyntax statement) =>
         statement is LocalDeclarationStatementSyntax declaration &&
-        declaration.UsingKeyword.IsKind(SyntaxKind.None) &&
-        !new Awaits(declaration)
-            .Holds();
+        declaration.UsingKeyword.IsKind(SyntaxKind.None);
 
     private static bool RunsLaterOrRepeatedly(SyntaxNode node, IdentifierNameSyntax read) =>
         new IsNestedCallable(node)
@@ -148,13 +146,12 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
             !(between.Any(node =>
                 new Acts(node)
                     .Holds()
-            ) && (new Acts(value)
-                .Holds() ||
-            new ReadsState(value, model)
+            ) && !new IsPure(value, model)
                 .Holds()
-            )
             ) &&
             !(new Acts(value)
+                .Holds() &&
+            !new IsPure(value, model)
                 .Holds() &&
             new IsSkippable(read, statement)
                 .Holds()

@@ -53,6 +53,30 @@ var stream = new FileStream(path, FileMode.Create);
 return (File.Exists(path), stream);
 ```
 
+A value that stays the same goes across a call and an `await`. It calls only methods of
+the same file that change nothing and read nothing that changes:
+
+```csharp
+// Breaks the rule
+public async Task<Plan> Plan(Wish wish)
+{
+    var isValid = wish.FirstDay <= wish.LastDay;
+    var load = await loads.Load(wish);
+    return new Plan(isValid, load, 100 - load);
+}
+
+// Follows it
+public async Task<Plan> Plan(Wish wish)
+{
+    var load = await loads.Load(wish);
+    return new Plan(
+        wish.FirstDay <= wish.LastDay,
+        load,
+        100 - load
+    );
+}
+```
+
 A call that takes a variable by `ref` or `out` may change it, so a local keeps the value from before:
 
 ```csharp
