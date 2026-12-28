@@ -30,7 +30,7 @@ public sealed class EnvelopeNameRule() : RuleEnvelope(
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    type.AuthoredLocation(context.Options),
+                    new AuthoredLocation(type, context.Options).Value(),
                     type.Name,
                     type.Name.Substring(0, type.Name.Length - ENVELOPE.Length)
                 )

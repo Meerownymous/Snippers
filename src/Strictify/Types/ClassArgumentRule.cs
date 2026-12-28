@@ -26,7 +26,7 @@ public sealed class ClassArgumentRule() : RuleEnvelope(
         // The analyzer walks the crefs of a doc comment too.
         foreach (var argument in list.Arguments.Where(_ => !list.IsPartOfStructuredTrivia()))
             if (context.SemanticModel.GetTypeInfo(argument).Type is { TypeKind: TypeKind.Class, IsRecord: false } type &&
-                type.ContainingAssembly.IsOfTheCode(context.Compilation, context.Options) &&
+                new IsOfTheCode(type.ContainingAssembly, context.Compilation, context.Options).Holds() &&
                 !IsNamedByItself(type, argument, context.ContainingSymbol) &&
                 !IsNameAlone(list, argument, context) &&
                 !IsClassByLaw(type)

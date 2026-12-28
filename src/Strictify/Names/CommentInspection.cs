@@ -7,22 +7,16 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Strictify.Names;
 
-/// <summary>A rule on each doc comment, also in a project without a documentation file, which reports every fault found in it.</summary>
-public abstract class CommentRuleEnvelope(
-    string id,
-    string title,
-    string message,
+/// <summary>An inspection of each doc comment, also in a project without a documentation file, which reports every fault found in it.</summary>
+public sealed class CommentInspection(
     Func<string, SyntaxToken, AnalyzerOptions, IEnumerable<object[]>> faults
-) : RuleEnvelope(
-    id,
-    title,
-    message,
-    DiagnosticSeverity.Error,
-    (context, descriptor) => context.RegisterSyntaxTreeAction(
-        file => Report(file, faults, descriptor)
-    )
-)
+) : IInspection
 {
+    public void Begin(AnalysisContext analysis, DiagnosticDescriptor finding) =>
+        analysis.RegisterSyntaxTreeAction(
+            file => Report(file, faults, finding)
+        );
+
     private static void Report(
         SyntaxTreeAnalysisContext context,
         Func<string, SyntaxToken, AnalyzerOptions, IEnumerable<object[]>> faults,
@@ -58,7 +52,7 @@ public abstract class CommentRuleEnvelope(
         // Without a documentation file each line is a comment by itself. Along neighbouring lines, the line less the
         // index stays the same.
         token.LeadingTrivia
-            .Where(trivia => trivia.IsDocComment())
+            .Where(trivia => new IsDocComment(trivia).Holds())
             .Select((comment, index) => (comment, block: Line(comment) - index))
             .GroupBy(line => line.block, line => line.comment.FullSpan)
             .Select(lines =>

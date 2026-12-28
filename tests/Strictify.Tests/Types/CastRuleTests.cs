@@ -47,13 +47,13 @@ public sealed class CastRuleTests
     [InlineData("System.Func<object> Texted() => (System.Func<object>)(() => \"text\");")]
     [InlineData("object Text() => \"text\"; System.Func<object> Texted() => (System.Func<object>)Text;")]
     [InlineData("object Counted() => (System.Linq.Expressions.Expression<System.Func<int>>)(() => 42);")]
-    public void Rule_PassesACastThatGivesALambdaItsType(string member) =>
+    public void Rule_PassesACastThatTurnsALambdaIntoADelegate(string member) =>
         Assert.Empty(
             new ReportedIds(new CastRule(), $"class Posts {{ {member} }}")
         );
 
     [Fact]
-    public void Rule_NamesTheTypeOfTheCast() =>
+    public void Rule_NamesTheTargetOfTheCast() =>
         Assert.StartsWith(
             "Drop the cast to 'string'",
             new ReportedDiagnostics(

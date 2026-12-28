@@ -27,7 +27,7 @@ public sealed class DefaultImplementationRule() : RuleEnvelope(
                 context.ReportDiagnostic(
                     Diagnostic.Create(
                         descriptor,
-                        member.AuthoredLocation(context.Options),
+                        new AuthoredLocation(member, context.Options).Value(),
                         type.Name,
                         member.Name
                     )

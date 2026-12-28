@@ -29,7 +29,7 @@ public sealed class StaticFieldRule() : RuleEnvelope(
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    member.AuthoredLocation(context.Options),
+                    new AuthoredLocation(member, context.Options).Value(),
                     member.Name
                 )
             );

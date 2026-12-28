@@ -21,9 +21,9 @@ public sealed class EchoingMethodRule() : RuleEnvelope(
 {
     private static void Report(SymbolAnalysisContext context, IMethodSymbol method, DiagnosticDescriptor descriptor)
     {
-        var place = method.AuthoredLocation(context.Options);
+        var place = new AuthoredLocation(method, context.Options).Value();
         if (Echoes(method)
-            && !method.IsImposed()
+            && !new IsImposed(method).Holds()
             && !new ListedNames(context.Options, place, "strictify.echoing_methods")
                 .Contains(method.Name)
         )
@@ -34,7 +34,7 @@ public sealed class EchoingMethodRule() : RuleEnvelope(
 
     private static bool Echoes(IMethodSymbol method) =>
         Awaited(method.ReturnType) is var result
-        && method.Name == result.BareName()
+        && method.Name == new BareName(result).Value()
         && method.Parameters.Any(parameter => SymbolEqualityComparer.Default.Equals(parameter.Type, result));
 
     /// <summary>The type a task yields, the type itself where it is no task.</summary>

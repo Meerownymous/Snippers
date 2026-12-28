@@ -19,15 +19,15 @@ public sealed class TestClassRule() : RuleEnvelope(
 {
     private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
     {
-        if (type.TypeKind == TypeKind.Class && type.HoldsTests())
+        if (type.TypeKind == TypeKind.Class && new HoldsTests(type).Holds())
             foreach (var member in
                 type.GetMembers()
-                    .Where(member => !member.IsImplicitlyDeclared && IsDeclaration(member) && !member.IsTest())
+                    .Where(member => !member.IsImplicitlyDeclared && IsDeclaration(member) && !new IsTest(member).Holds())
             )
                 context.ReportDiagnostic(
                     Diagnostic.Create(
                         descriptor,
-                        member.AuthoredLocation(context.Options),
+                        new AuthoredLocation(member, context.Options).Value(),
                         member.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat)
                     )
                 );

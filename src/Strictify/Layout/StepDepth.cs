@@ -22,12 +22,12 @@ public sealed class StepDepth(SyntaxNode node) : ScalarEnvelope<int>(() =>
             DepthOfConstruction(creation.ArgumentList),
             creation.Initializer is { } initializer ? DepthWithin(initializer) : 0
         ),
-        InvocationExpressionSyntax call when call.IsNameOf() => 0,
+        InvocationExpressionSyntax call when new IsNameOf(call).Holds() => 0,
         InvocationExpressionSyntax call => new[]
         {
             DepthOfCall(call.ArgumentList),
-            call.Expression.StepDepth(),
-            call.Steps() > 1 ? 1 : 0
+            new StepDepth(call.Expression).Value(),
+            new Steps(call).Value() > 1 ? 1 : 0
         }.Max(),
         _ => DepthWithin(node)
     }
@@ -36,7 +36,7 @@ public sealed class StepDepth(SyntaxNode node) : ScalarEnvelope<int>(() =>
     /// <summary>The depth of a step with these arguments: none where it takes none.</summary>
     private static int DepthOfCall(ArgumentListSyntax? list) =>
         list is { Arguments.Count: > 0 }
-            ? 1 + list.Arguments.Max(argument => argument.StepDepth())
+            ? 1 + list.Arguments.Max(argument => new StepDepth(argument).Value())
             : 0;
 
     /// <summary>
@@ -44,7 +44,7 @@ public sealed class StepDepth(SyntaxNode node) : ScalarEnvelope<int>(() =>
     /// arguments, so a construction of a construction is a step of its own.
     /// </summary>
     private static int DepthOfConstruction(ArgumentListSyntax? list) =>
-        list is { } && list.Arguments.Any(argument => argument.StepDepth() > 0 || HoldsConstruction(argument))
+        list is { } && list.Arguments.Any(argument => new StepDepth(argument).Value() > 0 || HoldsConstruction(argument))
             ? DepthOfCall(list)
             : 0;
 
@@ -55,7 +55,7 @@ public sealed class StepDepth(SyntaxNode node) : ScalarEnvelope<int>(() =>
 
     private static int DepthWithin(SyntaxNode node) =>
         node.ChildNodes()
-            .Select(child => child.StepDepth())
+            .Select(child => new StepDepth(child).Value())
             .DefaultIfEmpty(0)
             .Max();
 }

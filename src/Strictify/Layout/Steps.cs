@@ -6,17 +6,16 @@ namespace Strictify.Layout;
 public sealed class Steps(ExpressionSyntax end) : ScalarEnvelope<int>(() =>
     end switch
     {
-        AwaitExpressionSyntax wait => wait.Expression.Steps(),
-        ParenthesizedExpressionSyntax group => group.Expression.Steps(),
-        PostfixUnaryExpressionSyntax postfix => postfix.Operand.Steps(),
+        AwaitExpressionSyntax wait => new Steps(wait.Expression).Value(),
+        ParenthesizedExpressionSyntax group => new Steps(group.Expression).Value(),
+        PostfixUnaryExpressionSyntax postfix => new Steps(postfix.Operand).Value(),
         BaseObjectCreationExpressionSyntax => 1,
-        InvocationExpressionSyntax call when call.IsNameOf() => 0,
+        InvocationExpressionSyntax call when new IsNameOf(call).Holds() => 0,
         InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax or MemberBindingExpressionSyntax } call =>
-            call.Expression.Steps() + 1,
+            new Steps(call.Expression).Value() + 1,
         InvocationExpressionSyntax => 1,
-        _ => end.IsLink()
-            ? end.Receiver()
-                .Steps()
+        _ => new IsLink(end).Holds()
+            ? new Steps(new Receiver(end).Value()).Value()
             : 0
     }
 );

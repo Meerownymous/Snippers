@@ -8,12 +8,14 @@ namespace Strictify.Names;
 
 /// <summary>A rule that reports a name of more than four words, the name of a test let pass.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class ShortNameRule() : NameRuleEnvelope(
+public sealed class ShortNameRule() : RuleEnvelope(
     "STRICT4009",
     "A name holds four words at most",
     "The {1} '{0}' holds {2} words. Keep four at most, and leave the rest to the folder and the signature.",
     DiagnosticSeverity.Warning,
-    Faults
+    new NameInspection(
+        Faults
+    )
 )
 {
     private const int MAX_WORDS = 4;
@@ -23,7 +25,7 @@ public sealed class ShortNameRule() : NameRuleEnvelope(
         var count = new NameWords(
             CountedName(symbol)
         ).Count();
-        if (count > MAX_WORDS && !symbol.IsTest())
+        if (count > MAX_WORDS && !new IsTest(symbol).Holds())
             yield return new object[] { symbol.Name, Kind(symbol), count };
     }
 
@@ -33,7 +35,7 @@ public sealed class ShortNameRule() : NameRuleEnvelope(
         {
             INamedTypeSymbol { TypeKind: TypeKind.Class } type when type.Name.EndsWith("Tests", StringComparison.Ordinal) =>
                 type.Name.Substring(0, type.Name.Length - "Tests".Length),
-            INamedTypeSymbol type => type.BareName(),
+            INamedTypeSymbol type => new BareName(type).Value(),
             _ => symbol.Name
         };
 

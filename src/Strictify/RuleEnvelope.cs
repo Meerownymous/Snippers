@@ -31,6 +31,11 @@ public abstract class RuleEnvelope(DiagnosticDescriptor descriptor, Action<Analy
     )
     { }
 
+    /// <summary>A rule on what an inspection finds.</summary>
+    public RuleEnvelope(string id, string title, string message, DiagnosticSeverity harshSeverity, IInspection inspection)
+        : this(id, title, message, harshSeverity, inspection.Begin)
+    { }
+
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(descriptor);
 
     public override void Initialize(AnalysisContext context)

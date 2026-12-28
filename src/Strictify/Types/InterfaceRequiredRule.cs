@@ -26,12 +26,12 @@ public sealed class InterfaceRequiredRule() : RuleEnvelope(
         if (CanTakeARole(type) &&
             !HasARole(type, context.Compilation, context.Options) &&
             !CarriesOnlyValues(type, context.Options) &&
-            !type.IsTestClass()
+            !new IsTestClass(type).Holds()
         )
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    type.AuthoredLocation(context.Options),
+                    new AuthoredLocation(type, context.Options).Value(),
                     type.Name
                 )
             );
@@ -42,7 +42,11 @@ public sealed class InterfaceRequiredRule() : RuleEnvelope(
         type.TypeKind is TypeKind.Class or TypeKind.Struct &&
         !type.IsStatic && !type.IsImplicitlyDeclared &&
         // A ref struct implements no interface before C# 13.
-        !type.IsRefLikeType && !type.IsAttribute() && !type.HoldsEntryPoint() && !IsAnalyzer(type) && !ExtendsDotNet(type);
+        !type.IsRefLikeType &&
+        !new IsAttribute(type).Holds() &&
+        !new HoldsEntryPoint(type).Holds() &&
+        !IsAnalyzer(type) &&
+        !ExtendsDotNet(type);
 
     /// <summary>
     /// Whether the compiler loads the class as an analyzer or a suppressor, which it knows by the base class alone.
@@ -87,7 +91,7 @@ public sealed class InterfaceRequiredRule() : RuleEnvelope(
         AnalyzerOptions options
     ) =>
         new Lineage(type)
-            .Where(ancestor => ancestor.ContainingAssembly.IsOfTheCode(compilation, options))
+            .Where(ancestor => new IsOfTheCode(ancestor.ContainingAssembly, compilation, options).Holds())
             .SelectMany(ancestor => ancestor.Interfaces)
             .SelectMany(contract => contract.AllInterfaces.Prepend(contract));
 

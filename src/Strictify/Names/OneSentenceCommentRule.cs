@@ -11,22 +11,23 @@ namespace Strictify.Names;
 /// A rule that reports a doc comment of several sentences, of over twenty-five words or with "the given" twice.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class OneSentenceCommentRule() : CommentRuleEnvelope(
+public sealed class OneSentenceCommentRule() : RuleEnvelope(
     "STRICT4008",
     "A doc comment is one short sentence",
     "The doc comment {1} in its {0}. Say what the object is in one sentence of 25 words at most, with \"the given\" once at most.",
-    (comment, documentedToken, options) =>
-        Regex.Matches(comment, BLOCK, RegexOptions.Singleline)
-            .Cast<Match>()
-            .Where(block => block.Groups[1].Value == "summary" || !MayRemark(documentedToken, options))
-            .SelectMany(block =>
-                Faults(
-                    block.Groups[2]
-                        .Value
-                        .AsProse()
-                ).Take(1)
-                    .Select(fault => new object[] { block.Groups[1].Value, fault })
-            )
+    DiagnosticSeverity.Error,
+    new CommentInspection(
+        (comment, documentedToken, options) =>
+            Regex.Matches(comment, BLOCK, RegexOptions.Singleline)
+                .Cast<Match>()
+                .Where(block => block.Groups[1].Value == "summary" || !MayRemark(documentedToken, options))
+                .SelectMany(block =>
+                    Faults(
+                        new AsProse(block.Groups[2].Value).Value()
+                    ).Take(1)
+                        .Select(fault => new object[] { block.Groups[1].Value, fault })
+                )
+    )
 )
 {
     private const int MAX_WORDS = 25;

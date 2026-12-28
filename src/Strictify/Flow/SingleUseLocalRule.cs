@@ -86,7 +86,7 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
         !read.Ancestors()
             .TakeWhile(node => node != statement.Parent)
             .Any(node => IsRepeating(node, read) || node is BlockSyntax or TryStatementSyntax or LockStatementSyntax) &&
-        !(value.Awaits() && following[following.Count - 1].Awaits());
+        !(new Awaits(value).Holds() && new Awaits(following[following.Count - 1]).Holds());
 
     /// <summary>The statements behind the declaration, up to the one that holds the place.</summary>
     private static IReadOnlyList<StatementSyntax> Following(LocalDeclarationStatementSyntax statement, IdentifierNameSyntax read) =>
@@ -100,11 +100,11 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
     private static bool IsAwaitlessDeclaration(StatementSyntax statement) =>
         statement is LocalDeclarationStatementSyntax declaration &&
         declaration.UsingKeyword.IsKind(SyntaxKind.None) &&
-        !declaration.Awaits();
+        !new Awaits(declaration).Holds();
 
     /// <summary>Whether the node runs what it holds at the place more than once, or later.</summary>
     private static bool IsRepeating(SyntaxNode node, IdentifierNameSyntax read) =>
-        node.IsNestedCallable() ||
+        new IsNestedCallable(node).Holds() ||
         node is WhileStatementSyntax or DoStatementSyntax or ForStatementSyntax or QueryExpressionSyntax ||
         node is CommonForEachStatementSyntax loop && !loop.Expression.Span.Contains(read.Span);
 
@@ -147,11 +147,11 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
     {
         var between = Between(statement, local, read)
             .ToList();
-        return !between.Any(node => node.Assigns()) &&
-            !(between.Any(node => node.Acts()) && (value.Acts() || value.ReadsState(model))) &&
-            !(value.Acts() && read.IsSkippable(statement)) &&
+        return !between.Any(node => new Assigns(node).Holds()) &&
+            !(between.Any(node => new Acts(node).Holds()) && (new Acts(value).Holds() || new ReadsState(value, model).Holds())) &&
+            !(new Acts(value).Holds() && new IsSkippable(read, statement).Holds()) &&
             // A compound assignment reads its target ahead of the value.
-            !(value.Awaits() && IsInCompoundAssignment(read));
+            !(new Awaits(value).Holds() && IsInCompoundAssignment(read));
     }
 
     /// <summary>What is evaluated after the value and ahead of the place.</summary>

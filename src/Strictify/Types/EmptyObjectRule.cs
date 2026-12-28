@@ -22,11 +22,17 @@ public sealed class EmptyObjectRule() : RuleEnvelope(
 {
     private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
     {
-        if (IsRoot(type) && !Carries(type) && !type.IsTestClass() && !IsListed(type, context.Options) && !IsWantedByPackage(type, context.Compilation, context.Options))
+        if (
+            IsRoot(type) &&
+            !Carries(type) &&
+            !new IsTestClass(type).Holds() &&
+            !IsListed(type, context.Options) &&
+            !IsWantedByPackage(type, context.Compilation, context.Options)
+        )
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    type.AuthoredLocation(context.Options),
+                    new AuthoredLocation(type, context.Options).Value(),
                     type.Name
                 )
             );
@@ -51,12 +57,12 @@ public sealed class EmptyObjectRule() : RuleEnvelope(
     private static bool IsListed(INamedTypeSymbol type, AnalyzerOptions options) =>
         new ListedNames(
             options,
-            type.AuthoredLocation(options),
+            new AuthoredLocation(type, options).Value(),
             "strictify.empty_types"
         ).Contains(type.Name);
 
     /// <summary>Whether a package asks for the empty class, as xunit does for a collection of its tests.</summary>
     private static bool IsWantedByPackage(INamedTypeSymbol type, Compilation compilation, AnalyzerOptions options) =>
         new RoleGivingInterfaces(type.Interfaces)
-            .Any(contract => !contract.ContainingAssembly.IsOfTheCode(compilation, options));
+            .Any(contract => !new IsOfTheCode(contract.ContainingAssembly, compilation, options).Holds());
 }

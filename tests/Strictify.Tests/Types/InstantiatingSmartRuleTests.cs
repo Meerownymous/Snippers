@@ -26,6 +26,35 @@ public sealed class InstantiatingSmartRuleTests
         );
 
     [Theory]
+    [InlineData("static IPosts Cached(this IPosts posts, IPosts others) => posts.With(new CachedPosts(others));")]
+    [InlineData("static IPosts With(this IPosts posts, Func<int, string> post) => posts.With(new AsWith(post));")]
+    [InlineData("static IPosts Given(this IPosts posts, string post) { return posts.With(new GivenPosts(post)); }")]
+    public void Rule_PassesNewObjectHandedToTheExtendedOne(string method) =>
+        Assert.Empty(
+            new ReportedIds(new InstantiatingSmartRule(), new PostSmartsFile(method))
+        );
+
+    [Theory]
+    [InlineData("static IPosts Cached(this IPosts posts, IPosts others) => others.With(new CachedPosts(posts));")]
+    [InlineData("static IPosts Cached(this IPosts posts, IPosts others) => posts.With(others);")]
+    [InlineData("static IPosts Cached(this IPosts posts, IPosts others) => posts.With(new JoinedPosts(others));")]
+    [InlineData("static IPosts Cache(this IPosts posts, IPosts others) => posts.With(new CachedPosts(others));")]
+    [InlineData("static IPosts Cached(this IPosts posts, IPosts others) => posts.With(new CachedPosts(others)).With(others);")]
+    [InlineData("static IPosts Cached(this IPosts posts, IPosts others) => posts.With(others).With(new CachedPosts(others));")]
+    [InlineData("static IPosts As(this IPosts posts, int id) => posts.With(new AsPosts(other => posts.Post(id)));")]
+    [InlineData("static IPosts Given(this IPosts posts, int id) => posts.With(new GivenPosts(posts.Post(id)));")]
+    [InlineData("static IPosts Joined(this Page page, IPosts others) => page.Posts.With(new JoinedPosts(others));")]
+    [InlineData("static IPosts Cached(this Func<IPosts, IPosts> postsAsPosts, IPosts others) => postsAsPosts(new CachedPosts(others));")]
+    [InlineData("static IPosts Cached(this IPosts posts, IPosts others) => posts.Mixed(new CachedPosts(others));")]
+    [InlineData("static IPosts Cached(this IPosts posts, IPosts others) => PostMix.Mixed(posts, new CachedPosts(others));")]
+    [InlineData("static void Cached(this IPosts posts, IPosts others) => posts.With(new CachedPosts(others));")]
+    public void Rule_ReportsAnyOtherHandover(string method) =>
+        Assert.Equal(
+            ["STRICT1025"],
+            new ReportedIds(new InstantiatingSmartRule(), new PostSmartsFile(method))
+        );
+
+    [Theory]
     [InlineData("static IPosts Trimmed(this IPosts posts) => new AsPosts(id => posts.Post(id).Trim());")]
     [InlineData("static IPosts AsPosts(this IPosts posts) => new AsPosts(id => posts.Post(id).Trim());")]
     [InlineData("static IPosts Trimmed(this IPosts posts) => new CachedPosts(posts);")]

@@ -27,7 +27,7 @@ public sealed class RecordBehaviourRule() : RuleEnvelope(
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    type.AuthoredLocation(context.Options),
+                    new AuthoredLocation(type, context.Options).Value(),
                     type.Name
                 )
             );

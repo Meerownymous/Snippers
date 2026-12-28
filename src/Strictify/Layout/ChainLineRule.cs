@@ -24,32 +24,27 @@ public sealed class ChainLineRule() : RuleEnvelope(
                 .DescendantNodes()
                 .OfType<ExpressionSyntax>()
                 .Select(end => new ChainLinks(end))
-                .Where(chain => chain.AreBroken())
+                .Where(chain => new AreBroken(chain).Holds())
         )
             foreach (var (sign, start, isLaterCall) in chain)
                 // A sign that drops below a closing line belongs behind it, and ClosingLineRule says so.
                 if (
-                    sign.BeginsLine()
-                        ? !sign.IsBelowClosingLine() && !IsBelow(sign, start, context.Options)
-                        : isLaterCall && !sign.FollowsClosingLine()
+                    new BeginsLine(sign).Holds()
+                        ? !new IsBelowClosingLine(sign).Holds() && !IsBelow(sign, start, context.Options)
+                        : isLaterCall && !new FollowsClosingLine(sign).Holds()
                 )
                     context.ReportDiagnostic(
                         Diagnostic.Create(
                             descriptor,
                             sign.GetLocation(),
                             sign.Text,
-                            start.GetFirstToken()
-                                .LineNumber()
+                            new LineNumber(start.GetFirstToken()).Value()
                         )
                     );
     }
 
     /// <summary>Whether the sign is one level under the start: at any depth under a string that spans lines.</summary>
     private static bool IsBelow(SyntaxToken sign, ExpressionSyntax start, AnalyzerOptions options) =>
-        start is LiteralExpressionSyntax or InterpolatedStringExpressionSyntax && start.SpansLines() ||
-        sign.IsDeeper(
-            start.GetFirstToken(),
-            1,
-            options
-        );
+        start is LiteralExpressionSyntax or InterpolatedStringExpressionSyntax && new SpansLines(start).Holds() ||
+        new IsDeeper(sign, start.GetFirstToken(), 1, options).Holds();
 }

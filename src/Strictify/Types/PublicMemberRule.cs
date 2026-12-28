@@ -26,7 +26,7 @@ public sealed class PublicMemberRule() : RuleEnvelope(
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    member.AuthoredLocation(context.Options),
+                    new AuthoredLocation(member, context.Options).Value(),
                     type.Name,
                     member.Name,
                     Advice(type, member)
@@ -72,8 +72,8 @@ public sealed class PublicMemberRule() : RuleEnvelope(
 
     /// <summary>Whether the member stands beside the interface: an extension method, a test, the start, an attribute's value.</summary>
     private static bool IsFreeOfInterfaces(INamedTypeSymbol type, ISymbol member) =>
-        member is IMethodSymbol { IsExtensionMethod: true } || member.IsTest() || member.IsEntryPoint() ||
-        member is IPropertySymbol or IFieldSymbol && type.IsAttribute();
+        member is IMethodSymbol { IsExtensionMethod: true } || new IsTest(member).Holds() || new IsEntryPoint(member).Holds() ||
+        member is IPropertySymbol or IFieldSymbol && new IsAttribute(type).Holds();
 
     /// <summary>The members that implement a member of one of its interfaces.</summary>
     private static IEnumerable<ISymbol?> DefinedMembers(INamedTypeSymbol type) =>

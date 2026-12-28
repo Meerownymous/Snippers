@@ -52,7 +52,7 @@ public sealed class NullableSignatureRule() : RuleEnvelope(
     private static bool IsGivenByThirdParty(ISymbol member, Compilation compilation, AnalyzerOptions options) =>
         new OriginalMembers(member)
             .Any(original =>
-                !original.ContainingAssembly.IsOfTheCode(compilation, options)
+                !new IsOfTheCode(original.ContainingAssembly, compilation, options).Holds()
                 || IsGivenByThirdParty(original, compilation, options)
             );
 }

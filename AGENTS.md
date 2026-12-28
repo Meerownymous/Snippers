@@ -23,8 +23,8 @@ the rules asks for it:
 | `STRICT1021` | one cast where a rule registers | Roslyn hands over each symbol, node and operation as its base class |
 | `STRICT1022` | a type pattern on a symbol, a node or an operation | Roslyn tells what it found by the class alone |
 | `STRICT4003`, `STRICT4004` | the word type in comments and names | the rules are about types, and so is the language of Roslyn |
-| `STRICT4004` in `tests/Strictify.Tests`, off in the `.editorconfig` | the word type in the name of a test | a test is named for what its rule reports |
-| `STRICT4010` | `RuleEnvelope`, `NameRuleEnvelope` and `CommentRuleEnvelope` | Roslyn knows a rule by its base class `DiagnosticAnalyzer` alone, which has no interface |
+| `STRICT4004` in the tests of `TypeWordCommentRule`, `TypeWordNameRule`, `TypeDocumentationRule` and `TypeTestRule` | the word type in a name | a test is named for its rule and what it reports |
+| `STRICT4010` | `RuleEnvelope` | Roslyn knows a rule by its base class `DiagnosticAnalyzer` alone, which has no interface |
 | `STRICT4001` in `src`, listed in the `.editorconfig` | a class of `IFact` or `IScalar` without that noun | a fact is named for what holds, and a scalar for its value |
 
 ## Build and test
@@ -72,20 +72,20 @@ A part that serves several folders lies in `src/Strictify` itself. A part of one
 
 | Part | What it gives |
 | --- | --- |
-| `symbol.AuthoredLocation(options)` | the place of a report, outside the generated files |
+| `new AuthoredLocation(symbol, options)` | the place of a report, outside the generated files |
 | `new ListedNames(options, place, "strictify.empty_types")` | the names that a project lists under a key of its `.editorconfig` |
-| `assembly.IsOfTheCode(compilation, options)` | whether a project of the code holds it, and no package or SDK |
-| `member.IsTest()`, `type.HoldsTests()` | whether xunit runs it, or one of its members |
-| `type.IsTestClass()` | whether the class has tests, inherits them or nests a class that has them |
-| `symbol.IsPubliclyVisible()`, `symbol.IsDocumented()` | whether a caller sees it, and whether it has a doc comment |
-| `trivia.IsDocComment()` | whether it is a doc comment, in a project without a documentation file too |
+| `new IsOfTheCode(assembly, compilation, options)` | whether a project of the code holds it, and no package or SDK |
+| `new IsTest(member)`, `new HoldsTests(type)` | whether xunit runs it, or one of its members |
+| `new IsTestClass(type)` | whether the class has tests, inherits them or nests a class that has them |
+| `new IsPubliclyVisible(symbol)`, `new IsDocumented(symbol)` | whether a caller sees it, and whether it has a doc comment |
+| `new IsDocComment(trivia)` | whether it is a doc comment, in a project without a documentation file too |
 | `new IsEnvelopeOf(type, contract)` | whether the class is the envelope of the interface |
 | `new ImplementsByItself(type, contract)` | whether the class itself declares the interface, whatever its type arguments |
 | `new OriginalMembers(member)` | the members it overrides, implements or completes |
 | `new Lineage(type)` | a class and its base classes, nearest first |
 
-- An answer is an object that wears `FactEnvelope` or `ScalarEnvelope<T>`, such as `IsTest` or `LineNumber`. New code asks
-  it directly, `new IsTest(member).Holds()`, for the smarts in the table are older than `STRICT1025`.
+- An answer is an object that wears `FactEnvelope` or `ScalarEnvelope<T>`, such as `IsTest` or `LineNumber`. Code asks it
+  directly: `new IsTest(member).Holds()`.
 - An option's key begins with `strictify.` and is written in small letters. The page of its rule explains it.
 - A test hands its options to `ReportedIds` or `ReportedDiagnostics` as the lines of an `.editorconfig`.
 - A project without a documentation file reads `///` as an ordinary comment. `DocumentationMode.None` shows it to a test.

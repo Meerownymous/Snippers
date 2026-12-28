@@ -20,7 +20,7 @@ public sealed class ChainLinks(ExpressionSyntax end) : IEnumerable<ChainLink>
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     private IEnumerable<ChainLink> Links() =>
-        end.IsLink() && !IsPart(end)
+        new IsLink(end).Holds() && !IsPart(end)
             ? Linked(
                 Parts(end)
                     .Reverse()
@@ -31,12 +31,12 @@ public sealed class ChainLinks(ExpressionSyntax end) : IEnumerable<ChainLink>
     /// <summary>The links of the parts, the first of which is the start of the chain.</summary>
     private static IEnumerable<ChainLink> Linked(IReadOnlyList<ExpressionSyntax> parts)
     {
-        var called = !IsName(parts[0]) && !parts[0].IsSpelledOut();
+        var called = !IsName(parts[0]) && !new IsSpelledOut(parts[0]).Holds();
         foreach (var part in parts)
             foreach (var sign in Signs(part))
             {
-                yield return (sign, parts[0], called && part.IsCalled());
-                called |= part.IsCalled();
+                yield return (sign, parts[0], called && new IsCalled(part).Holds());
+                called |= new IsCalled(part).Holds();
             }
     }
 
@@ -45,24 +45,24 @@ public sealed class ChainLinks(ExpressionSyntax end) : IEnumerable<ChainLink>
         part switch
         {
             MemberAccessExpressionSyntax access => [access.OperatorToken],
-            MemberBindingExpressionSyntax or ElementBindingExpressionSyntax => [part.BoundAccess().OperatorToken],
+            MemberBindingExpressionSyntax or ElementBindingExpressionSyntax => [new BoundAccess(part).Value().OperatorToken],
             _ => []
         };
 
     /// <summary>The expression and each one it is built on, down to the start of the chain.</summary>
     private static IEnumerable<ExpressionSyntax> Parts(ExpressionSyntax part)
     {
-        for (; part.IsLink(); part = part.Receiver())
+        for (; new IsLink(part).Holds(); part = new Receiver(part).Value())
             yield return part;
         yield return part;
     }
 
     private static bool IsPart(ExpressionSyntax part) =>
         part.Parent is ConditionalAccessExpressionSyntax ||
-        part.Parent is ExpressionSyntax whole && whole.IsLink() && whole.Receiver() == part;
+        part.Parent is ExpressionSyntax whole && new IsLink(whole).Holds() && new Receiver(whole).Value() == part;
 
     /// <summary>Whether the start only names something, without a call.</summary>
     private static bool IsName(ExpressionSyntax start) =>
         start is SimpleNameSyntax or InstanceExpressionSyntax or PredefinedTypeSyntax or AliasQualifiedNameSyntax &&
-        !start.IsCalled();
+        !new IsCalled(start).Holds();
 }

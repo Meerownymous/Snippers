@@ -23,12 +23,12 @@ public sealed class FunctionNameRule() : RuleEnvelope(
         if (!context.Symbol.IsImplicitlyDeclared
             && !Regex.IsMatch(context.Symbol.Name, @"[\p{Ll}\d]As\p{Lu}")
             && MakesOneOfAnother(context.Symbol)
-            && !context.Symbol.IsImposed()
+            && !new IsImposed(context.Symbol).Holds()
         )
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    context.Symbol.AuthoredLocation(context.Options),
+                    new AuthoredLocation(context.Symbol, context.Options).Value(),
                     context.Symbol.Name
                 )
             );

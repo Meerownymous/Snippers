@@ -4,6 +4,8 @@ using Xunit;
 
 namespace Strictify.Tests.Types;
 
+// Named for its rule, which is about types.
+#pragma warning disable STRICT4004
 public sealed class TypeTestRuleTests
 {
     [Theory]
@@ -136,6 +138,39 @@ public sealed class TypeTestRuleTests
             new UnionReadIds(new TypeTestRule(), snippet)
         );
 
+    [Theory]
+    [InlineData("bool Is(object post) => new[] { post }.OfType<string>().Any();")]
+    [InlineData("bool Is(object post) => new object[] { post }.OfType<string>().Any();")]
+    [InlineData("bool Is(object post) => (new[] { post }).OfType<string>().Any();")]
+    [InlineData("bool Is(object post) => new List<object> { post }.OfType<string>().Any();")]
+    [InlineData("bool Is(object post) => Enumerable.OfType<string>(new[] { post }).Any();")]
+    [InlineData("bool Is(string post) => new object[] { post }.OfType<Posts>().Any();")]
+    [InlineData("string Text(object post) => new[] { post }.Cast<string>().First();")]
+    [InlineData("bool Is(object post) => ((object[])[post]).OfType<string>().Any();")]
+    public void Rule_ReportsAFilterOfOneObjectByItsType(string member) =>
+        Assert.Equal(
+            ["STRICT1022"],
+            new ReportedIds(
+                new TypeTestRule(),
+                $"using System.Collections.Generic; using System.Linq; class Posts {{ {member} }}"
+            )
+        );
+
+    [Theory]
+    [InlineData("int Texts(IEnumerable<object> posts) => posts.OfType<string>().Count();")]
+    [InlineData("int Texts(object first, object second) => new[] { first, second }.OfType<string>().Count();")]
+    [InlineData("int Present(string post) => new[] { post }.OfType<string>().Count();")]
+    [InlineData("IEnumerable<object> Boxed(string post) => new[] { post }.Cast<object>();")]
+    [InlineData("int Texts(object[] posts) => new List<object>(posts).OfType<string>().Count();")]
+    [InlineData("int OfType<T>(object[] posts) => 0; int Own(object post) => OfType<string>(new[] { post });")]
+    public void Rule_PassesAFilterOfManyAndOneThatLeavesNullOut(string member) =>
+        Assert.Empty(
+            new ReportedIds(
+                new TypeTestRule(),
+                $"using System.Collections.Generic; using System.Linq; class Posts {{ {member} }}"
+            )
+        );
+
     [Fact]
     public void Rule_FailsWithHarsh() =>
         Assert.Equal(
@@ -145,3 +180,4 @@ public sealed class TypeTestRuleTests
                 .DefaultSeverity
         );
 }
+#pragma warning restore STRICT4004

@@ -20,6 +20,7 @@ public sealed class PostSmartsFile(string methods) : IEnumerable<SyntaxTree>
                 class GivenPosts(string post) : IPosts { public IPosts With(IPosts others) => others; public string Post(int id) => post; }
                 class CachedPosts(IPosts posts) : IPosts { public IPosts With(IPosts others) => others; public string Post(int id) => posts.Post(id); }
                 class AsPosts(Func<int, string> post) : IPosts { public IPosts With(IPosts others) => others; public string Post(int id) => post(id); }
+                class AsWith(Func<int, string> post) : IPosts { public IPosts With(IPosts others) => others; public string Post(int id) => post(id); }
                 class JoinedPosts(params IPosts[] posts) : IPosts { public IPosts With(IPosts others) => others; public string Post(int id) => posts[0].Post(id); }
                 class AreMany(IPosts posts, int limit, string name) { public bool Holds() => limit > 0; }
 
@@ -36,6 +37,13 @@ public sealed class PostSmartsFile(string methods) : IEnumerable<SyntaxTree>
                 {
                     public static IPosts Cached(this IPosts posts) => new CachedPosts(posts);
                 }
+
+                static class PostMix
+                {
+                    public static IPosts Mixed(this IPosts posts, IPosts others) => new MixedPosts(posts, others);
+                }
+
+                class MixedPosts(IPosts posts, IPosts others) : IPosts { public IPosts With(IPosts more) => others; public string Post(int id) => posts.Post(id); }
 
                 static class PostSmarts { {{methods}} }
                 """,

@@ -19,7 +19,7 @@ public sealed class AuthoredBehaviour(INamedTypeSymbol type, AnalyzerOptions opt
 
     /// <summary>Whether the member stands in a file that is not generated.</summary>
     private bool IsAuthored(ISymbol member) =>
-        member.DeclaringSyntaxReferences.Any(part => !part.SyntaxTree.IsGenerated(options));
+        member.DeclaringSyntaxReferences.Any(part => !new IsGenerated(part.SyntaxTree, options).Holds());
 
     private static bool Behaves(ISymbol member) =>
         member switch
