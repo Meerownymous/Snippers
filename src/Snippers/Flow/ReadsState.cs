@@ -9,7 +9,16 @@ public sealed class ReadsState(SyntaxNode node, SemanticModel model) : FactEnvel
     node.Evaluated()
         .Any(part =>
             part is ElementAccessExpressionSyntax ||
-            part is SimpleNameSyntax && model.GetSymbolInfo(part).Symbol is
-                IPropertySymbol or IFieldSymbol { IsConst: false, IsReadOnly: false }
+            part is SimpleNameSyntax && CouldChange(part, model)
         )
-);
+)
+{
+    private static bool CouldChange(SyntaxNode name, SemanticModel model) =>
+        model.GetSymbolInfo(name).Symbol switch
+        {
+            IFieldSymbol field => !field.IsConst && !field.IsReadOnly,
+            IPropertySymbol property => !new IsImmutable(property)
+                .Holds(),
+            _ => false
+        };
+}
