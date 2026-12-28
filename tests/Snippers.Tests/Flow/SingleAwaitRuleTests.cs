@@ -31,9 +31,9 @@ public sealed class SingleAwaitRuleTests
         );
 
     [Fact]
-    public void Rule_HasItsSeverityWithHarsh() =>
+    public void Rule_FailsWithHarsh() =>
         Assert.Equal(
-            DiagnosticSeverity.Warning,
+            DiagnosticSeverity.Error,
             new SingleAwaitRule().SupportedDiagnostics[0].DefaultSeverity
         );
 }
