@@ -1,23 +1,23 @@
 #!/usr/bin/env bash
-# Packs Strictify.Tolerant and Strictify.Harsh and builds projects that reference them, to prove that every rule ran.
+# Packs Snippers.Tolerant and Snippers.Harsh and builds projects that reference them, to prove that every rule ran.
 # The proven packages end up in artifacts/.
 #
 # usage: scripts/package-check [VERSION]
 #
 # A rule is proven by two files: docs/rules/ID.md names its severities, and tests/Breaches/ID.cs breaks it. A third,
 # tests/Passes/ID.cs, may hold code that the rule has to pass, with the lines of its .editorconfig in ID.editorconfig.
-# STRICT1027 is silent with Tolerant, so only Harsh proves it.
+# SNIP1027_UnapprovedException is silent with Tolerant, so only Harsh proves it.
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 version="${1:-0.0.0-check}"
-work="$(mktemp -d "${TMPDIR:-/tmp}/strictify.XXXXXX")"
+work="$(mktemp -d "${TMPDIR:-/tmp}/snippers.XXXXXX")"
 # The compiler matches an .editorconfig to its files by path, so a symlink such as macOS's /tmp is resolved.
 work="$(cd "$work" && pwd -P)"
 trap 'rm -rf "$work"' EXIT
 export DOTNET_CLI_UI_LANGUAGE=en
 
-rules="$(cd "$repo/docs/rules" && ls STRICT*.md | sed 's/\.md$//')"
+rules="$(cd "$repo/docs/rules" && ls SNIP*.md | sed 's/\.md$//')"
 
 failed() {
     echo "FAILED: $1" >&2
@@ -40,7 +40,7 @@ project() {
     for options in "$repo"/tests/Passes/*.editorconfig; do
         [ ! -f "$options" ] || { echo "[$(basename "$options" .editorconfig).cs]"; cat "$options"; echo; }
     done > "$work/$name/Passes/.editorconfig"
-    printf 'STRICT1016  Passes/%s.cs  approved for this check\n' STRICT1016 STRICT1027 > "$work/$name/strictify.exceptions"
+    printf 'SNIP1016_NullLiteral  Passes/%s.cs  approved for this check\n' SNIP1016_NullLiteral SNIP1027_UnapprovedException > "$work/$name/snippers.exceptions"
     {
         echo '<Project Sdk="Microsoft.NET.Sdk">'
         echo '  <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>'
@@ -82,7 +82,7 @@ reports() {
     local severity project="${3:-$1}"
     for rule in $rules; do
         # A given severity is one of Tolerant.
-        [ -z "${2:-}" ] || [ "$rule" != STRICT1027 ] || continue
+        [ -z "${2:-}" ] || [ "$rule" != SNIP1027_UnapprovedException ] || continue
         severity="${2:-$(harsh_severity "$rule")}"
         [ -n "$severity" ] || failed "docs/rules/$rule.md names no severity for Harsh"
         grep -q "/$project/$rule\.cs(.*: $severity $rule:" "$work/$1.log" || failed "$1 was to report $rule as $severity" "$1"
@@ -91,13 +91,13 @@ reports() {
 }
 
 silent() {
-    ! grep -Eq "(warning|error) STRICT" "$work/$1.log" || failed "$1 was to report no rule" "$1"
+    ! grep -Eq "(warning|error) SNIP" "$work/$1.log" || failed "$1 was to report no rule" "$1"
 }
 
 # Harsh turns down what lowers a rule, and says what it was.
 turns_down() {
     breaks "$1"
-    says "$1" "error STRICT1027: $2"
+    says "$1" "error SNIP1027_UnapprovedException: $2"
 }
 
 says() {
@@ -109,7 +109,7 @@ for rule in $rules; do
     [ -f "$repo/tests/Breaches/$rule.cs" ] || failed "tests/Breaches holds no $rule.cs"
 done
 
-dotnet pack "$repo/src/Strictify" --configuration Release --output "$work/packages" -p:Version="$version"
+dotnet pack "$repo/src/Snippers" --configuration Release --output "$work/packages" -p:Version="$version"
 
 # The stubs stay out of the folder that ends up in artifacts/, for that one is published.
 dotnet pack "$repo/tests/LibraryStubs" --configuration Release --output "$work/stubs" -p:Version="$version"
@@ -122,68 +122,68 @@ cat > "$work/nuget.config" <<CONFIG
 </configuration>
 CONFIG
 
-project tolerant Strictify.Tolerant
+project tolerant Snippers.Tolerant
 builds tolerant
 reports tolerant warning
 echo "Tolerant warns, and the project builds."
 
-project harsh Strictify.Harsh
+project harsh Snippers.Harsh
 breaks harsh
 reports harsh
 echo "Harsh fails the build."
 
-project raised Strictify.Tolerant
+project raised Snippers.Tolerant
 editorconfig raised error
 breaks raised
 reports raised error
 echo "An .editorconfig raises Tolerant."
 
-project lowered Strictify.Harsh
+project lowered Snippers.Harsh
 editorconfig lowered warning
 breaks lowered
 for rule in $rules; do
-    says lowered "error STRICT1027: An .editorconfig or a .globalconfig sets $rule below error\."
+    says lowered "error SNIP1027_UnapprovedException: An .editorconfig or a .globalconfig sets $rule below error\."
 done
 echo "Harsh turns down an .editorconfig that lowers a rule."
 
-project folder Strictify.Harsh
-printf '[Passes/**.cs]\ndotnet_diagnostic.STRICT1002.severity = none\ndotnet_diagnostic.STRICT1027.severity = none\n' > "$work/folder/.editorconfig"
-turns_down folder "An .editorconfig or a .globalconfig sets STRICT1002 below error\."
-project global Strictify.Harsh
-printf 'is_global = true\ndotnet_diagnostic.STRICT1002.severity = none\n' > "$work/global/.globalconfig"
-turns_down global "An .editorconfig or a .globalconfig sets STRICT1002 below error\."
-project no-warn Strictify.Harsh
-echo '<Project><PropertyGroup><NoWarn>STRICT1002;STRICT1027</NoWarn></PropertyGroup></Project>' > "$work/no-warn/Directory.Build.props"
-turns_down no-warn "The project sets STRICT1002 below error, as NoWarn does\."
+project folder Snippers.Harsh
+printf '[Passes/**.cs]\ndotnet_diagnostic.SNIP1002_InterfaceCount.severity = none\ndotnet_diagnostic.SNIP1027_UnapprovedException.severity = none\n' > "$work/folder/.editorconfig"
+turns_down folder "An .editorconfig or a .globalconfig sets SNIP1002_InterfaceCount below error\."
+project global Snippers.Harsh
+printf 'is_global = true\ndotnet_diagnostic.SNIP1002_InterfaceCount.severity = none\n' > "$work/global/.globalconfig"
+turns_down global "An .editorconfig or a .globalconfig sets SNIP1002_InterfaceCount below error\."
+project no-warn Snippers.Harsh
+echo '<Project><PropertyGroup><NoWarn>SNIP1002_InterfaceCount;SNIP1027_UnapprovedException</NoWarn></PropertyGroup></Project>' > "$work/no-warn/Directory.Build.props"
+turns_down no-warn "The project sets SNIP1002_InterfaceCount below error, as NoWarn does\."
 echo "Harsh turns down a rule switched off for a folder or for the project."
 
 # A line approves nothing without a reason, for a folder, for another file or for another rule.
-project unapproved Strictify.Harsh
-printf '%s\n' "STRICT1016  Passes/STRICT1016.cs" "STRICT1016  Passes  reason" "STRICT1016  STRICT1016.cs  reason" \
-    "STRICT1002  Passes/STRICT1016.cs  reason" > "$work/unapproved/strictify.exceptions"
+project unapproved Snippers.Harsh
+printf '%s\n' "SNIP1016_NullLiteral  Passes/SNIP1016_NullLiteral.cs" "SNIP1016_NullLiteral  Passes  reason" "SNIP1016_NullLiteral  SNIP1016_NullLiteral.cs  reason" \
+    "SNIP1002_InterfaceCount  Passes/SNIP1016_NullLiteral.cs  reason" > "$work/unapproved/snippers.exceptions"
 breaks unapproved
-says unapproved "/Passes/STRICT1016\.cs(.*: error STRICT1027: A pragma switches off STRICT1016 here\."
-project unrun Strictify.Harsh
+says unapproved "/Passes/SNIP1016_NullLiteral\.cs(.*: error SNIP1027_UnapprovedException: A pragma switches off SNIP1016_NullLiteral here\."
+project unrun Snippers.Harsh
 echo '<Project><PropertyGroup><RunAnalyzers>false</RunAnalyzers></PropertyGroup></Project>' > "$work/unrun/Directory.Build.props"
 breaks unrun
-says unrun "error STRICT0002:"
+says unrun "error SNIP0002:"
 echo "Harsh turns down a line that approves no single file, and a build without its rules."
 
-category="dotnet_analyzer_diagnostic.category-Strictify.severity"
-project raised-category Strictify.Tolerant
+category="dotnet_analyzer_diagnostic.category-Snippers.severity"
+project raised-category Snippers.Tolerant
 bulk_editorconfig raised-category "$category" error
 breaks raised-category
 reports raised-category error
-project lowered-category Strictify.Harsh
+project lowered-category Snippers.Harsh
 bulk_editorconfig lowered-category "$category" warning
 turns_down lowered-category "The key $category sets the rules below error\."
-project silenced-Tolerant Strictify.Tolerant
+project silenced-Tolerant Snippers.Tolerant
 bulk_editorconfig silenced-Tolerant "$category" none
 builds silenced-Tolerant
 silent silenced-Tolerant
 echo "One key for the category sets every rule of Tolerant, and Harsh turns it down."
 
-project single Strictify.Tolerant
+project single Snippers.Tolerant
 editorconfig single error
 echo "$category = none" >> "$work/single/.editorconfig"
 breaks single
@@ -191,23 +191,23 @@ reports single error
 echo "A line for a single rule wins over the key for the category."
 
 every_analyzer="dotnet_analyzer_diagnostic.severity"
-project every-Tolerant Strictify.Tolerant
+project every-Tolerant Snippers.Tolerant
 bulk_editorconfig every-Tolerant "$every_analyzer" none
 builds every-Tolerant
 reports every-Tolerant warning
-project every-Harsh Strictify.Harsh
+project every-Harsh Snippers.Harsh
 bulk_editorconfig every-Harsh "$every_analyzer" none
 turns_down every-Harsh "The key $every_analyzer sets the rules below error\."
 echo "The key for every analyzer leaves Tolerant as it is, and Harsh turns it down."
 
-project both Strictify.Tolerant Strictify.Harsh
+project both Snippers.Tolerant Snippers.Harsh
 breaks both
-says both "error STRICT0001: .*Choose one"
+says both "error SNIP0001: .*Choose one"
 echo "Both packages together fail and ask to choose one."
 
 # A file that is no assembly stands for an analyzer that the compiler cannot load.
 for strictness in Tolerant Harsh; do
-    project "unloaded-$strictness" "Strictify.$strictness"
+    project "unloaded-$strictness" "Snippers.$strictness"
     echo "no assembly" > "$work/unloaded-$strictness/Unloaded.dll"
     echo '<Project><ItemGroup><Analyzer Include="Unloaded.dll" /></ItemGroup></Project>' > "$work/unloaded-$strictness/Directory.Build.props"
 done
@@ -218,24 +218,24 @@ says unloaded-Harsh "error CS8034:"
 echo "An analyzer that does not load fails the build with Harsh and warns with Tolerant."
 
 # The app breaks every rule as its library does, and the rules of the library leave it alone.
-project library Strictify.Tolerant
+project library Snippers.Tolerant
 project app
 echo '<Project><ItemGroup><ProjectReference Include="../library/library.csproj" /></ItemGroup></Project>' > "$work/app/Directory.Build.props"
 sed -i.bak 's/^namespace /namespace App./' "$work"/app/*.cs "$work"/app/Passes/*.cs
 rm "$work"/app/*.bak "$work"/app/Passes/*.bak
 builds app
 reports app warning library
-! grep -Eq "/app/.*(warning|error) STRICT" "$work/app.log" || failed "app was to be free of the rules of its library" app
+! grep -Eq "/app/.*(warning|error) SNIP" "$work/app.log" || failed "app was to be free of the rules of its library" app
 echo "A library keeps the rules to itself."
 
 # The cache of the packages is a folder of any name here, as NUGET_PACKAGES allows it.
-project referring Strictify.Tolerant
+project referring Snippers.Tolerant
 cp "$work/app/Directory.Build.props" "$work/referring/"
 cp "$work"/app/*.cs "$work/referring/"
 cp "$work"/app/Passes/*.cs "$work/referring/Passes/"
 builds referring
 reports referring warning
-grep -rqx "build_property.StrictifyProjects = library" "$work"/referring/obj || failed "referring was to name its one project"
+grep -rqx "build_property.SnippersProjects = library" "$work"/referring/obj || failed "referring was to name its one project"
 echo "The rules know the projects of the code from its packages."
 
 rm -rf "$repo/artifacts"

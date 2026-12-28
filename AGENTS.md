@@ -1,13 +1,13 @@
-# Strictify
+# Snippers
 
 Design rules for C# as Roslyn analyzers, in two packages with one assembly. The [README](README.md) shows them in use.
 
 ## Rules of this repo
 
 The general rules live in the maintainer's Home repo, which is private: `docs/naming.md`, `docs/csharp-design.md`,
-`docs/writing.md` and `docs/workflow.md`. This file names what Strictify adds or does differently.
+`docs/writing.md` and `docs/workflow.md`. This file names what Snippers adds or does differently.
 
-- Strictify is the general source of these rules. A rule names no word of a project that uses it.
+- Snippers is the general source of these rules. A rule names no word of a project that uses it.
 - The rules stay on version 4.8.0 of Microsoft.CodeAnalysis.CSharp, the compiler of the .NET 8 SDK. A newer version
   shuts out every older SDK.
 
@@ -18,11 +18,11 @@ the rules asks for it:
 
 | Rule | What passes | Why |
 | --- | --- | --- |
-| `STRICT1003` | `ConfigOptions` and `EditorConfigOptions` of the tests, with a pragma each | the compiler takes options only as its own base classes, which have no interface |
-| `STRICT1021` | the cast in `SymbolInspection`, `OperationInspection` and `NodeInspection` | Roslyn hands over each symbol, operation and node as its base |
-| `STRICT4003`, `STRICT4004` | `TypeWordCommentRule` and `TypeWordNameRule`, and the names of their tests | these rules are about the word type |
-| `STRICT4010` | `RuleEnvelope` | Roslyn knows a rule by its base class `DiagnosticAnalyzer` alone, which has no interface |
-| `STRICT4001` in `src`, listed in the `.editorconfig` | a class of `IFact` or `IScalar` without that noun | a fact is named for what holds, and a scalar for its value |
+| `SNIP1003_InterfaceRequired` | `ConfigOptions` and `EditorConfigOptions` of the tests, with a pragma each | the compiler takes options only as its own base classes, which have no interface |
+| `SNIP1021_Cast` | the cast in `SymbolInspection`, `OperationInspection` and `NodeInspection` | Roslyn hands over each symbol, operation and node as its base |
+| `SNIP4003_TypeWordComment`, `SNIP4004_TypeWordName` | `TypeWordCommentRule` and `TypeWordNameRule`, and the names of their tests | these rules are about the word type |
+| `SNIP4010_EnvelopeName` | `RuleEnvelope` | Roslyn knows a rule by its base class `DiagnosticAnalyzer` alone, which has no interface |
+| `SNIP4001_InterfaceNoun` in `src`, listed in the `.editorconfig` | a class of `IFact` or `IScalar` without that noun | a fact is named for what holds, and a scalar for its value |
 
 ## Build and test
 
@@ -36,20 +36,23 @@ scripts/package-check
 
 ## Add a rule
 
+An id is `SNIP`, four digits and the name of the class without `Rule`: `SNIP1029_FieldCount` belongs to `FieldCountRule`.
+The name of the page is the id.
+
 A rule is four new files, and no standing file changes:
 
 | File | What it holds |
 | --- | --- |
-| `src/Strictify/<Folder>/<Name>Rule.cs` | the rule, with its id, its message and its severity with Harsh |
-| `tests/Strictify.Tests/<Folder>/<Name>RuleTests.cs` | what it reports and what it passes |
+| `src/Snippers/<Folder>/<Name>Rule.cs` | the rule, with its id, its message and its severity with Harsh |
+| `tests/Snippers.Tests/<Folder>/<Name>RuleTests.cs` | what it reports and what it passes |
 | `docs/rules/<ID>.md` | its page, with the table of its severities |
 | `tests/Breaches/<ID>.cs` | code that breaks it |
 
-- Every rule warns with Tolerant, for `Strictify.globalconfig` sets the category that `RuleEnvelope` gives each one.
-  `STRICT1027` alone is silent there.
+- Every rule warns with Tolerant, for `Snippers.globalconfig` sets the category that `RuleEnvelope` gives each one.
+  `SNIP1027_UnapprovedException` alone is silent there.
 - A rule reports a symbol at its `AuthoredLocation`. The compiler drops a report in a generated part of a class.
 - The third row of the page's table reads `| warning | error |`, or `| warning | warning |` for a rule that warns with
-  Harsh. `STRICT1027` has `| silent | error |`. `package-check` holds the rule to it.
+  Harsh. `SNIP1027_UnapprovedException` has `| silent | error |`. `package-check` holds the rule to it.
 - `Rules_PassTheExamplesThatFollowThem` holds the code of every page to all rules, less what stands under
   `// Breaks the rule`.
 - All breach files compile together, so the types of each have a namespace of their own.
@@ -65,12 +68,12 @@ A fifth and a sixth file are there for a rule that needs them:
 
 ### What the rules share
 
-A part that serves several folders lies in `src/Strictify` itself. A part of one folder stays in it.
+A part that serves several folders lies in `src/Snippers` itself. A part of one folder stays in it.
 
 | Part | What it gives |
 | --- | --- |
 | `new AuthoredLocation(symbol, options)` | the place of a report, outside the generated files |
-| `new ListedNames(options, place, "strictify.empty_types")` | the names that a project lists under a key of its `.editorconfig` |
+| `new ListedNames(options, place, "snippers.empty_types")` | the names that a project lists under a key of its `.editorconfig` |
 | `new IsOfTheCode(assembly, compilation, options)` | whether a project of the code holds it, and no package or SDK |
 | `new IsTest(member)`, `new HoldsTests(type)` | whether xunit runs it, or one of its members |
 | `new IsTestClass(type)` | whether the class has tests, inherits them or nests a class that has them |
@@ -83,10 +86,10 @@ A part that serves several folders lies in `src/Strictify` itself. A part of one
 
 - An answer is an object that wears `FactEnvelope` or `ScalarEnvelope<T>`, such as `IsTest` or `LineNumber`. Code asks it
   directly: `new IsTest(member).Holds()`.
-- An option's key begins with `strictify.` and is written in small letters. The page of its rule explains it.
+- An option's key begins with `snippers.` and is written in small letters. The page of its rule explains it.
 - A test hands its options to `ReportedIds` or `ReportedDiagnostics` as the lines of an `.editorconfig`.
 - A project without a documentation file reads `///` as an ordinary comment. `DocumentationMode.None` shows it to a test.
-- `Strictify.targets` hands the rules the names of the referenced projects, for a path tells no package from a project.
+- `Snippers.targets` hands the rules the names of the referenced projects, for a path tells no package from a project.
 
 ## Publish
 
@@ -97,11 +100,12 @@ tag.
 NuGet can take an hour to show a new version. The workflow also attaches both packages to the GitHub release of the tag.
 Download them into a folder, and `dotnet restore -p:RestoreAdditionalProjectSources=<folder>` finds them there.
 
-Once NuGet shows a new version, raise `StrictifyInUse` in `src/Strictify/Strictify.csproj` to it, so the repo is held to
-its newest rules.
+Once NuGet shows a new version, raise `SnippersInUse` in `src/Snippers/Snippers.csproj` to it, so the repo is held to
+its newest rules. Until then the last version published is `Strictify.Harsh`. It checks `src` by its own names: the
+pragmas there, `strictify.exceptions` and the key `strictify.interfaces_without_noun` in `.editorconfig`.
 
 The workflow stores no key, for nuget.org trusts it through a policy under Trusted Publishing. The policy names the
-owner `Meerownymous`, the repository `Strictify` and the workflow file `publish.yml`. The repository secret `NUGET_USER`
+owner `Meerownymous`, the repository `Snippers` and the workflow file `publish.yml`. The repository secret `NUGET_USER`
 holds the profile name of the nuget.org account that owns the policy.
 
 ## Texts
