@@ -6,8 +6,11 @@ namespace Snippers.Flow;
 
 /// <summary>Whether the property keeps the value that its object was made with.</summary>
 public sealed class IsImmutable(IPropertySymbol property) : FactEnvelope(() =>
-    property is { SetMethod: null or { IsInitOnly: true }, IsAbstract: false, IsVirtual: false, IsOverride: false } &&
-    property.DeclaringSyntaxReferences.Any(part => IsStored(part.GetSyntax()))
+    property is { IsAbstract: false, IsVirtual: false, IsOverride: false } &&
+    (
+        property is { SetMethod.IsInitOnly: true } ||
+        property is { SetMethod: null } && property.DeclaringSyntaxReferences.Any(part => IsStored(part.GetSyntax()))
+    )
 )
 {
     private static bool IsStored(SyntaxNode declaration) =>

@@ -39,6 +39,35 @@ public sealed class SingleUseLocalRuleTests
         );
 
     [Theory]
+    [InlineData("public class Invoice { public System.Func<int> Total() { var net = 36; return () => net; } }")]
+    [InlineData("public class Invoice { public int Total(bool paid) { var net = 36; if (paid) { System.Console.WriteLine(); return net; } return 0; } }")]
+    [InlineData("public class Invoice { public int Total() { var net = 36; try { return net; } finally { } } }")]
+    [InlineData("public class Invoice { public int Total(int[] all) { var net = 36; foreach (var part in all) return net; return 0; } }")]
+    [InlineData("public class Invoice { public int Total() { var net = 36; System.Console.WriteLine(); return net; } }")]
+    [InlineData("public class Invoice { public int Total(object gate) { var net = 36; lock (gate) return net; } }")]
+    [InlineData("public class Counts { } public class Net(Counts counts) { public Counts Counts { get; } = counts; } public class Invoice { public Net Total(Counts counts) { var net = new Net(counts); System.Console.WriteLine(); return net; } }")]
+    [InlineData("public class Invoice { public object Total() { var parts = new System.Collections.Generic.List<int>(); System.Console.WriteLine(); return parts.ToString()!; } }")]
+    [InlineData("public class Invoice { public int Total(int net) { var sum = net + 1; System.Console.WriteLine(); if (net > 2) { System.Console.WriteLine(); return sum; } return 0; } }")]
+    public void Rule_ReportsALocalWithOtherCodeAheadOfItsRead(string snippet) =>
+        Assert.Equal(
+            ["SNIP3002_SingleUseLocal"],
+            new ReportedIds(new SingleUseLocalRule(), snippet)
+        );
+
+    [Theory]
+    [InlineData("public class Counts { } public class Net(Counts counts) { public Counts Counts { get; } = counts; } public class Invoice { public System.Func<Net> Total(Counts counts) { var net = new Net(counts); return () => net; } }")]
+    [InlineData("public class Counts { } public class Net(Counts counts) { public Counts Counts { get; } = counts; } public class Invoice { public void Total(Counts counts, int[] parts) { var net = new Net(counts); foreach (var part in parts) System.Console.WriteLine(net); } }")]
+    [InlineData("public class Invoice { public System.IO.Stream Total(string path) { var stream = new System.IO.FileStream(path, System.IO.FileMode.Create); System.Console.WriteLine(); return stream; } }")]
+    [InlineData("public class Invoice { public int Total(int net) { var old = net; System.Console.WriteLine(); net = 2; return old; } }")]
+    [InlineData("public class Invoice { public int Total(int net) { var old = net; System.Console.WriteLine(); net++; return old; } }")]
+    [InlineData("public class Invoice { public int Total(int net) { var old = net; System.Console.WriteLine(); Add(ref net); return old; } private static void Add(ref int net) => ++net; }")]
+    [InlineData("public class Invoice { public int Total(System.Collections.Generic.List<int> parts) { var old = parts.Count; parts.Clear(); return old; } }")]
+    public void Rule_PassesALocalThatOtherCodeCouldChange(string snippet) =>
+        Assert.Empty(
+            new ReportedIds(new SingleUseLocalRule(), snippet)
+        );
+
+    [Theory]
     [InlineData("public class Invoice { public int Total() { var net = 36; return net + net; } }")]
     [InlineData("public class Invoice { public int Total() { var net = 36; net = 37; return net; } }")]
     [InlineData("public class Invoice { public int Total() { var net = 36; return 1; } }")]
@@ -46,15 +75,9 @@ public sealed class SingleUseLocalRuleTests
     [InlineData("public class Invoice { public long Total() { using var stream = new System.IO.MemoryStream(); return stream.Length; } }")]
     [InlineData("public class Invoice { public int Total(string text) { int.TryParse(text, out var net); return net; } }")]
     [InlineData("public class Invoice { public int Total() { var total = 0; foreach (var part in new[] { 1, 2 }) total += part; return total; } }")]
-    [InlineData("public class Invoice { public System.Func<int> Total() { var net = 36; return () => net; } }")]
-    [InlineData("public class Invoice { public int Total(bool paid) { var net = 36; if (paid) { System.Console.WriteLine(); return net; } return 0; } }")]
-    [InlineData("public class Invoice { public int Total() { var net = 36; try { return net; } finally { } } }")]
-    [InlineData("public class Invoice { public int Total(int[] all) { var net = 36; foreach (var part in all) return net; return 0; } }")]
-    [InlineData("public class Invoice { public int Total() { var net = 36; System.Console.WriteLine(); return net; } }")]
     [InlineData("public class Invoice { public int Total() { var given = 36; Set(ref given); return 0; } private static void Set(ref int net) { } }")]
     [InlineData("public class Invoice { public async System.Threading.Tasks.Task<int> Total(System.Threading.Tasks.Task<int> net) { var counted = await net; return counted + await net; } }")]
     [InlineData("public class Invoice { public async System.Threading.Tasks.Task<int> Total(System.Threading.Tasks.Task<int> net) { var counted = await net; var tax = await net; return counted * tax + tax; } }")]
-    [InlineData("public class Invoice { public int Total(object gate) { var net = 36; lock (gate) return net; } }")]
     [InlineData("public class Invoice { public object Total() { object net = 36; return Shown(net); } private static object Shown<T>(T value) => value!; }")]
     [InlineData("public class Invoice { public System.Func<int> Total() { System.Func<int> net = () => 36; return net; } }")]
     public void Rule_PassesALocalThatCannotBeWrittenWhereItIsRead(string snippet) =>

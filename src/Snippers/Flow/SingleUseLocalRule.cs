@@ -23,7 +23,7 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
     private static void Report(SyntaxNodeAnalysisContext context, LocalDeclarationStatementSyntax statement, DiagnosticDescriptor descriptor)
     {
         if (!statement.IsConst && statement.UsingKeyword.IsKind(SyntaxKind.None))
-            foreach (var local in statement.Declaration.Variables.Where(local => IsReplaceable(context.SemanticModel, statement, local)))
+            foreach (var local in statement.Declaration.Variables.Where(local => IsReplaceable(context.SemanticModel, context.Options, statement, local)))
                 context.ReportDiagnostic(
                     Diagnostic.Create(
                         descriptor,
@@ -33,15 +33,34 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
                 );
     }
 
-    private static bool IsReplaceable(SemanticModel model, LocalDeclarationStatementSyntax statement, VariableDeclaratorSyntax local) =>
+    private static bool IsReplaceable(SemanticModel model, AnalyzerOptions options, LocalDeclarationStatementSyntax statement, VariableDeclaratorSyntax local) =>
         local.Initializer is { Value: { } value } &&
         FitsWithoutConversion(model, value) &&
         !OccursInDisabledCode(statement, local) &&
         Reads(model, statement, local) is { Count: 1 } reads &&
-        IsReachedOnce(statement, value, reads[0]) &&
         !NeedsVariable(model, value, reads[0]) &&
         LanguageAllowsValue(value, reads[0]) &&
-        KeepsEvaluationOrder(model, statement, local, value, reads[0]);
+        (
+            model.GetConstantValue(value).HasValue ||
+            StaysTheSame(model, options, statement, value, reads[0]) ||
+            IsReachedOnce(statement, value, reads[0]) && KeepsEvaluationOrder(model, statement, local, value, reads[0])
+        );
+
+    private static bool StaysTheSame(SemanticModel model, AnalyzerOptions options, LocalDeclarationStatementSyntax statement, ExpressionSyntax value, IdentifierNameSyntax read) =>
+        new IsPure(value, model, options)
+            .Holds() &&
+        !read.Ancestors()
+            .TakeWhile(node => node != statement.Parent)
+            .Any(node => RunsLaterOrRepeatedly(node, read)) &&
+        !value.Evaluated()
+            .OfType<IdentifierNameSyntax>()
+            .Any(name =>
+                new IsReassigned(
+                    name,
+                    Scope(statement),
+                    model
+                ).Holds()
+            );
 
     private static bool FitsWithoutConversion(SemanticModel model, ExpressionSyntax value) =>
         model.GetTypeInfo(value) is { Type: { } own } typing &&
@@ -76,7 +95,7 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
     private static bool IsReachedOnce(LocalDeclarationStatementSyntax statement, ExpressionSyntax value, IdentifierNameSyntax read) =>
         StatementsUpToRead(statement, read) is { Count: > 0 } following &&
         following.Take(following.Count - 1)
-            .All(IsDeclaration) &&
+            .All(IsAwaitlessDeclaration) &&
         !read.Ancestors()
             .TakeWhile(node => node != statement.Parent)
             .Any(node => RunsLaterOrRepeatedly(node, read) || node is BlockSyntax or TryStatementSyntax or LockStatementSyntax) &&
@@ -94,9 +113,11 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
             .Where(sibling => sibling.SpanStart > statement.SpanStart && sibling.SpanStart <= read.SpanStart)
             .ToList();
 
-    private static bool IsDeclaration(StatementSyntax statement) =>
+    private static bool IsAwaitlessDeclaration(StatementSyntax statement) =>
         statement is LocalDeclarationStatementSyntax declaration &&
-        declaration.UsingKeyword.IsKind(SyntaxKind.None);
+        declaration.UsingKeyword.IsKind(SyntaxKind.None) &&
+        !new Awaits(declaration)
+            .Holds();
 
     private static bool RunsLaterOrRepeatedly(SyntaxNode node, IdentifierNameSyntax read) =>
         new IsNestedCallable(node)
@@ -146,12 +167,13 @@ public sealed class SingleUseLocalRule() : RuleEnvelope(
             !(between.Any(node =>
                 new Acts(node)
                     .Holds()
-            ) && !new IsPure(value, model)
+            ) && (new Acts(value)
+                .Holds() ||
+            new ReadsState(value, model)
                 .Holds()
+            )
             ) &&
             !(new Acts(value)
-                .Holds() &&
-            !new IsPure(value, model)
                 .Holds() &&
             new IsSkippable(read, statement)
                 .Holds()
