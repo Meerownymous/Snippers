@@ -97,6 +97,9 @@ tag.
 NuGet can take an hour to show a new version. The workflow also attaches both packages to the GitHub release of the tag.
 Download them into a folder, and `dotnet restore -p:RestoreAdditionalProjectSources=<folder>` finds them there.
 
+Once NuGet shows a new version, raise `StrictifyInUse` in `src/Strictify/Strictify.csproj` to it, so the repo is held to
+its newest rules.
+
 The workflow stores no key, for nuget.org trusts it through a policy under Trusted Publishing. The policy names the
 owner `Meerownymous`, the repository `Strictify` and the workflow file `publish.yml`. The repository secret `NUGET_USER`
 holds the profile name of the nuget.org account that owns the policy.
