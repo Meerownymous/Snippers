@@ -53,7 +53,7 @@ public sealed class BehaviourBoolRule() : RuleEnvelope(
             IFieldReferenceOperation
             {
                 Instance: IInstanceReferenceOperation,
-                Field: { Type.SpecialType: SpecialType.System_Boolean, ContainingType.IsScriptClass: false } field
+                Field: { IsReadOnly: true, Type.SpecialType: SpecialType.System_Boolean, ContainingType.IsScriptClass: false } field
             } => new[] { field.Name },
             _ => Enumerable.Empty<string>()
         };

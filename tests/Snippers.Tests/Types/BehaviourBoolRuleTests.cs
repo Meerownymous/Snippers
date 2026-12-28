@@ -24,6 +24,7 @@ public sealed class BehaviourBoolRuleTests
     [InlineData("public class Export { public int Size(bool zipped) => zipped ? 1 : 2; }")]
     [InlineData("public class Export(int count) { public int Size() => count > 1 ? 1 : 2; }")]
     [InlineData("public record Export(bool Zipped) { public int Size() => Zipped ? 1 : 2; }")]
+    [InlineData("public class Export { private bool hasRun; public int Size() { hasRun = !hasRun; return hasRun ? 1 : 2; } }")]
     public void Rule_PassesTheRest(string snippet) =>
         Assert.Empty(
             new ReportedIds(new BehaviourBoolRule(), snippet)
