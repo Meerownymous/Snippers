@@ -21,7 +21,8 @@ public sealed class CardPayment(ICard card) : IPayment
 }
 
 // Follows it
-public sealed class CardPayment(ICard card) : PaymentEnvelope(card.IsCharged);
+public sealed class CardPayment(ICard card)
+    : PaymentEnvelope(card.IsCharged);
 ```
 
 ## When the rule asks for an envelope
