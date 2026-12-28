@@ -1,8 +1,9 @@
-using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Strictify.Types;
 
@@ -10,7 +11,7 @@ namespace Strictify.Types;
 /// A rule that reports a question for the class of one object, the cases of a OneOf let pass.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class TypeTestRule() : RuleEnvelope(
+public sealed class ClassQuestionRule() : RuleEnvelope(
     "STRICT1022",
     "No object is asked for its type",
     "Let the object answer for itself, through a method of its interface, in place of asking for its type. Where it is one of several outcomes, let each have its own case, as the Match of a OneOf does.",
@@ -49,7 +50,7 @@ public sealed class TypeTestRule() : RuleEnvelope(
 
     private static void ReportTest(OperationAnalysisContext context, ITypeSymbol tested, DiagnosticDescriptor descriptor)
     {
-        if (!AsksForACase(context.Operation, tested))
+        if (!AsksForACase(context.Operation, tested) && !AsksAForeignApi(context, tested))
             Report(context, descriptor);
     }
 
@@ -60,14 +61,14 @@ public sealed class TypeTestRule() : RuleEnvelope(
     )
     {
         // A var pattern takes every value, null included, and asks for no type.
-        if (!pattern.MatchesNull && !AsksForACase(pattern, pattern.NarrowedType))
+        if (!pattern.MatchesNull && !AsksForACase(pattern, pattern.NarrowedType) && !AsksAForeignApi(context, pattern.NarrowedType))
             Report(context, descriptor);
     }
 
     private static void ReportCall(OperationAnalysisContext context, IInvocationOperation call, DiagnosticDescriptor descriptor)
     {
         if (AsksForClass(call.TargetMethod) ||
-        new IsLoneObjectFilter(call, context.Compilation)
+        new IsLoneObjectFilter(call, context.Compilation, context.Options)
             .Holds()
         )
             Report(context, descriptor);
@@ -81,9 +82,26 @@ public sealed class TypeTestRule() : RuleEnvelope(
     private static void ReportRecursivePattern(OperationAnalysisContext context, ITypeSymbol tested, DiagnosticDescriptor descriptor)
     {
         // Roslyn makes a pattern without syntax of its own for each step of { Post.Title: 0 }, and it names no type.
-        if (context.Operation.Syntax is RecursivePatternSyntax { Type: { } } && !AsksForACase(context.Operation, tested))
-            Report(context, descriptor);
+        if (context.Operation.Syntax is RecursivePatternSyntax { Type: { } })
+            ReportTest(context, tested, descriptor);
     }
+
+    /// <summary>Whether the value that is asked comes from a third-party API, which tells its objects apart by class alone.</summary>
+    private static bool AsksAForeignApi(OperationAnalysisContext context, ITypeSymbol tested) =>
+        AskedSymbols(context.Operation)
+            .Any(declared =>
+                new IsForeignQuestion(declared, tested, context.Compilation, context.Options)
+                    .Holds()
+            );
+
+    /// <summary>What the asked value is declared as, or none where the compiler cannot tell.</summary>
+    private static IEnumerable<ITypeSymbol> AskedSymbols(IOperation test) =>
+        test switch
+        {
+            IIsTypeOperation { ValueOperand.Type: { } declared } => [declared],
+            IPatternOperation pattern => [pattern.InputType],
+            _ => []
+        };
 
     /// <summary>Whether the test asks if the value of a OneOf holds the given case.</summary>
     private static bool AsksForACase(IOperation test, ITypeSymbol tested) =>

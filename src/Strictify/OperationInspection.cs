@@ -11,7 +11,9 @@ public sealed class OperationInspection<TOperation>(Action<OperationAnalysisCont
     public void Begin(AnalysisContext analysis, DiagnosticDescriptor finding) =>
         analysis.RegisterOperationAction(
             // Roslyn hands over each operation as its base interface, and the kind tells its class.
+#pragma warning disable STRICT1021
             context => report(context, (TOperation)context.Operation, finding),
+#pragma warning restore STRICT1021
             kinds
         );
 }

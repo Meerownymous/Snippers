@@ -7,7 +7,7 @@ namespace Strictify.Types;
 
 /// <summary>A rule that reports a public class, record or interface without a doc comment, and passes a test class.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class TypeDocumentationRule() : RuleEnvelope(
+public sealed class PublicDocumentationRule() : RuleEnvelope(
     "STRICT1014",
     "A public type carries a doc comment",
     "'{0}' has no doc comment. Say in one sentence what it is and how it behaves.",

@@ -19,11 +19,8 @@ the rules asks for it:
 | Rule | What passes | Why |
 | --- | --- | --- |
 | `STRICT1003` | `ConfigOptions` and `EditorConfigOptions` of the tests, with a pragma each | the compiler takes options only as its own base classes, which have no interface |
-| `STRICT1016` | `is null` and `is not null` on an answer of Roslyn | Roslyn answers null for what the code lacks |
-| `STRICT1021` | one cast where a rule registers | Roslyn hands over each symbol, node and operation as its base class |
-| `STRICT1022` | a type pattern on a symbol, a node or an operation | Roslyn tells what it found by the class alone |
-| `STRICT4003`, `STRICT4004` | the word type in comments and names | the rules are about types, and so is the language of Roslyn |
-| `STRICT4004` in the tests of `TypeWordCommentRule`, `TypeWordNameRule`, `TypeDocumentationRule` and `TypeTestRule` | the word type in a name | a test is named for its rule and what it reports |
+| `STRICT1021` | the cast in `SymbolInspection`, `OperationInspection` and `NodeInspection` | Roslyn hands over each symbol, operation and node as its base |
+| `STRICT4003`, `STRICT4004` | `TypeWordCommentRule` and `TypeWordNameRule`, and the names of their tests | these rules are about the word type |
 | `STRICT4010` | `RuleEnvelope` | Roslyn knows a rule by its base class `DiagnosticAnalyzer` alone, which has no interface |
 | `STRICT4001` in `src`, listed in the `.editorconfig` | a class of `IFact` or `IScalar` without that noun | a fact is named for what holds, and a scalar for its value |
 

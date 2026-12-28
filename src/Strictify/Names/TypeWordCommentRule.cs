@@ -5,6 +5,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Strictify.Names;
 
+// The rule is about the word type.
+#pragma warning disable STRICT4003, STRICT4004
 /// <summary>A rule that reports a doc comment that speaks of a type, the media type of raw data let pass.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TypeWordCommentRule() : RuleEnvelope(
@@ -27,3 +29,4 @@ public sealed class TypeWordCommentRule() : RuleEnvelope(
 {
     private const string TYPE_WORD = @"(?<!\b(?:media|content|MIME)[ -])\btypes?\b";
 }
+#pragma warning restore STRICT4003, STRICT4004
