@@ -34,6 +34,21 @@ public bool IsCard(IPayment payment) =>
 - `OfType` passes on a collection of many, as `payments.OfType<CardPayment>()`, and where it only leaves null out, as
   `new[] { folder }.OfType<string>()` for a `string? folder`.
 
+## A third-party API
+
+Some libraries tell their objects apart by class alone, and no method answers for them. We may ask there, close to the API:
+
+```csharp
+public bool IsExtension(ISymbol member) =>
+    member is IMethodSymbol { IsExtensionMethod: true };
+```
+
+- A value of a package may be asked for another class of a package, as Roslyn needs it.
+- An expression of `System.Linq.Expressions` may be asked for its kind.
+- An exception may be asked for its class, one of our own too.
+
+A value declared as `object` stays reported, and so does every other class of .NET, such as a list or a stream.
+
 ## What it cannot see
 
 The rule sees a collection of one object where the call makes it. One that a variable holds passes unseen.

@@ -52,8 +52,10 @@ public sealed class CommentInspection(
         // Without a documentation file each line is a comment by itself. Along neighbouring lines, the line less the
         // index stays the same.
         token.LeadingTrivia
-            .Where(trivia => new IsDocComment(trivia).Holds())
-            .Select((comment, index) => (comment, block: Line(comment) - index))
+            .Where(trivia =>
+                new IsDocComment(trivia)
+                    .Holds()
+            ).Select((comment, index) => (comment, block: Line(comment) - index))
             .GroupBy(line => line.block, line => line.comment.FullSpan)
             .Select(lines =>
                 TextSpan.FromBounds(

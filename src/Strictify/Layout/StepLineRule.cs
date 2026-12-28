@@ -45,8 +45,10 @@ public sealed class StepLineRule() : RuleEnvelope(
         public IEnumerator<SyntaxToken> GetEnumerator() =>
             root.DescendantNodesAndSelf(node => !IsOnePiece(node))
                 .SelectMany(Starts)
-                .Where(token => !new BeginsLine(token).Holds())
-                .GetEnumerator();
+                .Where(token =>
+                    !new BeginsLine(token)
+                        .Holds()
+                ).GetEnumerator();
 
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
@@ -70,28 +72,45 @@ public sealed class StepLineRule() : RuleEnvelope(
 
         /// <summary>Every item of a list that holds a step, apart from a lambda that is alone in it.</summary>
         private static IEnumerable<SyntaxToken> Items(IReadOnlyList<SyntaxNode> items) =>
-            items.Any(item => new StepDepth(item).Value() > 0) && !IsLoneLambda(items)
-                ? items.Select(item => item.GetFirstToken())
-                : [];
+            items.Any(item =>
+                new StepDepth(item)
+                    .Value() > 0
+            ) && !IsLoneLambda(items)
+                    ? items.Select(item => item.GetFirstToken())
+                    : [];
 
         private static bool IsLoneLambda(IReadOnlyList<SyntaxNode> items) =>
             items.Count == 1 && items[0] is ArgumentSyntax { Expression: AnonymousFunctionExpressionSyntax };
 
         /// <summary>The start of a body that holds more than one step: behind its await, unless that one begins a line.</summary>
         private static IEnumerable<SyntaxToken> Body(ExpressionSyntax body) =>
-            new StepDepth(body).Value() > 1 || new Steps(body).Value() > 1
-                ?
-                [
-                    body is AwaitExpressionSyntax wait && !new BeginsLine(wait.AwaitKeyword).Holds()
-                        ? wait.Expression.GetFirstToken()
-                        : body.GetFirstToken()
-                ]
+            HoldsSeveralSteps(body)
+                ? [
+                    Start(body)]
                 : [];
+
+        private static bool HoldsSeveralSteps(ExpressionSyntax body) =>
+            new StepDepth(body)
+                .Value() > 1 ||
+            new Steps(body)
+                .Value() > 1;
+
+        private static SyntaxToken Start(ExpressionSyntax body) =>
+            body is AwaitExpressionSyntax wait &&
+            !new BeginsLine(wait.AwaitKeyword)
+                .Holds()
+                    ? wait.Expression.GetFirstToken()
+                    : body.GetFirstToken();
 
         /// <summary>The sign of every later call that follows no closing line, in a chain that starts at no spelled-out value.</summary>
         private static IEnumerable<SyntaxToken> LaterCalls(ExpressionSyntax end) =>
             new ChainLinks(end)
-                .Where(link => link.IsLaterCall && !new IsSpelledOut(link.Start).Holds() && !new FollowsClosingLine(link.Sign).Holds())
-                .Select(link => link.Sign);
+                .Where(link =>
+                    link.IsLaterCall &&
+                    !new IsSpelledOut(link.Start)
+                        .Holds() &&
+                    !new FollowsClosingLine(link.Sign)
+                        .Holds()
+                ).Select(link => link.Sign);
     }
 }

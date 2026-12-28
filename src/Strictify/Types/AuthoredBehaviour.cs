@@ -8,10 +8,10 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Strictify.Types;
 
 /// <summary>The methods, operators and properties with a body that an author wrote into a class.</summary>
-public sealed class AuthoredBehaviour(INamedTypeSymbol type, AnalyzerOptions options) : IEnumerable<ISymbol>
+public sealed class AuthoredBehaviour(INamedTypeSymbol symbol, AnalyzerOptions options) : IEnumerable<ISymbol>
 {
     public IEnumerator<ISymbol> GetEnumerator() =>
-        type.GetMembers()
+        symbol.GetMembers()
             .Where(member => !member.IsImplicitlyDeclared && Behaves(member) && IsAuthored(member))
             .GetEnumerator();
 
@@ -19,7 +19,10 @@ public sealed class AuthoredBehaviour(INamedTypeSymbol type, AnalyzerOptions opt
 
     /// <summary>Whether the member stands in a file that is not generated.</summary>
     private bool IsAuthored(ISymbol member) =>
-        member.DeclaringSyntaxReferences.Any(part => !new IsGenerated(part.SyntaxTree, options).Holds());
+        member.DeclaringSyntaxReferences.Any(part =>
+            !new IsGenerated(part.SyntaxTree, options)
+                .Holds()
+        );
 
     private static bool Behaves(ISymbol member) =>
         member switch

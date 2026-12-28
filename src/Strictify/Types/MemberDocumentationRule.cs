@@ -12,18 +12,17 @@ public sealed class MemberDocumentationRule() : RuleEnvelope(
     "An interface member and an extension method carry a doc comment",
     "'{0}.{1}' has no doc comment. Say in one sentence what it answers or does, and name the exception it throws.",
     DiagnosticSeverity.Error,
-    (context, descriptor) =>
-    {
-        context.RegisterSymbolAction(
-            symbol => ReportMethod(symbol, (IMethodSymbol)symbol.Symbol, descriptor),
+    new JoinedInspection(
+        new SymbolInspection<IMethodSymbol>(
+            ReportMethod,
             SymbolKind.Method
-        );
-        context.RegisterSymbolAction(
-            symbol => ReportInterfaceMember(symbol, descriptor),
+        ),
+        new SymbolInspection<ISymbol>(
+            (symbol, _, descriptor) => ReportInterfaceMember(symbol, descriptor),
             SymbolKind.Property,
             SymbolKind.Event
-        );
-    }
+        )
+    )
 )
 {
     private static void ReportMethod(SymbolAnalysisContext context, IMethodSymbol method, DiagnosticDescriptor descriptor)
@@ -45,14 +44,17 @@ public sealed class MemberDocumentationRule() : RuleEnvelope(
     private static void Report(SymbolAnalysisContext context, DiagnosticDescriptor descriptor)
     {
         if (
-            new IsPubliclyVisible(context.Symbol).Holds() &&
+            new IsPubliclyVisible(context.Symbol)
+                .Holds() &&
             !context.Symbol.IsImplicitlyDeclared &&
-            !new IsDocumented(context.Symbol).Holds()
+            !new IsDocumented(context.Symbol)
+                .Holds()
         )
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    new AuthoredLocation(context.Symbol, context.Options).Value(),
+                    new AuthoredLocation(context.Symbol, context.Options)
+                        .Value(),
                     context.Symbol.ContainingType.Name,
                     context.Symbol.Name
                 )
@@ -67,5 +69,7 @@ public sealed class MemberDocumentationRule() : RuleEnvelope(
 
     /// <summary>Whether it is the declaration of a partial method whose body has a doc comment.</summary>
     private static bool HasDocumentedBody(IMethodSymbol method) =>
-        method.PartialImplementationPart is { } body && new IsDocumented(body).Holds();
+        method.PartialImplementationPart is { } body &&
+        new IsDocumented(body)
+            .Holds();
 }

@@ -28,7 +28,8 @@ public sealed class ConstantNameRule() : RuleEnvelope(
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    new AuthoredLocation(member, context.Options).Value(),
+                    new AuthoredLocation(member, context.Options)
+                        .Value(),
                     member.Name,
                     IsConstant(member)
                         ? "a const. Write it in capitals, such as MAX_BODY_BYTES."
@@ -42,7 +43,8 @@ public sealed class ConstantNameRule() : RuleEnvelope(
         member.ContainingType.TypeKind != TypeKind.Enum
         && !member.IsImplicitlyDeclared
         && member.CanBeReferencedByName
-        && !new IsImposed(member).Holds();
+        && !new IsImposed(member)
+            .Holds();
 
     private static bool Breaks(ISymbol member) =>
         IsConstant(member)

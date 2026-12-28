@@ -14,17 +14,23 @@ public sealed class IsHandover(IOperation expression, string methodName) : FactE
             Instance: IParameterReferenceOperation extended,
             Arguments: { Length: 1 } handed
         } &&
-        !new IsExtensionBlock(owner).Holds() &&
+        !new IsExtensionBlock(owner)
+            .Holds() &&
         IsExtended(extended.Parameter) &&
-        new Unconverted(handed[0].Value).Value() is IObjectCreationOperation { Type: { } made } creation &&
-        new IsInstantiation(creation).Holds() &&
+        new Unconverted(handed[0].Value)
+            .Value() is IObjectCreationOperation { Type: { } made } creation &&
+        new IsInstantiation(creation)
+            .Holds() &&
         HoldsWords(made.Name, methodName)
 )
 {
     private static bool IsExtended(IParameterSymbol parameter) =>
-        parameter.Ordinal == 0 &&
-        (parameter.ContainingSymbol is IMethodSymbol { IsExtensionMethod: true } ||
-         new IsExtensionBlock(parameter.ContainingSymbol).Holds());
+        parameter.Ordinal == 0 && OpensExtension(parameter.ContainingSymbol);
+
+    private static bool OpensExtension(ISymbol holder) =>
+        holder is IMethodSymbol { IsExtensionMethod: true } ||
+        new IsExtensionBlock(holder)
+            .Holds();
 
     /// <summary>Whether the words of one name stand together in another.</summary>
     private static bool HoldsWords(string name, string words) =>

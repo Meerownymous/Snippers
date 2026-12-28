@@ -12,16 +12,16 @@ public sealed class StaticFieldRule() : RuleEnvelope(
     "A class has no static field",
     "Every instance shares '{0}'. Hand the instances one object that holds it, or make a value that never changes a const.",
     DiagnosticSeverity.Error,
-    (context, descriptor) => context.RegisterSymbolAction(
-        symbol => Report(symbol, (INamedTypeSymbol)symbol.Symbol, descriptor),
+    new SymbolInspection<INamedTypeSymbol>(
+        Report,
         SymbolKind.NamedType
     )
 )
 {
-    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
+    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol symbol, DiagnosticDescriptor descriptor)
     {
         foreach (var member in
-            type.GetMembers()
+            symbol.GetMembers()
                 .OfType<IFieldSymbol>()
                 .Where(field => field.IsStatic && !field.IsConst)
                 .SelectMany(AuthoredMembers)
@@ -29,7 +29,8 @@ public sealed class StaticFieldRule() : RuleEnvelope(
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    new AuthoredLocation(member, context.Options).Value(),
+                    new AuthoredLocation(member, context.Options)
+                        .Value(),
                     member.Name
                 )
             );

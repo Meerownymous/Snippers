@@ -12,34 +12,38 @@ public sealed class EnvelopeNameRule() : RuleEnvelope(
     "An envelope is named for the interface it implements",
     "'{0}' is called an envelope, so it implements I{1} by itself and has no base class. Name it for the interface that it hands on, or compose what it does into a class of its own.",
     DiagnosticSeverity.Error,
-    (context, descriptor) => context.RegisterSymbolAction(
-        symbol => Report(symbol, (INamedTypeSymbol)symbol.Symbol, descriptor),
+    new SymbolInspection<INamedTypeSymbol>(
+        Report,
         SymbolKind.NamedType
     )
 )
 {
     private const string ENVELOPE = "Envelope";
 
-    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
+    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol symbol, DiagnosticDescriptor descriptor)
     {
         // While its author still types, the compiler takes an interface that nobody declares for the base class.
-        if (type is { TypeKind: TypeKind.Class, IsAbstract: true, IsRecord: false, BaseType.TypeKind: not TypeKind.Error }
-            && type.Name.EndsWith(ENVELOPE, StringComparison.Ordinal)
-            && !HandsOnItsInterfaceAlone(type)
+        if (symbol is { TypeKind: TypeKind.Class, IsAbstract: true, IsRecord: false, BaseType.TypeKind: not TypeKind.Error }
+            && symbol.Name.EndsWith(ENVELOPE, StringComparison.Ordinal)
+            && !HandsOnItsInterface(symbol)
         )
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    new AuthoredLocation(type, context.Options).Value(),
-                    type.Name,
-                    type.Name.Substring(0, type.Name.Length - ENVELOPE.Length)
+                    new AuthoredLocation(symbol, context.Options)
+                        .Value(),
+                    symbol.Name,
+                    symbol.Name.Substring(0, symbol.Name.Length - ENVELOPE.Length)
                 )
             );
     }
 
     /// <summary>Whether the class is the envelope of an interface and inherits no work of a base class.</summary>
-    private static bool HandsOnItsInterfaceAlone(INamedTypeSymbol type) =>
-        type.BaseType is { SpecialType: SpecialType.System_Object }
-        && type.Interfaces
-            .Any(contract => new IsEnvelopeOf(type, contract).Holds());
+    private static bool HandsOnItsInterface(INamedTypeSymbol symbol) =>
+        symbol.BaseType is { SpecialType: SpecialType.System_Object }
+        && symbol.Interfaces
+            .Any(contract =>
+                new IsEnvelopeOf(symbol, contract)
+                    .Holds()
+            );
 }

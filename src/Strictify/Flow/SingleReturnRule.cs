@@ -15,8 +15,8 @@ public sealed class SingleReturnRule() : RuleEnvelope(
     "A method holds one return statement",
     "This is a further return. {0}",
     DiagnosticSeverity.Warning,
-    (context, descriptor) => context.RegisterSyntaxNodeAction(
-        node => Report(node, (ReturnStatementSyntax)node.Node, descriptor),
+    new NodeInspection<ReturnStatementSyntax>(
+        Report,
         SyntaxKind.ReturnStatement
     )
 )

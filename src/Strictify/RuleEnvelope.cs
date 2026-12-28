@@ -6,8 +6,11 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Strictify;
 
 /// <summary>A rule with a page of its own, which leaves out generated code.</summary>
+// Roslyn knows a rule by its base class alone, which has no interface.
+#pragma warning disable STRICT4010
 public abstract class RuleEnvelope(DiagnosticDescriptor descriptor, Action<AnalysisContext, DiagnosticDescriptor> registration)
     : DiagnosticAnalyzer
+#pragma warning restore STRICT4010
 {
     public RuleEnvelope(
         string id,

@@ -27,7 +27,8 @@ public sealed class InstantiatingSmartRule() : RuleEnvelope(
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    new AuthoredLocation(context.OwningSymbol, context.Options).Value(),
+                    new AuthoredLocation(context.OwningSymbol, context.Options)
+                        .Value(),
                     name
                 )
             );
@@ -35,20 +36,32 @@ public sealed class InstantiatingSmartRule() : RuleEnvelope(
 
     private static bool IsExtension(ISymbol member) =>
         member is IMethodSymbol { IsExtensionMethod: true } ||
-        (member.ContainingType is { } owner && new IsExtensionBlock(owner).Holds() &&
-            // An operator has no name that a class could share.
-            member is not IMethodSymbol { MethodKind: MethodKind.UserDefinedOperator });
+        // An operator has no name that a class could share.
+        member is not IMethodSymbol { MethodKind: MethodKind.UserDefinedOperator } &&
+        member.ContainingType is { } owner &&
+        new IsExtensionBlock(owner)
+            .Holds();
 
     private static bool Instantiates(IBlockOperation body, string name) =>
         body.Operations.Length == 1 &&
         body.Operations[0] is IReturnOperation { Kind: OperationKind.Return, ReturnedValue: { } returned } &&
-        (IsNewNamesake(new Unconverted(returned).Value(), name) ||
-         new IsHandover(new Unconverted(returned).Value(), name).Holds());
+        MakesOrHands(
+            new Unconverted(returned)
+                .Value(),
+            name
+        );
+
+    private static bool MakesOrHands(IOperation returned, string name) =>
+        IsNewNamesake(returned, name) ||
+        new IsHandover(returned, name)
+            .Holds();
 
     private static bool IsNewNamesake(IOperation returned, string name) =>
         returned is IObjectCreationOperation { Type: { } made } creation &&
-        new IsInstantiation(creation).Holds() &&
-        new IsNamesake(made.Name, name).Holds();
+        new IsInstantiation(creation)
+            .Holds() &&
+        new IsNamesake(made.Name, name)
+            .Holds();
 
     /// <summary>The name in the code, where the compiler calls the getter of a property get_Name.</summary>
     private static string AuthoredName(ISymbol member) =>

@@ -5,8 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Strictify.Types;
 
 /// <summary>
-/// A rule that reports a class or struct without members of its own, apart from a test class, a listed one and one a
-/// package wants.
+/// A rule that reports a class or struct without members of its own, one that a list or a package names let pass.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class EmptyObjectRule() : RuleEnvelope(
@@ -14,38 +13,40 @@ public sealed class EmptyObjectRule() : RuleEnvelope(
     "An object carries data or behaviour",
     "'{0}' carries neither data nor behaviour. Give it what it is about, as Paid(Guid InvoiceId) does, or remove it.",
     DiagnosticSeverity.Warning,
-    (context, descriptor) => context.RegisterSymbolAction(
-        symbol => Report(symbol, (INamedTypeSymbol)symbol.Symbol, descriptor),
+    new SymbolInspection<INamedTypeSymbol>(
+        Report,
         SymbolKind.NamedType
     )
 )
 {
-    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
+    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol symbol, DiagnosticDescriptor descriptor)
     {
         if (
-            IsRoot(type) &&
-            !Carries(type) &&
-            !new IsTestClass(type).Holds() &&
-            !IsListed(type, context.Options) &&
-            !IsWantedByPackage(type, context.Compilation, context.Options)
+            IsRoot(symbol) &&
+            !Carries(symbol) &&
+            !new IsTestClass(symbol)
+                .Holds() &&
+            !IsListed(symbol, context.Options) &&
+            !IsWantedByPackage(symbol, context.Compilation, context.Options)
         )
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
-                    new AuthoredLocation(type, context.Options).Value(),
-                    type.Name
+                    new AuthoredLocation(symbol, context.Options)
+                        .Value(),
+                    symbol.Name
                 )
             );
     }
 
     /// <summary>Whether it is a class or struct that inherits from no other class.</summary>
-    private static bool IsRoot(INamedTypeSymbol type) =>
-        type.TypeKind is TypeKind.Class or TypeKind.Struct && !type.IsStatic && !type.IsImplicitlyDeclared &&
-        type.BaseType?.SpecialType is SpecialType.System_Object or SpecialType.System_ValueType;
+    private static bool IsRoot(INamedTypeSymbol symbol) =>
+        symbol.TypeKind is TypeKind.Class or TypeKind.Struct && !symbol.IsStatic && !symbol.IsImplicitlyDeclared &&
+        symbol.BaseType?.SpecialType is SpecialType.System_Object or SpecialType.System_ValueType;
 
     /// <summary>Whether the class holds anything beside its constructors, generated members included.</summary>
-    private static bool Carries(INamedTypeSymbol type) =>
-        type.GetMembers()
+    private static bool Carries(INamedTypeSymbol symbol) =>
+        symbol.GetMembers()
             .Any(member =>
                 !member.IsImplicitlyDeclared &&
                 member is IFieldSymbol or IPropertySymbol or IEventSymbol or IMethodSymbol
@@ -54,15 +55,19 @@ public sealed class EmptyObjectRule() : RuleEnvelope(
                 }
             );
 
-    private static bool IsListed(INamedTypeSymbol type, AnalyzerOptions options) =>
+    private static bool IsListed(INamedTypeSymbol symbol, AnalyzerOptions options) =>
         new ListedNames(
             options,
-            new AuthoredLocation(type, options).Value(),
+            new AuthoredLocation(symbol, options)
+                .Value(),
             "strictify.empty_types"
-        ).Contains(type.Name);
+        ).Contains(symbol.Name);
 
     /// <summary>Whether a package asks for the empty class, as xunit does for a collection of its tests.</summary>
-    private static bool IsWantedByPackage(INamedTypeSymbol type, Compilation compilation, AnalyzerOptions options) =>
-        new RoleGivingInterfaces(type.Interfaces)
-            .Any(contract => !new IsOfTheCode(contract.ContainingAssembly, compilation, options).Holds());
+    private static bool IsWantedByPackage(INamedTypeSymbol symbol, Compilation compilation, AnalyzerOptions options) =>
+        new RoleGivingInterfaces(symbol.Interfaces)
+            .Any(contract =>
+                !new IsOfTheCode(contract.ContainingAssembly, compilation, options)
+                    .Holds()
+            );
 }

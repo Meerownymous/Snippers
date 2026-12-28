@@ -27,7 +27,7 @@ public sealed class FollowingExamples(string page) : IEnumerable<SyntaxTree>
         ).Select(example =>
             // A script holds a statement or a method without a class around it, as a page shows them.
             CSharpSyntaxTree.ParseText(
-                $"using Xunit;\n{example}",
+                $"using Microsoft.CodeAnalysis;\nusing Xunit;\n{example}",
                 new CSharpParseOptions(kind: SourceCodeKind.Script),
                 Path.GetFileName(page)
             )

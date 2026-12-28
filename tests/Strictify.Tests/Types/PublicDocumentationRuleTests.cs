@@ -5,9 +5,7 @@ using Xunit;
 
 namespace Strictify.Tests.Types;
 
-// Named for its rule, which is about types.
-#pragma warning disable STRICT4004
-public sealed class TypeDocumentationRuleTests
+public sealed class PublicDocumentationRuleTests
 {
     [Theory]
     [InlineData("public sealed class RamPosts : System.IDisposable { public void Dispose() { } }")]
@@ -17,18 +15,18 @@ public sealed class TypeDocumentationRuleTests
     [InlineData("public enum Currency { Euro }")]
     [InlineData("public delegate int Priced(string order);")]
     [InlineData("public static partial class Program { }")]
-    public void Rule_ReportsAPublicTypeWithoutDocComment(string snippet) =>
+    public void Rule_ReportsAPublicClassWithoutDocComment(string snippet) =>
         Assert.Equal(
             ["STRICT1014"],
-            new ReportedIds(new TypeDocumentationRule(), snippet)
+            new ReportedIds(new PublicDocumentationRule(), snippet)
         );
 
     [Fact]
-    public void Rule_ReportsAPublicTypeNestedInADocumentedType() =>
+    public void Rule_ReportsAPublicClassNestedInADocumentedClass() =>
         Assert.Equal(
             ["STRICT1014"],
             new ReportedIds(
-                new TypeDocumentationRule(),
+                new PublicDocumentationRule(),
                 """
                 /// <summary>The posts of a blog.</summary>
                 public sealed class BlogPosts
@@ -45,16 +43,16 @@ public sealed class TypeDocumentationRuleTests
     [InlineData("/// <summary>A post.</summary>\npublic partial class Post { }\npublic partial class Post { }")]
     [InlineData("sealed class RamPosts { }")]
     [InlineData("file class RamPosts { }")]
-    public void Rule_PassesADocumentedTypeAndAHiddenOne(string snippet) =>
+    public void Rule_PassesADocumentedClassAndAHiddenOne(string snippet) =>
         Assert.Empty(
-            new ReportedIds(new TypeDocumentationRule(), snippet)
+            new ReportedIds(new PublicDocumentationRule(), snippet)
         );
 
     [Fact]
     public void Rule_PassesADocCommentInAProjectWithoutDocumentationFile() =>
         Assert.Empty(
             new ReportedIds(
-                new TypeDocumentationRule(),
+                new PublicDocumentationRule(),
                 [
                     CSharpSyntaxTree.ParseText(
                         "/// <summary>A post.</summary>\npublic sealed record Post(string Text);",
@@ -69,14 +67,14 @@ public sealed class TypeDocumentationRuleTests
     [InlineData("public sealed class PostTests { public class WhenEmpty { [Xunit.Fact] public void Counts() { } } }")]
     public void Rule_PassesATestClass(string snippet) =>
         Assert.Empty(
-            new ReportedIds(new TypeDocumentationRule(), snippet)
+            new ReportedIds(new PublicDocumentationRule(), snippet)
         );
 
     [Fact]
     public void Rule_PassesATestClassThatInheritsItsTests() =>
         Assert.Empty(
             new ReportedIds(
-                new TypeDocumentationRule(),
+                new PublicDocumentationRule(),
                 """
                 public abstract class PostsTests { [Xunit.Fact] public void Counts() { } }
                 public sealed class RamPostsTests : PostsTests { }
@@ -85,10 +83,10 @@ public sealed class TypeDocumentationRuleTests
         );
 
     [Fact]
-    public void Rule_PassesAPublicTypeNestedInAPrivateType() =>
+    public void Rule_PassesAPublicClassNestedInAPrivateClass() =>
         Assert.Empty(
             new ReportedIds(
-                new TypeDocumentationRule(),
+                new PublicDocumentationRule(),
                 """
                 /// <summary>The posts of a blog.</summary>
                 public sealed class BlogPosts
@@ -104,7 +102,7 @@ public sealed class TypeDocumentationRuleTests
         Assert.DoesNotContain(
             "STRICT1014",
             new ReportedIds(
-                new TypeDocumentationRule(),
+                new PublicDocumentationRule(),
                 [
                     CSharpSyntaxTree.ParseText("System.Console.WriteLine();", path: "Program.cs"),
                     CSharpSyntaxTree.ParseText("public partial class Program { }", path: "Program.g.cs")
@@ -113,11 +111,11 @@ public sealed class TypeDocumentationRuleTests
         );
 
     [Fact]
-    public void Rule_ReportsAtTheAuthoredPartOfAType() =>
+    public void Rule_ReportsAtTheAuthoredPartOfAClass() =>
         Assert.Equal(
             ["Post.cs"],
             new ReportedDiagnostics(
-                new TypeDocumentationRule(),
+                new PublicDocumentationRule(),
                 [
                     CSharpSyntaxTree.ParseText("public partial class Post { }", path: "Post.g.cs"),
                     CSharpSyntaxTree.ParseText("public partial class Post { }", path: "Post.cs")
@@ -129,9 +127,8 @@ public sealed class TypeDocumentationRuleTests
     public void Rule_FailsWithHarsh() =>
         Assert.Equal(
             DiagnosticSeverity.Error,
-            new TypeDocumentationRule()
+            new PublicDocumentationRule()
                 .SupportedDiagnostics[0]
                 .DefaultSeverity
         );
 }
-#pragma warning restore STRICT4004

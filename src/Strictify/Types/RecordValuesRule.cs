@@ -13,26 +13,27 @@ public sealed class RecordValuesRule() : RuleEnvelope(
     "A record holds values",
     "'{0}.{1}' holds '{2}', an interface that stands for behaviour. Hand the record the values that the object answers, or make '{0}' a class.",
     DiagnosticSeverity.Error,
-    (context, descriptor) => context.RegisterSymbolAction(
-        symbol => Report(symbol, (INamedTypeSymbol)symbol.Symbol, descriptor),
+    new SymbolInspection<INamedTypeSymbol>(
+        Report,
         SymbolKind.NamedType
     )
 )
 {
-    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
+    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol symbol, DiagnosticDescriptor descriptor)
     {
-        if (type.IsRecord)
-            foreach (var member in type.GetMembers())
+        if (symbol.IsRecord)
+            foreach (var member in symbol.GetMembers())
                 foreach (var behaving in
-                    HeldTypes(member)
+                    HeldSymbols(member)
                         .Where(part => IsBehaving(part, context.Compilation, context.Options))
                         .Take(1)
                 )
                     context.ReportDiagnostic(
                         Diagnostic.Create(
                             descriptor,
-                            new AuthoredLocation(member, context.Options).Value(),
-                            type.Name,
+                            new AuthoredLocation(member, context.Options)
+                                .Value(),
+                            symbol.Name,
                             member.Name,
                             behaving.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)
                         )
@@ -40,7 +41,7 @@ public sealed class RecordValuesRule() : RuleEnvelope(
     }
 
     /// <summary>What each record holds in the property or field: nothing where the compiler added it or all share it.</summary>
-    private static IEnumerable<ITypeSymbol> HeldTypes(ISymbol member) =>
+    private static IEnumerable<ITypeSymbol> HeldSymbols(ISymbol member) =>
         member switch
         {
             { IsStatic: true } or { CanBeReferencedByName: false } => [],
@@ -49,18 +50,19 @@ public sealed class RecordValuesRule() : RuleEnvelope(
             _ => []
         };
 
-    /// <summary>What a value is made of: itself, then its elements and type arguments.</summary>
-    private static IEnumerable<ITypeSymbol> Parts(ITypeSymbol type) =>
+    /// <summary>What a value is made of: itself, then its elements and generic arguments.</summary>
+    private static IEnumerable<ITypeSymbol> Parts(ITypeSymbol symbol) =>
         (
-            type switch
+            symbol switch
             {
                 IArrayTypeSymbol array => Parts(array.ElementType),
                 INamedTypeSymbol named => named.TypeArguments.SelectMany(Parts),
                 _ => Array.Empty<ITypeSymbol>()
             }
-        ).Prepend(type);
+        ).Prepend(symbol);
 
-    private static bool IsBehaving(ITypeSymbol type, Compilation compilation, AnalyzerOptions options) =>
-        type.TypeKind == TypeKind.Interface &&
-        new IsOfTheCode(type.ContainingAssembly, compilation, options).Holds();
+    private static bool IsBehaving(ITypeSymbol symbol, Compilation compilation, AnalyzerOptions options) =>
+        symbol.TypeKind == TypeKind.Interface &&
+        new IsOfTheCode(symbol.ContainingAssembly, compilation, options)
+            .Holds();
 }

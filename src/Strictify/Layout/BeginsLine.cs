@@ -9,7 +9,8 @@ public sealed class BeginsLine(Func<SyntaxToken> token) : FactEnvelope(() =>
     LastLineNumber(
         token()
             .GetPreviousToken()
-    ) < new LineNumber(token()).Value()
+    ) < new LineNumber(token())
+        .Value()
 )
 {
     public BeginsLine(SyntaxToken token) : this(() => token) { }

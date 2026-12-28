@@ -13,22 +13,24 @@ public sealed class OneOfMatchRule() : RuleEnvelope(
     "A OneOf is answered with Match",
     "'{0}' reads a OneOf by position and skips its other cases. Answer it with Match, one case for each outcome.",
     DiagnosticSeverity.Error,
-    (context, descriptor) =>
-    {
-        context.RegisterOperationAction(
-            read => Report(read, ((IPropertyReferenceOperation)read.Operation).Property, descriptor),
+    new JoinedInspection(
+        new OperationInspection<IPropertyReferenceOperation>(
+            (read, operation, descriptor) => Report(read, operation.Property, descriptor),
             OperationKind.PropertyReference
-        );
-        context.RegisterOperationAction(
-            call => Report(call, ((IInvocationOperation)call.Operation).TargetMethod, descriptor),
+        ),
+        new OperationInspection<IInvocationOperation>(
+            (call, operation, descriptor) => Report(call, operation.TargetMethod, descriptor),
             OperationKind.Invocation
-        );
-    }
+        )
+    )
 )
 {
     private static void Report(OperationAnalysisContext context, ISymbol member, DiagnosticDescriptor descriptor)
     {
-        if (IsPositional(member.Name) && new IsUnion(member.ContainingType).Holds())
+        if (IsPositional(member.Name) &&
+        new IsUnion(member.ContainingType)
+            .Holds()
+        )
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,

@@ -62,12 +62,13 @@ public sealed class IsThirdPartyNull(IOperation given, Compilation compilation, 
         };
 
     private static bool IsThirdParty(ISymbol member, Compilation compilation, AnalyzerOptions options) =>
-        !new IsOfTheCode(member.ContainingAssembly, compilation, options).Holds();
+        !new IsOfTheCode(member.ContainingAssembly, compilation, options)
+            .Holds();
 
-    /// <summary>Whether the type is written with a question mark and is no type parameter.</summary>
+    /// <summary>Whether the symbol is written with a question mark and is no generic parameter.</summary>
     // A null of a type parameter comes from the code itself, as with FirstOrDefault on its own list.
-    private static bool TakesNull(ITypeSymbol type) =>
-        type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable
+    private static bool TakesNull(ITypeSymbol symbol) =>
+        symbol is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable
             ? nullable.TypeArguments[0].TypeKind != TypeKind.TypeParameter
-            : type.TypeKind != TypeKind.TypeParameter && type.NullableAnnotation == NullableAnnotation.Annotated;
+            : symbol.TypeKind != TypeKind.TypeParameter && symbol.NullableAnnotation == NullableAnnotation.Annotated;
 }

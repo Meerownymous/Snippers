@@ -22,7 +22,7 @@ public sealed class EnvelopeRule() : RuleEnvelope(
         var envelopes = new AllProjectEnvelopes(started.Compilation, started.Options)
             .ToImmutableArray();
         started.RegisterSymbolAction(
-            symbol => Report(symbol, (INamedTypeSymbol)symbol.Symbol, envelopes, descriptor),
+            symbol => Report(symbol, envelopes, descriptor),
             SymbolKind.NamedType
         );
     })
@@ -30,23 +30,23 @@ public sealed class EnvelopeRule() : RuleEnvelope(
 {
     private static void Report(
         SymbolAnalysisContext context,
-        INamedTypeSymbol type,
         ImmutableArray<INamedTypeSymbol> envelopes,
         DiagnosticDescriptor descriptor
     )
     {
-        if (type.TypeKind is TypeKind.Class or TypeKind.Struct)
-            foreach (var contract in type.Interfaces.Select(implemented => implemented.OriginalDefinition))
+        if (context.Symbol is INamedTypeSymbol { TypeKind: TypeKind.Class or TypeKind.Struct } symbol)
+            foreach (var contract in symbol.Interfaces.Select(implemented => implemented.OriginalDefinition))
                 foreach (var envelope in
                     envelopes.Where(candidate => IsWithinReach(candidate, contract, context.Compilation))
                         .Take(1)
                 )
-                    if (!Wears(type, contract) && !DoesGenericWork(type, contract, envelope))
+                    if (!Wears(symbol, contract) && !DoesGenericWork(symbol, contract, envelope))
                         context.ReportDiagnostic(
                             Diagnostic.Create(
                                 descriptor,
-                                new AuthoredLocation(type, context.Options).Value(),
-                                type.Name,
+                                new AuthoredLocation(symbol, context.Options)
+                                    .Value(),
+                                symbol.Name,
                                 contract.Name,
                                 envelope.Name
                             )
@@ -55,33 +55,38 @@ public sealed class EnvelopeRule() : RuleEnvelope(
 
     /// <summary>Whether the class is the envelope of the interface, and this project may derive from it.</summary>
     private static bool IsWithinReach(INamedTypeSymbol candidate, INamedTypeSymbol contract, Compilation compilation) =>
-        new IsEnvelopeOf(candidate, contract).Holds() &&
+        new IsEnvelopeOf(candidate, contract)
+            .Holds() &&
         compilation.IsSymbolAccessibleWithin(candidate, compilation.Assembly);
 
     /// <summary>Whether the class is the envelope of the interface or derives from it.</summary>
-    private static bool Wears(INamedTypeSymbol type, INamedTypeSymbol contract) =>
-        new Lineage(type)
-            .Any(ancestor => new IsEnvelopeOf(ancestor, contract).Holds());
+    private static bool Wears(INamedTypeSymbol symbol, INamedTypeSymbol contract) =>
+        new Lineage(symbol)
+            .Any(ancestor =>
+                new IsEnvelopeOf(ancestor, contract)
+                    .Holds()
+            );
 
     /// <summary>Whether the class answers a generic member, which no lambda states, and no class takes a lambda for it.</summary>
-    private static bool DoesGenericWork(INamedTypeSymbol type, INamedTypeSymbol contract, INamedTypeSymbol envelope) =>
+    private static bool DoesGenericWork(INamedTypeSymbol symbol, INamedTypeSymbol contract, INamedTypeSymbol envelope) =>
         contract.GetMembers()
             .OfType<IMethodSymbol>()
             .Any(member => member.IsGenericMethod)
         && (
-            IsLambdaClass(type, contract, envelope)
+            IsLambdaClass(symbol, contract, envelope)
             || !envelope.ContainingNamespace
                 .GetTypeMembers()
                 .Any(neighbour => IsLambdaClass(neighbour, contract, envelope))
         );
 
     /// <summary>Whether the class stands beside the envelope and is made of lambdas alone.</summary>
-    private static bool IsLambdaClass(INamedTypeSymbol type, INamedTypeSymbol contract, INamedTypeSymbol envelope) =>
-        type.TypeKind == TypeKind.Class
-        && !type.IsAbstract
-        && new ImplementsByItself(type, contract).Holds()
-        && SymbolEqualityComparer.Default.Equals(type.ContainingSymbol, envelope.ContainingSymbol)
-        && type.InstanceConstructors
+    private static bool IsLambdaClass(INamedTypeSymbol symbol, INamedTypeSymbol contract, INamedTypeSymbol envelope) =>
+        symbol.TypeKind == TypeKind.Class
+        && !symbol.IsAbstract
+        && new ImplementsByItself(symbol, contract)
+            .Holds()
+        && SymbolEqualityComparer.Default.Equals(symbol.ContainingSymbol, envelope.ContainingSymbol)
+        && symbol.InstanceConstructors
             .All(constructor =>
                 constructor.Parameters.Length > 0
                 && constructor.Parameters
@@ -95,18 +100,20 @@ public sealed class EnvelopeRule() : RuleEnvelope(
             compilation.SourceModule
                 .ReferencedAssemblySymbols
                 .Append(compilation.Assembly)
-                .Where(assembly => new IsOfTheCode(assembly, compilation, options).Holds())
-                .SelectMany(assembly => Envelopes(assembly.GlobalNamespace))
+                .Where(assembly =>
+                    new IsOfTheCode(assembly, compilation, options)
+                        .Holds()
+                ).SelectMany(assembly => Envelopes(assembly.GlobalNamespace))
                 .GetEnumerator();
 
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
         private static IEnumerable<INamedTypeSymbol> Envelopes(INamespaceSymbol space) =>
             space.GetTypeMembers()
-                .Where(type =>
-                    type.TypeKind == TypeKind.Class
-                    && type.IsAbstract
-                    && type.Name.EndsWith("Envelope", StringComparison.Ordinal)
+                .Where(symbol =>
+                    symbol.TypeKind == TypeKind.Class
+                    && symbol.IsAbstract
+                    && symbol.Name.EndsWith("Envelope", StringComparison.Ordinal)
                 ).Concat(
                     space.GetNamespaceMembers()
                         .SelectMany(Envelopes)

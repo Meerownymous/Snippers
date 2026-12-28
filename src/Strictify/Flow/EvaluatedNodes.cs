@@ -8,8 +8,10 @@ namespace Strictify.Flow;
 public sealed class EvaluatedNodes(SyntaxNode node) : IEnumerable<SyntaxNode>
 {
     public IEnumerator<SyntaxNode> GetEnumerator() =>
-        node.DescendantNodesAndSelf(part => !new IsNestedCallable(part).Holds())
-            .GetEnumerator();
+        node.DescendantNodesAndSelf(part =>
+            !new IsNestedCallable(part)
+                .Holds()
+        ).GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }

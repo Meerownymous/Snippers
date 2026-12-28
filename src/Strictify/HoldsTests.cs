@@ -4,7 +4,10 @@ using Microsoft.CodeAnalysis;
 namespace Strictify;
 
 /// <summary>Whether the class declares a test.</summary>
-public sealed class HoldsTests(INamedTypeSymbol type) : FactEnvelope(() =>
-    type.GetMembers()
-        .Any(member => new IsTest(member).Holds())
+public sealed class HoldsTests(INamedTypeSymbol symbol) : FactEnvelope(() =>
+    symbol.GetMembers()
+        .Any(member =>
+            new IsTest(member)
+                .Holds()
+        )
 );

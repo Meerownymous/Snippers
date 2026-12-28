@@ -10,21 +10,22 @@ public sealed class InterfaceInheritanceRule() : RuleEnvelope(
     "An interface inherits no interface",
     "'{0}' inherits '{1}'. Declare the members it needs in '{0}' itself.",
     DiagnosticSeverity.Error,
-    (context, descriptor) => context.RegisterSymbolAction(
-        symbol => Report(symbol, (INamedTypeSymbol)symbol.Symbol, descriptor),
+    new SymbolInspection<INamedTypeSymbol>(
+        Report,
         SymbolKind.NamedType
     )
 )
 {
-    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol type, DiagnosticDescriptor descriptor)
+    private static void Report(SymbolAnalysisContext context, INamedTypeSymbol symbol, DiagnosticDescriptor descriptor)
     {
-        if (type.TypeKind == TypeKind.Interface)
-            foreach (var parent in new RoleGivingInterfaces(type.Interfaces))
+        if (symbol.TypeKind == TypeKind.Interface)
+            foreach (var parent in new RoleGivingInterfaces(symbol.Interfaces))
                 context.ReportDiagnostic(
                     Diagnostic.Create(
                         descriptor,
-                        new AuthoredLocation(type, context.Options).Value(),
-                        type.Name,
+                        new AuthoredLocation(symbol, context.Options)
+                            .Value(),
+                        symbol.Name,
                         parent.Name
                     )
                 );

@@ -8,7 +8,10 @@ namespace Strictify;
 public sealed class AuthoredLocation(ISymbol symbol, AnalyzerOptions options) : ScalarEnvelope<Location>(() =>
     // The compiler drops a report that lies in a generated file.
     symbol.Locations
-        .Where(location => location.SourceTree is { } file && !new IsGenerated(file, options).Holds())
-        .DefaultIfEmpty(symbol.Locations[0])
+        .Where(location =>
+            location.SourceTree is { } file &&
+            !new IsGenerated(file, options)
+                .Holds()
+        ).DefaultIfEmpty(symbol.Locations[0])
         .First()
 );

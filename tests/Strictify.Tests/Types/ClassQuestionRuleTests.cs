@@ -4,9 +4,7 @@ using Xunit;
 
 namespace Strictify.Tests.Types;
 
-// Named for its rule, which is about types.
-#pragma warning disable STRICT4004
-public sealed class TypeTestRuleTests
+public sealed class ClassQuestionRuleTests
 {
     [Theory]
     [InlineData("bool Is(object post) => post is string;")]
@@ -21,10 +19,10 @@ public sealed class TypeTestRuleTests
     [InlineData("string Named(object post) { switch (post) { case Posts: return \"posts\"; default: return \"other\"; } }")]
     [InlineData("bool Blank(object post) => post is System.Exception { Message: \"\" };")]
     [InlineData("bool Blank(object post) => post is string { Length: 0 };")]
-    public void Rule_ReportsATypeTestAndAPatternWithAType(string member) =>
+    public void Rule_ReportsAQuestionForAClass(string member) =>
         Assert.Equal(
             ["STRICT1022"],
-            new ReportedIds(new TypeTestRule(), $"class Posts {{ {member} }}")
+            new ReportedIds(new ClassQuestionRule(), $"class Posts {{ {member} }}")
         );
 
     [Theory]
@@ -32,10 +30,10 @@ public sealed class TypeTestRuleTests
     [InlineData("string Named(System.Exception fault) => fault.GetType().Name;")]
     [InlineData("System.Type Named() => GetType();")]
     [InlineData("System.Type Named(string post) => System.Type.GetType(post);")]
-    public void Rule_ReportsACallOfGetType(string member) =>
+    public void Rule_ReportsACallThatAsksForTheClass(string member) =>
         Assert.Equal(
             ["STRICT1022"],
-            new ReportedIds(new TypeTestRule(), $"class Posts {{ {member} }}")
+            new ReportedIds(new ClassQuestionRule(), $"class Posts {{ {member} }}")
         );
 
     [Theory]
@@ -54,24 +52,24 @@ public sealed class TypeTestRuleTests
     [InlineData("string Named(System.DayOfWeek day) => day switch { System.DayOfWeek.Monday => \"first\", _ => \"other\" };")]
     public void Rule_PassesAPatternOnAValue(string member) =>
         Assert.Empty(
-            new ReportedIds(new TypeTestRule(), $"class Posts {{ {member} }}")
+            new ReportedIds(new ClassQuestionRule(), $"class Posts {{ {member} }}")
         );
 
     [Fact]
     public void Rule_PassesAnExtendedPropertyPatternOnAValue() =>
         Assert.Empty(
             new ReportedIds(
-                new TypeTestRule(),
+                new ClassQuestionRule(),
                 "class Posts { string Title => \"\"; bool Blank(Posts posts) => posts is { Title.Length: 0 }; }"
             )
         );
 
     [Fact]
-    public void Rule_ReportsATypeInAnExtendedPropertyPattern() =>
+    public void Rule_ReportsAClassInAnExtendedPropertyPattern() =>
         Assert.Equal(
             ["STRICT1022"],
             new ReportedIds(
-                new TypeTestRule(),
+                new ClassQuestionRule(),
                 "class Posts { Posts Next => this; object Title => \"\"; bool Is(Posts posts) => posts is { Next.Title: string }; }"
             )
         );
@@ -84,7 +82,7 @@ public sealed class TypeTestRuleTests
     [InlineData("string GetType(int likes) => \"own\"; string Named() => GetType(3);")]
     public void Rule_PassesWhatTheCompilerKnows(string member) =>
         Assert.Empty(
-            new ReportedIds(new TypeTestRule(), $"class Posts {{ {member} }}")
+            new ReportedIds(new ClassQuestionRule(), $"class Posts {{ {member} }}")
         );
 
     [Theory]
@@ -100,16 +98,16 @@ public sealed class TypeTestRuleTests
     [InlineData("bool Stale(OneOf.OneOfBase<string, int> outcome) => outcome is { Value: string };")]
     [InlineData("OneOf.OneOf<string, int> Outcome => \"\"; bool Stale(Posts posts) => posts is { Outcome.Value: string };")]
     [InlineData("public interface IPayment { } bool Is(OneOf.OneOf<IPayment, string> outcome) => outcome.Value is IPayment;")]
-    public void Rule_PassesATypePatternOnTheValueOfAOneOf(string member) =>
+    public void Rule_PassesAClassPatternOnTheValueOfAOneOf(string member) =>
         Assert.Empty(
-            new UnionReadIds(new TypeTestRule(), $"class Posts {{ {member} }}")
+            new UnionReadIds(new ClassQuestionRule(), $"class Posts {{ {member} }}")
         );
 
     [Fact]
-    public void Rule_PassesATypePatternOnTheValueOfAClassOfOneOfBase() =>
+    public void Rule_PassesAClassPatternOnTheValueOfAClassOfOneOfBase() =>
         Assert.Empty(
             new UnionReadIds(
-                new TypeTestRule(),
+                new ClassQuestionRule(),
                 """
                 public class Found(int id) : OneOf.OneOfBase<int, string>(id);
                 class Posts { bool Missing(Found found) => found is { Value: string }; }
@@ -132,10 +130,10 @@ public sealed class TypeTestRuleTests
     [InlineData("class Posts { bool Is(OneOf.OneOf<System.Exception, int> outcome) => outcome.Value is System.IO.IOException; }")]
     [InlineData("class Posts { OneOf.OneOf<string, int> Outcome => \"\"; bool Is(Posts posts) => posts is { Outcome.Value: bool }; }")]
     [InlineData("class Posts { bool Is(OneOf.OneOf<string, int> first, OneOf.OneOf<string, int> second) => (first.Value, second.Value) is (string, _); }")]
-    public void Rule_ReportsATypeTestOnAnythingButTheValueOfAOneOf(string snippet) =>
+    public void Rule_ReportsAQuestionOnAnythingButTheValueOfAOneOf(string snippet) =>
         Assert.Equal(
             ["STRICT1022"],
-            new UnionReadIds(new TypeTestRule(), snippet)
+            new UnionReadIds(new ClassQuestionRule(), snippet)
         );
 
     [Theory]
@@ -147,11 +145,11 @@ public sealed class TypeTestRuleTests
     [InlineData("bool Is(string post) => new object[] { post }.OfType<Posts>().Any();")]
     [InlineData("string Text(object post) => new[] { post }.Cast<string>().First();")]
     [InlineData("bool Is(object post) => ((object[])[post]).OfType<string>().Any();")]
-    public void Rule_ReportsAFilterOfOneObjectByItsType(string member) =>
+    public void Rule_ReportsAFilterOfOneObjectByItsClass(string member) =>
         Assert.Equal(
             ["STRICT1022"],
             new ReportedIds(
-                new TypeTestRule(),
+                new ClassQuestionRule(),
                 $"using System.Collections.Generic; using System.Linq; class Posts {{ {member} }}"
             )
         );
@@ -166,18 +164,40 @@ public sealed class TypeTestRuleTests
     public void Rule_PassesAFilterOfManyAndOneThatLeavesNullOut(string member) =>
         Assert.Empty(
             new ReportedIds(
-                new TypeTestRule(),
+                new ClassQuestionRule(),
                 $"using System.Collections.Generic; using System.Linq; class Posts {{ {member} }}"
             )
+        );
+
+    [Theory]
+    [InlineData("bool Is(System.Linq.Expressions.Expression asked) => asked is System.Linq.Expressions.MemberExpression;")]
+    [InlineData("bool Is(System.Linq.Expressions.Expression asked) => asked is System.Linq.Expressions.MemberExpression { Member.Name: \"Title\" };")]
+    [InlineData("string Named(System.Exception fault) => fault switch { System.IO.IOException => \"disk\", _ => \"other\" };")]
+    [InlineData("bool Is(System.Exception fault) => fault is System.IO.IOException broken && broken.HResult > 0;")]
+    [InlineData("bool Is(System.Exception fault) => fault is { InnerException: System.IO.IOException };")]
+    [InlineData("class Late : System.Exception { } bool Is(System.Exception fault) => fault is Late;")]
+    [InlineData("bool Is(Xunit.Abstractions.IMessageSinkMessage message) => message is Xunit.Abstractions.IDiagnosticMessage;")]
+    public void Rule_PassesAQuestionToAThirdPartyApi(string member) =>
+        Assert.Empty(
+            new ReportedIds(new ClassQuestionRule(), $"class Posts {{ {member} }}")
+        );
+
+    [Theory]
+    [InlineData("bool Is(object fault) => fault is System.IO.IOException;")]
+    [InlineData("bool Is(System.Collections.Generic.IEnumerable<int> likes) => likes is System.Collections.Generic.List<int>;")]
+    [InlineData("bool Is(System.IO.Stream content) => content is System.IO.MemoryStream;")]
+    public void Rule_ReportsAQuestionThatNoThirdPartyApiPoses(string member) =>
+        Assert.Equal(
+            ["STRICT1022"],
+            new ReportedIds(new ClassQuestionRule(), $"class Posts {{ {member} }}")
         );
 
     [Fact]
     public void Rule_FailsWithHarsh() =>
         Assert.Equal(
             DiagnosticSeverity.Error,
-            new TypeTestRule()
+            new ClassQuestionRule()
                 .SupportedDiagnostics[0]
                 .DefaultSeverity
         );
 }
-#pragma warning restore STRICT4004

@@ -13,17 +13,19 @@ public sealed class EchoingMethodRule() : RuleEnvelope(
     "A method that gives back what it is handed names the change",
     "'{0}' repeats what its signature says. Name what happens to the argument by a participle, as in moderation.Moderated(posts).",
     DiagnosticSeverity.Error,
-    (context, descriptor) => context.RegisterSymbolAction(
-        symbol => Report(symbol, (IMethodSymbol)symbol.Symbol, descriptor),
+    new SymbolInspection<IMethodSymbol>(
+        Report,
         SymbolKind.Method
     )
 )
 {
     private static void Report(SymbolAnalysisContext context, IMethodSymbol method, DiagnosticDescriptor descriptor)
     {
-        var place = new AuthoredLocation(method, context.Options).Value();
+        var place = new AuthoredLocation(method, context.Options)
+            .Value();
         if (Echoes(method)
-            && !new IsImposed(method).Holds()
+            && !new IsImposed(method)
+                .Holds()
             && !new ListedNames(context.Options, place, "strictify.echoing_methods")
                 .Contains(method.Name)
         )
@@ -34,10 +36,11 @@ public sealed class EchoingMethodRule() : RuleEnvelope(
 
     private static bool Echoes(IMethodSymbol method) =>
         Awaited(method.ReturnType) is var result
-        && method.Name == new BareName(result).Value()
+        && method.Name == new BareName(result)
+            .Value()
         && method.Parameters.Any(parameter => SymbolEqualityComparer.Default.Equals(parameter.Type, result));
 
-    /// <summary>The type a task yields, the type itself where it is no task.</summary>
+    /// <summary>What a task yields, or the symbol itself where it is no task.</summary>
     private static ITypeSymbol Awaited(ITypeSymbol result) =>
         result is INamedTypeSymbol { Name: "Task" or "ValueTask", Arity: 1 } task
             ? task.TypeArguments[0]
