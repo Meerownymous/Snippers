@@ -17,6 +17,19 @@ public sealed class AsPosts(Post[] posts) : IPosts { }
 
 The interface may come through a base class, such as an envelope.
 
+## Find the name
+
+Say what the class does, then the noun of the interface it has. The word behind `As` is often a role that the class
+plays in the code around it, and it stays out.
+
+| The class | Broken | Follows |
+| --- | --- | --- |
+| an `IPrice` that asks a condition | `AsDiscount` | `ConditionalPrice` |
+| an `IPosts` that leaves some out | `AsSelection` | `FilteredPosts` |
+| an `IPrice` that only answers what it is given | `AsAmount` | `GivenPrice` |
+
+`Given` fits the last row alone. A class that asks, picks or changes says so.
+
 ## What passes
 
 - A record and a static class

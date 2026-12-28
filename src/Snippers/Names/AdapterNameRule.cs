@@ -10,7 +10,7 @@ namespace Snippers.Names;
 public sealed class AdapterNameRule() : RuleEnvelope(
     "SNIP4013_AdapterName",
     "A class named AsX is an IX",
-    "'{0}' says that it gives an I{1}, and it implements none. Name it for the interface it has.",
+    "'{0}' says that it gives an I{1}, and it implements none. Name it for what it does and the interface it has, such as ConditionalPrice for an IPrice that asks a condition.",
     DiagnosticSeverity.Error,
     new SymbolInspection<INamedTypeSymbol>(
         Report,
