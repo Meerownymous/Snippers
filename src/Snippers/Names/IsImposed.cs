@@ -9,7 +9,7 @@ public sealed class IsImposed(ISymbol symbol) : FactEnvelope(() =>
     symbol switch
     {
         IParameterSymbol { ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.Constructor, ContainingType: { IsRecord: true } record } } value =>
-            IsImposedValue(record, value.Name),
+            IsImposedOnRecord(record, value.Name),
         IParameterSymbol parameter => new OriginalMembers(parameter.ContainingSymbol)
             .SelectMany(Parameters)
             .Any(original => original.Ordinal == parameter.Ordinal && original.Name == parameter.Name),
@@ -18,8 +18,7 @@ public sealed class IsImposed(ISymbol symbol) : FactEnvelope(() =>
     }
 )
 {
-    /// <summary>Whether an interface or a base record gives the value of a record its name.</summary>
-    private static bool IsImposedValue(INamedTypeSymbol record, string name) =>
+    private static bool IsImposedOnRecord(INamedTypeSymbol record, string name) =>
         record.GetMembers(name)
             .Any(member =>
                 new OriginalMembers(member)
@@ -30,7 +29,6 @@ public sealed class IsImposed(ISymbol symbol) : FactEnvelope(() =>
             .SelectMany(ancestor => ancestor.GetMembers(name))
             .Any();
 
-    /// <summary>The parameters of a method or an indexer.</summary>
     private static IEnumerable<IParameterSymbol> Parameters(ISymbol member) =>
         member switch
         {

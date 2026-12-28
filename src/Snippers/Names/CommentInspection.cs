@@ -24,13 +24,12 @@ public sealed class CommentInspection(
     )
     {
         var text = context.Tree.GetText(context.CancellationToken);
-        // A doc comment documents what follows it, so it lies ahead of a token.
         foreach (var token in
             context.Tree.GetRoot(context.CancellationToken)
                 .DescendantTokens()
                 .Where(token => token.HasLeadingTrivia)
         )
-            foreach (var comment in Comments(token))
+            foreach (var comment in CommentBlocks(token))
                 foreach (var fault in
                     faults(
                         text.ToString(comment),
@@ -47,10 +46,7 @@ public sealed class CommentInspection(
                     );
     }
 
-    /// <summary>The doc comments ahead of a token, the lines of one comment as one.</summary>
-    private static IEnumerable<TextSpan> Comments(SyntaxToken token) =>
-        // Without a documentation file each line is a comment by itself. Along neighbouring lines, the line less the
-        // index stays the same.
+    private static IEnumerable<TextSpan> CommentBlocks(SyntaxToken token) =>
         token.LeadingTrivia
             .Where(trivia =>
                 new IsDocComment(trivia)

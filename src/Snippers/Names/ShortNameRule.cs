@@ -29,10 +29,9 @@ public sealed class ShortNameRule() : RuleEnvelope(
         !new IsTest(symbol)
             .Holds()
         )
-            yield return new object[] { symbol.Name, Kind(symbol), count };
+            yield return new object[] { symbol.Name, DeclarationKind(symbol), count };
     }
 
-    /// <summary>The part of the name whose words count, the I of an interface and the Tests of a test class left out.</summary>
     private static string CountedName(ISymbol symbol) =>
         symbol switch
         {
@@ -43,8 +42,7 @@ public sealed class ShortNameRule() : RuleEnvelope(
             _ => symbol.Name
         };
 
-    /// <summary>The kind of declaration, as a reader calls it.</summary>
-    private static string Kind(ISymbol symbol) =>
+    private static string DeclarationKind(ISymbol symbol) =>
         symbol switch
         {
             INamedTypeSymbol { IsRecord: true } => "record",

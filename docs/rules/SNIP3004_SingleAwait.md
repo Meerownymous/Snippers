@@ -2,7 +2,7 @@
 
 | Tolerant | Harsh |
 | --- | --- |
-| warning | warning |
+| warning | error |
 
 We want to see each pause of a method. A second `await` in the same expression hides among its arguments, and a
 debugger stops at one line for both.

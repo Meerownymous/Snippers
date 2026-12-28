@@ -36,7 +36,6 @@ public sealed class FunctionNameRule() : RuleEnvelope(
             );
     }
 
-    /// <summary>Whether the parameter or the field is declared as a function of one thing to another.</summary>
     private static bool MakesOneOfAnother(ISymbol symbol) =>
         symbol switch
         {
@@ -48,18 +47,16 @@ public sealed class FunctionNameRule() : RuleEnvelope(
     private static bool IsConversion(ITypeSymbol declared) =>
         declared is INamedTypeSymbol { Name: "Func", Arity: 2 } function
         && function.ContainingNamespace.ToDisplayString() == "System"
-        && IsThing(
-            Awaited(function.TypeArguments[1])
+        && IsNameable(
+            WithoutTask(function.TypeArguments[1])
         );
 
-    /// <summary>Whether a name can tell what is made: a fact, a mere deed and what the caller picks have none.</summary>
-    private static bool IsThing(ITypeSymbol made) =>
+    private static bool IsNameable(ITypeSymbol made) =>
         made is not ITypeParameterSymbol
         && made.SpecialType != SpecialType.System_Boolean
         && !IsTask(made);
 
-    /// <summary>What a task yields, or the symbol itself where it is no task.</summary>
-    private static ITypeSymbol Awaited(ITypeSymbol result) =>
+    private static ITypeSymbol WithoutTask(ITypeSymbol result) =>
         result is INamedTypeSymbol { Arity: 1 } task && IsTask(task)
             ? task.TypeArguments[0]
             : result;

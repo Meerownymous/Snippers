@@ -101,8 +101,7 @@ NuGet can take an hour to show a new version. The workflow also attaches both pa
 Download them into a folder, and `dotnet restore -p:RestoreAdditionalProjectSources=<folder>` finds them there.
 
 Once NuGet shows a new version, raise `SnippersInUse` in `src/Snippers/Snippers.csproj` to it, so the repo is held to
-its newest rules. Until then the last version published is `Strictify.Harsh`. It checks `src` by its own names: the
-pragmas there, `strictify.exceptions` and the key `strictify.interfaces_without_noun` in `.editorconfig`.
+its newest rules.
 
 The workflow stores no key, for nuget.org trusts it through a policy under Trusted Publishing. The policy names the
 owner `Meerownymous`, the repository `Snippers` and the workflow file `publish.yml`. The repository secret `NUGET_USER`

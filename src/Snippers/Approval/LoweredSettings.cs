@@ -38,10 +38,9 @@ public sealed class LoweredSettings(Compilation compilation, AnalyzerOptions opt
             .SelectMany(ofFile =>
                 new[]
                 {
-                    OfKey(ofFile, "dotnet_analyzer_diagnostic.category-Snippers.severity", "error"),
-                    OfKey(ofFile, "dotnet_analyzer_diagnostic.severity", "error"),
-                    // The rules leave out a file that is called generated.
-                    OfKey(ofFile, "generated_code", "false")
+                    LoweringOfKey(ofFile, "dotnet_analyzer_diagnostic.category-Snippers.severity", "error"),
+                    LoweringOfKey(ofFile, "dotnet_analyzer_diagnostic.severity", "error"),
+                    LoweringOfKey(ofFile, "generated_code", "false")
                 }
             ).Where(setting => setting.Length > 0);
 
@@ -51,8 +50,7 @@ public sealed class LoweredSettings(Compilation compilation, AnalyzerOptions opt
     private bool IsLoweredForFile(SyntaxTreeOptionsProvider provider, SyntaxTree file, string id) =>
         provider.TryGetDiagnosticValue(file, id, token, out var severity) && IsLowered(severity);
 
-    /// <summary>The setting of the key, or an empty text where it has the one value that lowers nothing.</summary>
-    private static string OfKey(AnalyzerConfigOptions options, string key, string harmlessValue) =>
+    private static string LoweringOfKey(AnalyzerConfigOptions options, string key, string harmlessValue) =>
         options.TryGetValue(key, out var value) && !value.Equals(harmlessValue, StringComparison.OrdinalIgnoreCase)
             ? $"The key {key} sets the rules below error."
             : string.Empty;

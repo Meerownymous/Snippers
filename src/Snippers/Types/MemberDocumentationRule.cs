@@ -63,11 +63,9 @@ public sealed class MemberDocumentationRule() : RuleEnvelope(
 
     private static bool IsOfAnInterface(ISymbol member) => member.ContainingType.TypeKind == TypeKind.Interface;
 
-    /// <summary>Whether it is the body of a partial method.</summary>
     private static bool IsPartialBody(IMethodSymbol method) =>
         method.PartialDefinitionPart is { };
 
-    /// <summary>Whether it is the declaration of a partial method whose body has a doc comment.</summary>
     private static bool HasDocumentedBody(IMethodSymbol method) =>
         method.PartialImplementationPart is { } body &&
         new IsDocumented(body)

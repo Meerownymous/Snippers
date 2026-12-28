@@ -6,7 +6,6 @@ namespace Snippers;
 
 /// <summary>Whether the symbol carries a doc comment of any kind, an inheritdoc included.</summary>
 public sealed class IsDocumented(ISymbol symbol) : FactEnvelope(() =>
-    // GetDocumentationCommentXml is empty in a project without a documentation file, so the text is read.
     symbol.DeclaringSyntaxReferences
         .SelectMany(part =>
             part.GetSyntax()

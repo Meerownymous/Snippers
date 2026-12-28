@@ -48,31 +48,27 @@ public sealed class PublicMemberRule() : RuleEnvelope(
                 "shows what its object holds. Keep the value private, and let the interface declare a method that works with it."
         };
 
-    /// <summary>The properties of an interface, or the public members of a class or struct that no interface defines.</summary>
     private static IEnumerable<ISymbol> ReportedMembers(INamedTypeSymbol symbol, AnalyzerOptions options) =>
         symbol.TypeKind switch
         {
             TypeKind.Interface => symbol.GetMembers()
                 .OfType<IPropertySymbol>(),
-            // A ref struct implements no interface before C# 13.
             TypeKind.Class or TypeKind.Struct when !symbol.IsRefLikeType => UndefinedMembers(symbol, options),
             _ => Enumerable.Empty<ISymbol>()
         };
 
-    /// <summary>The public members of a class or struct that none of its interfaces defines.</summary>
     private static IEnumerable<ISymbol> UndefinedMembers(INamedTypeSymbol symbol, AnalyzerOptions options) =>
         AuthoredMembers(symbol, options)
-            .Where(member => IsOpen(member) && !IsFreeOfInterfaces(symbol, member))
+            .Where(member => IsOpen(member) && !NeedsNoInterface(symbol, member))
             .Except(
-                DefinedMembers(symbol),
+                InterfaceDefinedMembers(symbol),
                 SymbolEqualityComparer.Default
             ).OfType<ISymbol>();
 
     private static bool IsOpen(ISymbol member) =>
         member.DeclaredAccessibility == Accessibility.Public && !member.IsImplicitlyDeclared && !member.IsOverride;
 
-    /// <summary>Whether the member stands beside the interface: an extension method, a test, the start, an attribute's value.</summary>
-    private static bool IsFreeOfInterfaces(INamedTypeSymbol symbol, ISymbol member) =>
+    private static bool NeedsNoInterface(INamedTypeSymbol symbol, ISymbol member) =>
         member is IMethodSymbol { IsExtensionMethod: true } ||
         new IsTest(member)
             .Holds() ||
@@ -82,14 +78,12 @@ public sealed class PublicMemberRule() : RuleEnvelope(
         new IsAttribute(symbol)
             .Holds();
 
-    /// <summary>The members that implement a member of one of its interfaces.</summary>
-    private static IEnumerable<ISymbol> DefinedMembers(INamedTypeSymbol symbol) =>
+    private static IEnumerable<ISymbol> InterfaceDefinedMembers(INamedTypeSymbol symbol) =>
         symbol.AllInterfaces
             .SelectMany(contract => contract.GetMembers())
             .Select(symbol.FindImplementationForInterfaceMember)
             .OfType<ISymbol>();
 
-    /// <summary>The members that an author can add to a class or struct, and those of a record with behaviour.</summary>
     private static IEnumerable<ISymbol> AuthoredMembers(INamedTypeSymbol symbol, AnalyzerOptions options) =>
         symbol.IsRecord
             ? new AuthoredBehaviour(symbol, options)

@@ -33,9 +33,7 @@ public sealed class StepLineRule() : RuleEnvelope(
             );
     }
 
-    /// <summary>The text up to its first line break.</summary>
     private static string FirstLine(string text) =>
-        // A string may span lines, and a message is one line.
         text.Split('\r', '\n')
             .First();
 
@@ -44,7 +42,7 @@ public sealed class StepLineRule() : RuleEnvelope(
     {
         public IEnumerator<SyntaxToken> GetEnumerator() =>
             root.DescendantNodesAndSelf(node => !IsOnePiece(node))
-                .SelectMany(Starts)
+                .SelectMany(LineStarts)
                 .Where(token =>
                     !new BeginsLine(token)
                         .Holds()
@@ -52,26 +50,23 @@ public sealed class StepLineRule() : RuleEnvelope(
 
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-        /// <summary>Whether the node is written as one piece, whatever it calls.</summary>
         private static bool IsOnePiece(SyntaxNode node) =>
             node is InterpolatedStringExpressionSyntax or AttributeListSyntax;
 
-        /// <summary>The tokens that the node wants at the beginning of a line.</summary>
-        private static IEnumerable<SyntaxToken> Starts(SyntaxNode node) =>
+        private static IEnumerable<SyntaxToken> LineStarts(SyntaxNode node) =>
             node switch
             {
-                ArgumentListSyntax list => Items(list.Arguments),
-                CollectionExpressionSyntax collection => Items(collection.Elements),
-                LambdaExpressionSyntax { ExpressionBody: { } body } => Body(body),
-                ArrowExpressionClauseSyntax arrow => Body(arrow.Expression),
-                ForEachStatementSyntax loop => Body(loop.Expression),
-                ForEachVariableStatementSyntax loop => Body(loop.Expression),
-                ExpressionSyntax end => LaterCalls(end),
+                ArgumentListSyntax list => ItemStarts(list.Arguments),
+                CollectionExpressionSyntax collection => ItemStarts(collection.Elements),
+                LambdaExpressionSyntax { ExpressionBody: { } body } => BodyStarts(body),
+                ArrowExpressionClauseSyntax arrow => BodyStarts(arrow.Expression),
+                ForEachStatementSyntax loop => BodyStarts(loop.Expression),
+                ForEachVariableStatementSyntax loop => BodyStarts(loop.Expression),
+                ExpressionSyntax end => LaterCallSigns(end),
                 _ => []
             };
 
-        /// <summary>Every item of a list that holds a step, apart from a lambda that is alone in it.</summary>
-        private static IEnumerable<SyntaxToken> Items(IReadOnlyList<SyntaxNode> items) =>
+        private static IEnumerable<SyntaxToken> ItemStarts(IReadOnlyList<SyntaxNode> items) =>
             items.Any(item =>
                 new StepDepth(item)
                     .Value() > 0
@@ -82,8 +77,7 @@ public sealed class StepLineRule() : RuleEnvelope(
         private static bool IsLoneLambda(IReadOnlyList<SyntaxNode> items) =>
             items.Count == 1 && items[0] is ArgumentSyntax { Expression: AnonymousFunctionExpressionSyntax };
 
-        /// <summary>The start of a body that holds more than one step: behind its await, unless that one begins a line.</summary>
-        private static IEnumerable<SyntaxToken> Body(ExpressionSyntax body) =>
+        private static IEnumerable<SyntaxToken> BodyStarts(ExpressionSyntax body) =>
             HoldsSeveralSteps(body)
                 ? [
                     Start(body)]
@@ -102,8 +96,7 @@ public sealed class StepLineRule() : RuleEnvelope(
                     ? wait.Expression.GetFirstToken()
                     : body.GetFirstToken();
 
-        /// <summary>The sign of every later call that follows no closing line, in a chain that starts at no spelled-out value.</summary>
-        private static IEnumerable<SyntaxToken> LaterCalls(ExpressionSyntax end) =>
+        private static IEnumerable<SyntaxToken> LaterCallSigns(ExpressionSyntax end) =>
             new ChainLinks(end)
                 .Where(link =>
                     link.IsLaterCall &&

@@ -22,10 +22,9 @@ public sealed class EnvelopeNameRule() : RuleEnvelope(
 
     private static void Report(SymbolAnalysisContext context, INamedTypeSymbol symbol, DiagnosticDescriptor descriptor)
     {
-        // While its author still types, the compiler takes an interface that nobody declares for the base class.
         if (symbol is { TypeKind: TypeKind.Class, IsAbstract: true, IsRecord: false, BaseType.TypeKind: not TypeKind.Error }
             && symbol.Name.EndsWith(ENVELOPE, StringComparison.Ordinal)
-            && !HandsOnItsInterface(symbol)
+            && !OnlyHandsOnInterface(symbol)
         )
             context.ReportDiagnostic(
                 Diagnostic.Create(
@@ -38,8 +37,7 @@ public sealed class EnvelopeNameRule() : RuleEnvelope(
             );
     }
 
-    /// <summary>Whether the class is the envelope of an interface and inherits no work of a base class.</summary>
-    private static bool HandsOnItsInterface(INamedTypeSymbol symbol) =>
+    private static bool OnlyHandsOnInterface(INamedTypeSymbol symbol) =>
         symbol.BaseType is { SpecialType: SpecialType.System_Object }
         && symbol.Interfaces
             .Any(contract =>

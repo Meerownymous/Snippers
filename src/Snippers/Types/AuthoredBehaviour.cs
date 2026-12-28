@@ -17,7 +17,6 @@ public sealed class AuthoredBehaviour(INamedTypeSymbol symbol, AnalyzerOptions o
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    /// <summary>Whether the member stands in a file that is not generated.</summary>
     private bool IsAuthored(ISymbol member) =>
         member.DeclaringSyntaxReferences.Any(part =>
             !new IsGenerated(part.SyntaxTree, options)

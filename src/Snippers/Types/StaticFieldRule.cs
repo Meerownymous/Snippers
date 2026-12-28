@@ -36,7 +36,6 @@ public sealed class StaticFieldRule() : RuleEnvelope(
             );
     }
 
-    /// <summary>The property or event that the field backs, else the field.</summary>
     private static IEnumerable<ISymbol> AuthoredMembers(IFieldSymbol field) =>
         new[] { field.AssociatedSymbol, field }
             .OfType<ISymbol>()

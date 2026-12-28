@@ -29,7 +29,7 @@ public sealed class ClosingParenthesisRule() : RuleEnvelope(
                         .ToList()
                 ).Where(signs => signs.Count == 2)
         )
-            if (!IsLevel(signs[0], signs[1], context.Options))
+            if (!IsLevelWithOpening(signs[0], signs[1], context.Options))
                 context.ReportDiagnostic(
                     Diagnostic.Create(
                         descriptor,
@@ -43,8 +43,7 @@ public sealed class ClosingParenthesisRule() : RuleEnvelope(
     private static bool IsParenthesis(SyntaxToken token) =>
         (token.IsKind(SyntaxKind.OpenParenToken) || token.IsKind(SyntaxKind.CloseParenToken)) && !token.IsMissing;
 
-    /// <summary>Whether the pair is on one line, or its ")" begins a line indented as the line of its "(".</summary>
-    private static bool IsLevel(SyntaxToken openingSign, SyntaxToken closingSign, AnalyzerOptions options) =>
+    private static bool IsLevelWithOpening(SyntaxToken openingSign, SyntaxToken closingSign, AnalyzerOptions options) =>
         new LineNumber(openingSign)
             .Value() == new LineNumber(closingSign)
                 .Value() ||

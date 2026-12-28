@@ -37,11 +37,10 @@ public sealed class SingleReturnRule() : RuleEnvelope(
 
     private static bool IsFirst(ReturnStatementSyntax statement) =>
         statement == FirstReturn(
-            Callable(statement)
+            EnclosingCallable(statement)
         );
 
-    /// <summary>The callable around the statement: the whole file for a statement at its top level.</summary>
-    private static SyntaxNode Callable(ReturnStatementSyntax statement) =>
+    private static SyntaxNode EnclosingCallable(ReturnStatementSyntax statement) =>
         statement.Ancestors()
             .First(node => IsCallable(node) || node is CompilationUnitSyntax);
 

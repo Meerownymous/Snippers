@@ -30,7 +30,6 @@ public sealed class ChainLineRule() : RuleEnvelope(
                 )
         )
             foreach (var (sign, start, isLaterCall) in chain)
-                // A sign that drops below a closing line belongs behind it, and ClosingLineRule says so.
                 if (
                     new BeginsLine(sign)
                         .Holds()
@@ -51,14 +50,13 @@ public sealed class ChainLineRule() : RuleEnvelope(
     private static bool IsMisplaced(SyntaxToken sign, ExpressionSyntax start, AnalyzerOptions options) =>
         !new IsBelowClosingLine(sign)
             .Holds() &&
-        !IsBelow(sign, start, options);
+        !IsOneLevelBelow(sign, start, options);
 
     private static bool SharesLine(SyntaxToken sign) =>
         !new FollowsClosingLine(sign)
             .Holds();
 
-    /// <summary>Whether the sign is one level under the start: at any depth under a string that spans lines.</summary>
-    private static bool IsBelow(SyntaxToken sign, ExpressionSyntax start, AnalyzerOptions options) =>
+    private static bool IsOneLevelBelow(SyntaxToken sign, ExpressionSyntax start, AnalyzerOptions options) =>
         start is LiteralExpressionSyntax or InterpolatedStringExpressionSyntax &&
         new SpansLines(start)
             .Holds() ||

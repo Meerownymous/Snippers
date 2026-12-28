@@ -24,7 +24,7 @@ public sealed class ConstantNameRule() : RuleEnvelope(
     private static void Report(SymbolAnalysisContext context, DiagnosticDescriptor descriptor)
     {
         var member = context.Symbol;
-        if (IsNamedHere(member) && Breaks(member))
+        if (IsNamedByAuthor(member) && Breaks(member))
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
@@ -38,8 +38,7 @@ public sealed class ConstantNameRule() : RuleEnvelope(
             );
     }
 
-    /// <summary>Whether the member has a name that its author chose, outside an enumeration.</summary>
-    private static bool IsNamedHere(ISymbol member) =>
+    private static bool IsNamedByAuthor(ISymbol member) =>
         member.ContainingType.TypeKind != TypeKind.Enum
         && !member.IsImplicitlyDeclared
         && member.CanBeReferencedByName
@@ -54,7 +53,6 @@ public sealed class ConstantNameRule() : RuleEnvelope(
     private static bool IsConstant(ISymbol member) =>
         member is IFieldSymbol { IsConst: true };
 
-    /// <summary>Whether the name is in capitals, which a single letter such as X does not tell.</summary>
     private static bool IsInCapitals(string name) =>
         name.Count(char.IsUpper) > 1 && !name.Any(char.IsLower);
 }

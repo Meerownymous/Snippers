@@ -23,14 +23,13 @@ public sealed class ClassArgumentRule() : RuleEnvelope(
 {
     private static void Report(SyntaxNodeAnalysisContext context, TypeArgumentListSyntax list, DiagnosticDescriptor descriptor)
     {
-        // The analyzer walks the crefs of a doc comment too.
         foreach (var argument in list.Arguments.Where(_ => !list.IsPartOfStructuredTrivia()))
             if (context.SemanticModel.GetTypeInfo(argument).Type is { TypeKind: TypeKind.Class, IsRecord: false } symbol &&
                 new IsOfTheCode(symbol.ContainingAssembly, context.Compilation, context.Options)
                     .Holds() &&
-                !IsNamedByItself(symbol, argument, context) &&
-                !IsNameAlone(list, argument, context) &&
-                !IsClassByLaw(symbol)
+                !NamesItself(symbol, argument, context) &&
+                !TakesNoValue(list, argument, context) &&
+                !RequiresBaseClass(symbol)
             )
                 context.ReportDiagnostic(
                     Diagnostic.Create(
@@ -41,16 +40,14 @@ public sealed class ClassArgumentRule() : RuleEnvelope(
                 );
     }
 
-    /// <summary>Whether the class names itself among what it implements, as a class with IEquatable does.</summary>
-    private static bool IsNamedByItself(ITypeSymbol symbol, TypeSyntax argument, SyntaxNodeAnalysisContext context) =>
+    private static bool NamesItself(ITypeSymbol symbol, TypeSyntax argument, SyntaxNodeAnalysisContext context) =>
         argument.Ancestors()
             .Any(ancestor => ancestor.IsKind(SyntaxKind.BaseList) || ancestor.IsKind(SyntaxKind.ExplicitInterfaceSpecifier))
         && context.ContainingSymbol is { } holder
         && new[] { holder, holder.ContainingType }
             .Contains(symbol, SymbolEqualityComparer.Default);
 
-    /// <summary>Whether what takes the argument has no value of it, so there is nothing to swap.</summary>
-    private static bool IsNameAlone(TypeArgumentListSyntax list, TypeSyntax argument, SyntaxNodeAnalysisContext context) =>
+    private static bool TakesNoValue(TypeArgumentListSyntax list, TypeSyntax argument, SyntaxNodeAnalysisContext context) =>
         list.Parent is GenericNameSyntax taker
         && context.SemanticModel.GetSymbolInfo(taker, context.CancellationToken).Symbol is INamedTypeSymbol
         {
@@ -65,8 +62,7 @@ public sealed class ClassArgumentRule() : RuleEnvelope(
                     .Holds()
             );
 
-    /// <summary>Whether the language asks for a base class, so no interface and no record can stand in.</summary>
-    private static bool IsClassByLaw(ITypeSymbol symbol) =>
+    private static bool RequiresBaseClass(ITypeSymbol symbol) =>
         symbol.BaseType is { } parent
         && new Lineage(parent)
             .Any(ancestor => ancestor.ToDisplayString() is "System.Exception" or "System.Attribute");

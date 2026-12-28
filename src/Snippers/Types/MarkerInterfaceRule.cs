@@ -32,10 +32,8 @@ public sealed class MarkerInterfaceRule() : RuleEnvelope(
 
     private static bool DeclaresBehaviour(INamedTypeSymbol symbol) =>
         symbol.GetMembers()
-            .Any(IsBehaviour);
+            .Any(IsAuthoredBehaviour);
 
-    /// <summary>Whether the member is a method, property or event that the code declares.</summary>
-    private static bool IsBehaviour(ISymbol member) =>
-        // A static field brings a constructor that nobody wrote.
+    private static bool IsAuthoredBehaviour(ISymbol member) =>
         !member.IsImplicitlyDeclared && member is IMethodSymbol or IPropertySymbol or IEventSymbol;
 }

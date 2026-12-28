@@ -21,7 +21,6 @@ public sealed class MatchedValues(IOperation pattern) : IEnumerable<IOperation>
             { Parent: IIsPatternOperation check } => [check.Value],
             { Parent: ISwitchExpressionArmOperation { Parent: ISwitchExpressionOperation choice } } => [choice.Value],
             { Parent: ICaseClauseOperation { Parent: ISwitchCaseOperation { Parent: ISwitchOperation choice } } } => [choice.Value],
-            // A pattern may stand in an or, an and or a not.
             { Parent: (INegatedPatternOperation or IBinaryPatternOperation) and { } combined } => Values(combined),
             _ => []
         };

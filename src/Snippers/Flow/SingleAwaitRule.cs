@@ -12,7 +12,7 @@ public sealed class SingleAwaitRule() : RuleEnvelope(
     "SNIP3004_SingleAwait",
     "An expression carries one await",
     "This expression awaits once already. Give the first answer a name in a line of its own.",
-    DiagnosticSeverity.Warning,
+    DiagnosticSeverity.Error,
     new NodeInspection<AwaitExpressionSyntax>(
         Report,
         SyntaxKind.AwaitExpression

@@ -12,10 +12,9 @@ public sealed class IsWithoutValue(ITypeParameterSymbol parameter, INamedTypeSym
         .Concat(owner.AllInterfaces)
         .Concat(
             BaseSymbols(owner)
-        ).Any(symbol => Mentions(symbol, parameter, owner))
+        ).Any(symbol => HoldsParameter(symbol, parameter, owner))
 )
 {
-    // A constraint says what the type parameter is made or used for.
     private static bool IsConstrained(ITypeParameterSymbol parameter) =>
         parameter.HasConstructorConstraint || parameter.ConstraintTypes.Length > 0;
 
@@ -38,16 +37,15 @@ public sealed class IsWithoutValue(ITypeParameterSymbol parameter, INamedTypeSym
             _ => Enumerable.Empty<ITypeSymbol>()
         };
 
-    /// <summary>Whether the symbol holds the parameter, less where the owner names itself, as a record does in its Equals.</summary>
-    private static bool Mentions(ITypeSymbol symbol, ITypeParameterSymbol parameter, INamedTypeSymbol owner) =>
+    private static bool HoldsParameter(ITypeSymbol symbol, ITypeParameterSymbol parameter, INamedTypeSymbol owner) =>
         symbol switch
         {
             ITypeParameterSymbol other => SymbolEqualityComparer.Default.Equals(other, parameter),
-            IArrayTypeSymbol array => Mentions(array.ElementType, parameter, owner),
-            IPointerTypeSymbol pointer => Mentions(pointer.PointedAtType, parameter, owner),
+            IArrayTypeSymbol array => HoldsParameter(array.ElementType, parameter, owner),
+            IPointerTypeSymbol pointer => HoldsParameter(pointer.PointedAtType, parameter, owner),
             INamedTypeSymbol named => !SymbolEqualityComparer.Default.Equals(named.OriginalDefinition, owner) &&
                 named.TypeArguments
-                    .Any(argument => Mentions(argument, parameter, owner)),
+                    .Any(argument => HoldsParameter(argument, parameter, owner)),
             _ => false
         };
 }

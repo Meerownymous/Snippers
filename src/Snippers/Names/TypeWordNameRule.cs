@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Snippers.Names;
 
 // The rule is about the word type.
-#pragma warning disable STRICT4003, STRICT4004
+#pragma warning disable SNIP4003_TypeWordComment, SNIP4004_TypeWordName
 /// <summary>A rule that reports a name that holds the word type, the media type of raw data let pass.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TypeWordNameRule() : RuleEnvelope(
@@ -24,4 +24,4 @@ public sealed class TypeWordNameRule() : RuleEnvelope(
     private const string TYPE_WORD =
         "(?<![Mm]edia|[Cc]ontent|[Mm]ime|MIME|MEDIA_|CONTENT_|MIME_)(?:(?<![A-Za-z])types?|Types?|(?<![A-Z])TYPES?)(?![a-z]|Script)";
 }
-#pragma warning restore STRICT4003, STRICT4004
+#pragma warning restore SNIP4003_TypeWordComment, SNIP4004_TypeWordName

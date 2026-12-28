@@ -25,15 +25,15 @@ public sealed class ExpressionBodyLineRule() : RuleEnvelope(
                 .DescendantNodes()
                 .OfType<ArrowExpressionClauseSyntax>()
         )
-            if (IsDropped(body.ArrowToken))
+            if (FitsOnLineAbove(body.ArrowToken))
                 Report(context, descriptor, body.ArrowToken, "End the line above with this '=>'.");
-            else if (body.Expression is AwaitExpressionSyntax wait && IsDropped(wait.AwaitKeyword))
+            else if (body.Expression is AwaitExpressionSyntax wait && FitsOnLineAbove(wait.AwaitKeyword))
                 Report(context, descriptor, wait.AwaitKeyword, "Put this 'await' behind its '=>'.");
             else if (IsBrokenBehindArrow(body.Expression))
                 Report(
                     context,
                     descriptor,
-                    Operand(body.Expression)
+                    WithoutAwait(body.Expression)
                         .GetFirstToken(),
                     "This body spans lines. Begin a line with it, under its '=>'."
                 );
@@ -44,18 +44,16 @@ public sealed class ExpressionBodyLineRule() : RuleEnvelope(
             Diagnostic.Create(descriptor, token.GetLocation(), advice)
         );
 
-    /// <summary>Whether the token begins a line that could have been its place at the end of the line above.</summary>
-    private static bool IsDropped(SyntaxToken token) =>
+    private static bool FitsOnLineAbove(SyntaxToken token) =>
         new BeginsLine(token)
             .Holds() &&
         !new FollowsDirective(token)
             .Holds();
 
-    /// <summary>Whether the body is a broken chain or conditional that shares its first line with the "=&gt;".</summary>
     private static bool IsBrokenBehindArrow(ExpressionSyntax body) =>
         IsBroken(body) &&
         !new BeginsLine(
-            Operand(body)
+            WithoutAwait(body)
         ).Holds();
 
     private static bool IsBroken(ExpressionSyntax body) =>
@@ -64,11 +62,10 @@ public sealed class ExpressionBodyLineRule() : RuleEnvelope(
                 .Holds()
             : new AreBroken(
                 new ChainLinks(
-                    Operand(body)
+                    WithoutAwait(body)
                 )
             ).Holds();
 
-    /// <summary>What the body awaits, or the body itself where it awaits nothing.</summary>
-    private static ExpressionSyntax Operand(ExpressionSyntax body) =>
+    private static ExpressionSyntax WithoutAwait(ExpressionSyntax body) =>
         body is AwaitExpressionSyntax wait ? wait.Expression : body;
 }

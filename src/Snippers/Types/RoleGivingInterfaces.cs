@@ -9,13 +9,12 @@ namespace Snippers.Types;
 public sealed class RoleGivingInterfaces(IEnumerable<INamedTypeSymbol> interfaces) : IEnumerable<INamedTypeSymbol>
 {
     public IEnumerator<INamedTypeSymbol> GetEnumerator() =>
-        interfaces.Where(contract => !IsOfDotNet(contract))
+        interfaces.Where(contract => !IsLanguagePlumbing(contract))
             .GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    /// <summary>Whether the interface is plumbing of the language, which says nothing about a role.</summary>
-    private bool IsOfDotNet(INamedTypeSymbol contract) =>
+    private bool IsLanguagePlumbing(INamedTypeSymbol contract) =>
         new IsDisposal(contract)
             .Holds() ||
         FullName(contract) switch
@@ -26,7 +25,6 @@ public sealed class RoleGivingInterfaces(IEnumerable<INamedTypeSymbol> interface
             _ => false
         };
 
-    /// <summary>Whether the interface is the generic IEnumerable or is built on it, as IReadOnlyList is.</summary>
     private static bool BringsGenericEnumerable(INamedTypeSymbol contract) =>
         contract.AllInterfaces.Prepend(contract)
             .Any(brought => FullName(brought) == "System.Collections.Generic.IEnumerable`1");

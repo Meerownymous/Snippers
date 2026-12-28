@@ -16,10 +16,6 @@ public sealed class OriginalMembers(ISymbol member) : IEnumerable<ISymbol>
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    /// <summary>
-    /// The members that the declaration of the member states: the one it overrides, those it implements explicitly, and the
-    /// partial definition it completes.
-    /// </summary>
     private static IEnumerable<ISymbol> StatedOriginals(ISymbol member) =>
         member switch
         {
@@ -41,7 +37,6 @@ public sealed class OriginalMembers(ISymbol member) : IEnumerable<ISymbol>
             _ => Enumerable.Empty<ISymbol>()
         };
 
-    /// <summary>The interface members that the member implements under their own name, without stating them.</summary>
     private static IEnumerable<ISymbol> ImplicitOriginals(ISymbol member) =>
         member.ContainingType is { } symbol
             ? symbol.AllInterfaces

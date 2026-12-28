@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Snippers.Names;
 
 // The rule is about the word type.
-#pragma warning disable STRICT4003, STRICT4004
+#pragma warning disable SNIP4003_TypeWordComment, SNIP4004_TypeWordName
 /// <summary>A rule that reports a doc comment that speaks of a type, the media type of raw data let pass.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TypeWordCommentRule() : RuleEnvelope(
@@ -17,7 +17,7 @@ public sealed class TypeWordCommentRule() : RuleEnvelope(
     new CommentInspection(
         (comment, _, _) =>
             Regex.Matches(
-                new AsProse(comment)
+                new CommentProse(comment)
                     .Value(),
                 TYPE_WORD,
                 RegexOptions.IgnoreCase
@@ -29,4 +29,4 @@ public sealed class TypeWordCommentRule() : RuleEnvelope(
 {
     private const string TYPE_WORD = @"(?<!\b(?:media|content|MIME)[ -])\btypes?\b";
 }
-#pragma warning restore STRICT4003, STRICT4004
+#pragma warning restore SNIP4003_TypeWordComment, SNIP4004_TypeWordName

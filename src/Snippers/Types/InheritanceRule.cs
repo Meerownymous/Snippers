@@ -23,8 +23,7 @@ public sealed class InheritanceRule() : RuleEnvelope(
             symbol is { TypeKind: TypeKind.Class, BaseType: { TypeKind: TypeKind.Class } parent } &&
             new IsOfTheCode(parent.ContainingAssembly, context.Compilation, context.Options)
                 .Holds() &&
-            !IsWorn(symbol, parent) &&
-            // SNIP4010_EnvelopeName reports an envelope with a base class.
+            !IsWearableEnvelope(symbol, parent) &&
             !IsEnvelope(symbol)
         )
             context.ReportDiagnostic(
@@ -38,8 +37,7 @@ public sealed class InheritanceRule() : RuleEnvelope(
             );
     }
 
-    /// <summary>Whether the base class is an envelope that a class may wear.</summary>
-    private static bool IsWorn(INamedTypeSymbol symbol, INamedTypeSymbol parent) =>
+    private static bool IsWearableEnvelope(INamedTypeSymbol symbol, INamedTypeSymbol parent) =>
         !symbol.IsRecord && IsEnvelope(parent);
 
     private static bool IsEnvelope(INamedTypeSymbol symbol) =>

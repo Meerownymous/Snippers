@@ -7,13 +7,12 @@ namespace Snippers.Layout;
 
 /// <summary>Whether the line of the token is that many levels deeper than the line of the other one.</summary>
 public sealed class IsDeeper(SyntaxToken token, SyntaxToken start, int levels, AnalyzerOptions options) : FactEnvelope(() =>
-    // A line that begins with the text of a string has no depth to compare with.
     BeginsInsideText(start) ||
-    Columns(
+    IndentationColumns(
         Indentation(token),
         LevelColumns(token, options)
     ) ==
-    Columns(
+    IndentationColumns(
         Indentation(start),
         LevelColumns(start, options)
     ) + levels * LevelColumns(start, options)
@@ -21,7 +20,6 @@ public sealed class IsDeeper(SyntaxToken token, SyntaxToken start, int levels, A
 {
     private const int DEFAULT_LEVEL_COLUMNS = 4;
 
-    /// <summary>Whether the line of the token begins with the text of a string that spans lines, its closing quotes aside.</summary>
     private static bool BeginsInsideText(SyntaxToken token)
     {
         var begin = Line(token).Start + Indentation(token).Length;
@@ -32,8 +30,7 @@ public sealed class IsDeeper(SyntaxToken token, SyntaxToken start, int levels, A
                 .SpanStart < begin;
     }
 
-    /// <summary>The width of the indentation, where a tab reaches the next level.</summary>
-    private static int Columns(string indentation, int levelColumns) =>
+    private static int IndentationColumns(string indentation, int levelColumns) =>
         indentation.Aggregate(
             0,
             (columns, sign) => columns + (sign == '\t' ? levelColumns - columns % levelColumns : 1)
@@ -53,7 +50,6 @@ public sealed class IsDeeper(SyntaxToken token, SyntaxToken start, int levels, A
                 .GetLineFromPosition(token.SpanStart)
             : default;
 
-    /// <summary>The columns of one level, as the .editorconfig gives them for the file.</summary>
     private static int LevelColumns(SyntaxToken token, AnalyzerOptions options) =>
         new[] { "indent_size", "tab_width" }
             .SelectMany(key => new ListedNames(options, token.GetLocation(), key))

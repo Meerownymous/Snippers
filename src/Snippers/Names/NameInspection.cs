@@ -38,7 +38,7 @@ public sealed class NameInspection(Func<ISymbol, IEnumerable<object[]>> nameAsFa
     )
     {
         if (context.SemanticModel.GetDeclaredSymbol(context.Node, context.CancellationToken) is { } symbol
-            && IsFirstAuthored(symbol, context.Node.GetLocation(), context.Options)
+            && IsFirstAuthoredDeclaration(symbol, context.Node.GetLocation(), context.Options)
             && !new IsImposed(symbol)
                 .Holds()
         )
@@ -53,8 +53,7 @@ public sealed class NameInspection(Func<ISymbol, IEnumerable<object[]>> nameAsFa
                 );
     }
 
-    /// <summary>Whether the declaration holds the first authored place of its symbol.</summary>
-    private static bool IsFirstAuthored(ISymbol symbol, Location declaration, AnalyzerOptions options) =>
+    private static bool IsFirstAuthoredDeclaration(ISymbol symbol, Location declaration, AnalyzerOptions options) =>
         new AuthoredLocation(symbol, options)
             .Value() is var first
         && declaration.SourceTree == first.SourceTree

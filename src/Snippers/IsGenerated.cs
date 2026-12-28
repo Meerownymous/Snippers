@@ -8,7 +8,6 @@ namespace Snippers;
 
 /// <summary>Whether the file is generated.</summary>
 public sealed class IsGenerated(SyntaxTree file, AnalyzerOptions options) : FactEnvelope(() =>
-    // The compiler reads the same signs: the option generated_code, the name of the file and its header.
     options.AnalyzerConfigOptionsProvider.GetOptions(file)
         .TryGetValue("generated_code", out var marked) && bool.TryParse(marked, out var generated)
             ? generated
@@ -24,7 +23,6 @@ public sealed class IsGenerated(SyntaxTree file, AnalyzerOptions options) : Fact
                     .EndsWith(ending, StringComparison.OrdinalIgnoreCase)
             );
 
-    /// <summary>Whether a comment above the first line of code says that the file is generated.</summary>
     private static bool HasGeneratedHeader(SyntaxTree file) =>
         file.GetRoot()
             .GetLeadingTrivia()

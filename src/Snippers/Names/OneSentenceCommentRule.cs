@@ -20,10 +20,10 @@ public sealed class OneSentenceCommentRule() : RuleEnvelope(
         (comment, documentedToken, options) =>
             Regex.Matches(comment, BLOCK, RegexOptions.Singleline)
                 .Cast<Match>()
-                .Where(block => block.Groups[1].Value == "summary" || !MayRemark(documentedToken, options))
+                .Where(block => block.Groups[1].Value == "summary" || !MayHaveLongRemarks(documentedToken, options))
                 .SelectMany(block =>
                     Faults(
-                        new AsProse(block.Groups[2].Value)
+                        new CommentProse(block.Groups[2].Value)
                             .Value()
                     ).Take(1)
                         .Select(fault => new object[] { block.Groups[1].Value, fault })
@@ -37,8 +37,7 @@ public sealed class OneSentenceCommentRule() : RuleEnvelope(
 
     private const string ABBREVIATION = @"\b(?:\p{L}\.\p{L}|cf|vs|etc|approx|ca|Dr|Mr|Mrs|Ms|Prof|St)";
 
-    /// <summary>Whether the comment is that of an interface whose remarks may be longer.</summary>
-    private static bool MayRemark(SyntaxToken documentedToken, AnalyzerOptions options) =>
+    private static bool MayHaveLongRemarks(SyntaxToken documentedToken, AnalyzerOptions options) =>
         documentedToken.Parent is { } node
         && node.AncestorsAndSelf()
             .OfType<InterfaceDeclarationSyntax>()

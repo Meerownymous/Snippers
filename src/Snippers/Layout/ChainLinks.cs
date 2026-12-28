@@ -23,21 +23,20 @@ public sealed class ChainLinks(ExpressionSyntax end) : IEnumerable<ChainLink>
         new IsLink(end)
             .Holds() &&
         !IsPart(end)
-                ? Linked(
-                    Parts(end)
+                ? LinksBetween(
+                    PartsFromStart(end)
                         .Reverse()
                         .ToList()
                 )
                 : [];
 
-    /// <summary>The links of the parts, the first of which is the start of the chain.</summary>
-    private static IEnumerable<ChainLink> Linked(IReadOnlyList<ExpressionSyntax> parts)
+    private static IEnumerable<ChainLink> LinksBetween(IReadOnlyList<ExpressionSyntax> parts)
     {
-        var called = !IsName(parts[0]) &&
+        var called = !NamesWithoutCall(parts[0]) &&
         !new IsSpelledOut(parts[0])
             .Holds();
         foreach (var part in parts)
-            foreach (var sign in Signs(part))
+            foreach (var sign in LeadingSigns(part))
             {
                 yield return (sign, parts[0], called &&
                 new IsCalled(part)
@@ -48,8 +47,7 @@ public sealed class ChainLinks(ExpressionSyntax end) : IEnumerable<ChainLink>
             }
     }
 
-    /// <summary>The sign that leads to the part, where one does.</summary>
-    private static IEnumerable<SyntaxToken> Signs(ExpressionSyntax part) =>
+    private static IEnumerable<SyntaxToken> LeadingSigns(ExpressionSyntax part) =>
         part switch
         {
             MemberAccessExpressionSyntax access => [access.OperatorToken],
@@ -59,8 +57,7 @@ public sealed class ChainLinks(ExpressionSyntax end) : IEnumerable<ChainLink>
             _ => []
         };
 
-    /// <summary>The expression and each one it is built on, down to the start of the chain.</summary>
-    private static IEnumerable<ExpressionSyntax> Parts(ExpressionSyntax part)
+    private static IEnumerable<ExpressionSyntax> PartsFromStart(ExpressionSyntax part)
     {
         for (; new IsLink(part)
             .Holds(); part = new Receiver(part)
@@ -78,8 +75,7 @@ public sealed class ChainLinks(ExpressionSyntax end) : IEnumerable<ChainLink>
         new Receiver(whole)
             .Value() == part;
 
-    /// <summary>Whether the start only names something, without a call.</summary>
-    private static bool IsName(ExpressionSyntax start) =>
+    private static bool NamesWithoutCall(ExpressionSyntax start) =>
         start is SimpleNameSyntax or InstanceExpressionSyntax or PredefinedTypeSyntax or AliasQualifiedNameSyntax &&
         !new IsCalled(start)
             .Holds();

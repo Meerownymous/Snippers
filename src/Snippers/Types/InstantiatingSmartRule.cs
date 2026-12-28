@@ -36,7 +36,6 @@ public sealed class InstantiatingSmartRule() : RuleEnvelope(
 
     private static bool IsExtension(ISymbol member) =>
         member is IMethodSymbol { IsExtensionMethod: true } ||
-        // An operator has no name that a class could share.
         member is not IMethodSymbol { MethodKind: MethodKind.UserDefinedOperator } &&
         member.ContainingType is { } owner &&
         new IsExtensionBlock(owner)
@@ -63,7 +62,6 @@ public sealed class InstantiatingSmartRule() : RuleEnvelope(
         new IsNamesake(made.Name, name)
             .Holds();
 
-    /// <summary>The name in the code, where the compiler calls the getter of a property get_Name.</summary>
     private static string AuthoredName(ISymbol member) =>
         member is IMethodSymbol { AssociatedSymbol: { } property } ? property.Name : member.Name;
 }

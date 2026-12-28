@@ -12,9 +12,9 @@ public sealed class NodeInspection<TNode>(Action<SyntaxNodeAnalysisContext, TNod
     public void Begin(AnalysisContext analysis, DiagnosticDescriptor finding) =>
         analysis.RegisterSyntaxNodeAction(
             // Roslyn hands over each node as its base class, and the kind tells its class.
-#pragma warning disable STRICT1021
+#pragma warning disable SNIP1021_Cast
             context => report(context, (TNode)context.Node, finding),
-#pragma warning restore STRICT1021
+#pragma warning restore SNIP1021_Cast
             kinds
         );
 }

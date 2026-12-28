@@ -28,7 +28,7 @@ public sealed class TestClassRule() : RuleEnvelope(
                 symbol.GetMembers()
                     .Where(member =>
                         !member.IsImplicitlyDeclared &&
-                        IsDeclaration(member) &&
+                        StandsByItself(member) &&
                         !new IsTest(member)
                             .Holds()
                     )
@@ -43,8 +43,7 @@ public sealed class TestClassRule() : RuleEnvelope(
                 );
     }
 
-    /// <summary>Whether the member is one by itself, which the accessor of a property is not.</summary>
-    private static bool IsDeclaration(ISymbol member) =>
+    private static bool StandsByItself(ISymbol member) =>
         member is not IMethodSymbol method
         || method.MethodKind is MethodKind.Constructor or MethodKind.StaticConstructor or MethodKind.Ordinary;
 }
