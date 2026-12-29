@@ -25,13 +25,45 @@ The rule holds for a struct too, and for a record with a method, an operator or 
 
 ## Which interface to take
 
-A new class asks three questions before it takes an interface. One interface for each class would leave a reader as
-many names to learn as there are classes.
+One interface for each class would leave a reader as many names to learn as there are classes. So a new interface comes
+last. Four questions lead to it, in this order, and the first yes ends them.
 
-### An interface that stands comes first
+### 1. A function answers one question of one place
 
-Does an interface that stands fit the class, in the code or in .NET? A contract of .NET serves where its words fit the
-object: titles are an `IEnumerable<string>`, and variables read by their name are an
+Does one place alone ask one question? Then it takes a function, and nobody has to learn an interface for it:
+
+```csharp
+// Follows it: when a post is late is one question, asked here alone
+public sealed class LatePosts(IPosts posts, Func<string, bool> isLate) : IPosts
+{
+    public string[] Titles() =>
+        posts.Titles()
+            .Where(isLate)
+            .ToArray();
+}
+```
+
+If the answer takes more code, the caller hands over a method of a class of its own.
+
+### 2. An interface of the code that stands
+
+Does an interface of the code fit the class, and tell a reader what sets it apart from the others? Then the class takes
+it. Posts kept in a database are an `IPosts`, beside `FilePosts`:
+
+```csharp
+// Follows it: the IPosts that stands, in another form
+public sealed class DatabasePosts(string connection) : IPosts
+{
+    public string[] Titles() =>
+        new PostsTable(connection)
+            .Titles();
+}
+```
+
+### 3. A contract of .NET or of a package
+
+Does .NET, or a package in use, have a contract for it? Then the class takes that one, and the ready classes for it fit
+too. It serves where its words fit the object: variables read by their name are an
 `IReadOnlyDictionary<string, string>`. A collection is a list of things, never a box that may hold one. A class whose
 one interface is a collection of .NET passes the rule:
 
@@ -50,28 +82,13 @@ public sealed class Titles(string folder) : IEnumerable<string>
 }
 ```
 
-### It is taken where it tells the class apart
+### 4. A new interface names a new concept
 
-Does the interface tell a reader what sets the behaviour of the class apart from the others? Then the class takes it.
-`Titles` does nothing but list, and `IEnumerable<string>` says just that. Posts kept in a database would fit it too, by
-their titles, but so would any list of words. `IPosts` names them posts, so they take it, beside `FilePosts`:
+Does the class bring a concept that several places take, and that has two more forms? Then a new interface names it, and
+gives the code its structure. `IPosts` is such a concept, for posts in files, in a database and in memory are all its
+forms. An envelope that passes the behaviour on is no such form. Of the concepts that come to mind, the best one wins.
 
-```csharp
-// Follows it: the IPosts that stands, in another form
-public sealed class DatabasePosts(string connection) : IPosts
-{
-    public string[] Titles() =>
-        new PostsTable(connection)
-            .Titles();
-}
-```
-
-### A new interface names the best concept
-
-Else a new interface names a concept general enough for the class, and open to other forms of its behaviour, seen or
-used another way. Of the concepts that come to mind, the best one wins: a good one opens ways through the code that
-were not there before. Two more forms that come to mind show the room, and an envelope that passes the behaviour on is
-no such form. `IPosts` leaves that room, for posts in files, in a database and in memory are all its forms.
+If no question gets a yes, the work belongs into a class that stands.
 
 ## Contracts of .NET count for nothing
 
