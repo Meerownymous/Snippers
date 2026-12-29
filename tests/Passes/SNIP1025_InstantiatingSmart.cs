@@ -11,6 +11,10 @@ public sealed class JoinedTitles(params System.Collections.Generic.IEnumerable<I
 
 public static class TitleSmarts
 {
+    // The joined titles stay joined titles, with one more part.
+    public static JoinedTitles And(this JoinedTitles titles, ITitles others) =>
+        new JoinedTitles(titles, new JoinedTwice(others));
+
     // The compiler gathers the values for a `params` collection by itself.
     public static ITitles Joined(this ITitles titles, ITitles others) => new JoinedTitles(titles, others);
 

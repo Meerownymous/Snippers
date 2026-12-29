@@ -35,6 +35,34 @@ public sealed class InstantiatingSmartRuleTests
         );
 
     [Theory]
+    [InlineData("static JoinedPosts And(this JoinedPosts posts, string post) => new JoinedPosts(posts, new GivenPosts(post));")]
+    [InlineData("static JoinedPosts And(this JoinedPosts posts, string post) => new(posts, new GivenPosts(post));")]
+    [InlineData("static IPosts And(this JoinedPosts posts, string post) => new JoinedPosts(posts, new GivenPosts(post));")]
+    [InlineData("static JoinedPosts And(this JoinedPosts posts, string post) { return new JoinedPosts(posts, new GivenPosts(post)); }")]
+    [InlineData("static PostFeed And(this PostFeed feed, string post) => new PostFeed(feed, new GivenPosts(post));")]
+    [InlineData("static PostFeed And(this PostFeed feed, string post, IPosts others) => new PostFeed(feed, others, new GivenPosts(post));")]
+    public void Rule_PassesCopyOfTheExtendedOneWithNewPart(string method) =>
+        Assert.Empty(
+            new ReportedIds(new InstantiatingSmartRule(), new PostSmartsFile(method))
+        );
+
+    [Theory]
+    [InlineData("static JoinedPosts Same(this JoinedPosts posts) => new JoinedPosts(posts);")]
+    [InlineData("static JoinedPosts And(this JoinedPosts posts, IPosts others) => new JoinedPosts(posts, others);")]
+    [InlineData("static JoinedPosts And(this JoinedPosts posts, string post) => new JoinedPosts(new GivenPosts(post));")]
+    [InlineData("static JoinedPosts And(this JoinedPosts posts, IPosts others) => new JoinedPosts(others, new CachedPosts(posts));")]
+    [InlineData("static JoinedPosts And(this JoinedPosts posts, JoinedPosts others) => new JoinedPosts(others, new CachedPosts(posts));")]
+    [InlineData("static IPosts And(this IPosts posts, string post) => new JoinedPosts(posts, new GivenPosts(post));")]
+    [InlineData("static JoinedPosts And(this JoinedPosts posts, int id) => new JoinedPosts(posts, new GivenPosts(posts.Post(id)));")]
+    [InlineData("static JoinedPosts And(this JoinedPosts posts, int id) => new JoinedPosts(posts, new AsPosts(other => posts.Post(id)));")]
+    [InlineData("static PostFeed And(this PostFeed feed, IPosts others) => new PostFeed(feed, others);")]
+    public void Rule_ReportsAnyOtherCopy(string method) =>
+        Assert.Equal(
+            ["SNIP1025_InstantiatingSmart"],
+            new ReportedIds(new InstantiatingSmartRule(), new PostSmartsFile(method))
+        );
+
+    [Theory]
     [InlineData("static IPosts Cached(this IPosts posts, IPosts others) => others.With(new CachedPosts(posts));")]
     [InlineData("static IPosts Cached(this IPosts posts, IPosts others) => posts.With(others);")]
     [InlineData("static IPosts Cached(this IPosts posts, IPosts others) => posts.With(new JoinedPosts(others));")]
