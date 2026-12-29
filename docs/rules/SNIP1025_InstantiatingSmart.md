@@ -47,6 +47,9 @@ The class has the name of the method, and a noun may follow. An `As` ahead of ei
 
 A parameter, a constant, a static member, a method such as `posts.Post`, and a new object or an array of these.
 
+An element of the tuple that the method extends passes too, for a tuple only holds values side by side:
+`new JoinedPosts(posts.first, posts.second)`.
+
 The new object may turn into what the method returns by itself, such as a `OneOf`. The rule also holds the methods and
 properties of an `extension(…)` block of C# 14, and passes its operators.
 
