@@ -28,13 +28,15 @@ The rule holds for a struct too, and for a record with a method, an operator or 
 One interface for each class would leave a reader as many names to learn as there are classes. So a new interface comes
 last. Four questions lead to it, in this order, and the first yes ends them.
 
-### 1. A function answers one question of one place
+### A function answers one question of one place
 
 Does one place alone ask one question? Then it takes a function, and nobody has to learn an interface for it:
 
 ```csharp
 // Follows it: when a post is late is one question, asked here alone
-public sealed class LatePosts(IPosts posts, Func<string, bool> isLate) : IPosts
+public sealed class LatePosts(
+    IPosts posts, Func<string, bool> isLate
+) : IPosts
 {
     public string[] Titles() =>
         posts.Titles()
@@ -45,7 +47,7 @@ public sealed class LatePosts(IPosts posts, Func<string, bool> isLate) : IPosts
 
 If the answer takes more code, the caller hands over a method of a class of its own.
 
-### 2. An interface of the code that stands
+### An interface of the code comes next
 
 Does an interface of the code fit the class, and tell a reader what sets it apart from the others? Then the class takes
 it. Posts kept in a database are an `IPosts`, beside `FilePosts`:
@@ -60,7 +62,7 @@ public sealed class DatabasePosts(string connection) : IPosts
 }
 ```
 
-### 3. A contract of .NET or of a package
+### A contract of .NET or of a package follows
 
 Does .NET, or a package in use, have a contract for it? Then the class takes that one, and the ready classes for it fit
 too. It serves where its words fit the object: variables read by their name are an
@@ -82,13 +84,17 @@ public sealed class Titles(string folder) : IEnumerable<string>
 }
 ```
 
-### 4. A new interface names a new concept
+### A new interface names a new concept
 
 Does the class bring a concept that several places take, and that has two more forms? Then a new interface names it, and
-gives the code its structure. `IPosts` is such a concept, for posts in files, in a database and in memory are all its
-forms. An envelope that passes the behaviour on is no such form. Of the concepts that come to mind, the best one wins.
+gives the code its structure:
 
-If no question gets a yes, the work belongs into a class that stands.
+| Concept | Its forms | No form of it |
+| --- | --- | --- |
+| `IPosts` | posts in files, in a database, in memory | an envelope that passes the behaviour on |
+
+Of the concepts that come to mind, the best one wins. If no question gets a yes, the work belongs into a class that
+stands.
 
 ## Contracts of .NET count for nothing
 
