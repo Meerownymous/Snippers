@@ -22,6 +22,7 @@ public sealed class PostSmartsFile(string methods) : IEnumerable<SyntaxTree>
                 class AsPosts(Func<int, string> post) : IPosts { public IPosts With(IPosts others) => others; public string Post(int id) => post(id); }
                 class AsWith(Func<int, string> post) : IPosts { public IPosts With(IPosts others) => others; public string Post(int id) => post(id); }
                 class JoinedPosts(params IPosts[] posts) : IPosts { public IPosts With(IPosts others) => others; public string Post(int id) => posts[0].Post(id); }
+                class PostFeed(IPosts[] posts) { public PostFeed(PostFeed feed, params IPosts[] more) : this(more) { } }
                 class AreMany(IPosts posts, int limit, string name) { public bool Holds() => limit > 0; }
 
                 class Page

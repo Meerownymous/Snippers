@@ -16,7 +16,8 @@ public sealed class IsHandover(IOperation expression, string methodName) : FactE
         } &&
         !new IsExtensionBlock(owner)
             .Holds() &&
-        IsExtended(extended.Parameter) &&
+        new IsExtendedParameter(extended.Parameter)
+            .Holds() &&
         new Unconverted(handed[0].Value)
             .Value() is IObjectCreationOperation { Type: { } made } creation &&
         new IsInstantiation(creation)
@@ -24,14 +25,6 @@ public sealed class IsHandover(IOperation expression, string methodName) : FactE
         HoldsWords(made.Name, methodName)
 )
 {
-    private static bool IsExtended(IParameterSymbol parameter) =>
-        parameter.Ordinal == 0 && OpensExtension(parameter.ContainingSymbol);
-
-    private static bool OpensExtension(ISymbol holder) =>
-        holder is IMethodSymbol { IsExtensionMethod: true } ||
-        new IsExtensionBlock(holder)
-            .Holds();
-
     private static bool HoldsWords(string name, string words) =>
         $" {string.Join(" ", new NameWords(name))} "
             .Contains($" {string.Join(" ", new NameWords(words))} ");

@@ -5,12 +5,12 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Snippers.Types;
 
-/// <summary>A rule that reports an extension method that does more than make a new object of its namesake class, or hand one over.</summary>
+/// <summary>A rule that reports an extension method that does more than make a new object, or hand one over.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InstantiatingSmartRule() : RuleEnvelope(
     "SNIP1025_InstantiatingSmart",
     "An extension method only instantiates",
-    "'{0}' does more than make a new object of a class with its name. Put what it does into such a class, and let the method return a new one, or hand one to the object it extends.",
+    "'{0}' does more than make a new object of a class with its name. Put what it does into such a class, and let the method return a new one, or hand one to the object it extends or to a new object of the same class.",
     DiagnosticSeverity.Error,
     (context, descriptor) => context.RegisterOperationBlockAction(blocks => Report(blocks, descriptor))
 )
@@ -52,6 +52,8 @@ public sealed class InstantiatingSmartRule() : RuleEnvelope(
 
     private static bool MakesOrHands(IOperation returned, string name) =>
         IsNewNamesake(returned, name) ||
+        new IsExtendedCopy(returned)
+            .Holds() ||
         new IsHandover(returned, name)
             .Holds();
 

@@ -5,8 +5,11 @@
 | warning | error |
 
 We want every object to have a class that we can find, test and swap. An extension method that does work hides it in
-static code. One that makes an object of a lambda invents an object without a class. So it returns a new object of a
-class with its name, or hands one to the object it extends, and does nothing else.
+static code. One that makes an object of a lambda invents an object without a class. So it only makes a new object:
+
+- of a class with its name,
+- one that it hands to the object it extends, or
+- a copy of the object it extends, with a new part.
 
 ```csharp
 // Breaks the rule
@@ -79,6 +82,42 @@ public static class StepSmarts
 ```
 
 What the class may take stays the same, so a lambda is reported here too.
+
+## A copy with a new part
+
+Where an option fits one class alone, the extension method extends that class and no interface. The compiler then
+refuses it on every other object. It makes a new object of the same class from the old one and a new part. So several of
+them chain in any order:
+
+```csharp
+// Follows it
+public sealed record Topic(string Name);
+
+public interface IPosts
+{
+    string[] Titles();
+}
+
+public sealed class GivenPosts(params string[] titles) : IPosts
+{
+    public GivenPosts(GivenPosts posts, Topic topic) : this(
+        [.. posts.Titles(), topic.Name]
+    )
+    { }
+
+    public string[] Titles() => titles;
+}
+
+public static class GivenPostsSmarts
+{
+    public static GivenPosts About(
+        this GivenPosts posts, string topic
+    ) =>
+        new GivenPosts(posts, new Topic(topic));
+}
+```
+
+The old object comes first, and one of the others is new. The method may have any name.
 
 ## What it reports
 
