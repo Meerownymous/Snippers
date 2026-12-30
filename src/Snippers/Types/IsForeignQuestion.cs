@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Types;
 
-/// <summary>Whether an exception is asked for its class, or a value of a third-party API for one of that kind.</summary>
+/// <summary>Whether the code asks an exception for its class, or checks a third-party object for a third-party class.</summary>
 public sealed class IsForeignQuestion(ITypeSymbol declared, ITypeSymbol asked, Compilation compilation, AnalyzerOptions options)
     : FactEnvelope(() =>
         declared is INamedTypeSymbol given &&

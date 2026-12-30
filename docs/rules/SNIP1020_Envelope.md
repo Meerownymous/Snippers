@@ -4,8 +4,8 @@
 | --- | --- |
 | warning | error |
 
-An envelope is an abstract class that implements an interface by handing each call on. We want it to hold all the
-forwarding, so the class that derives from it says only what is special about it.
+An envelope is an abstract class that implements an interface by passing each call on. We want all the forwarding to be
+in the envelope. The class that derives from it then only says what is special about it.
 
 ```csharp
 // The envelope of IPayment
@@ -27,22 +27,22 @@ public sealed class CardPayment(ICard card)
 
 ## When the rule asks for an envelope
 
-The rule speaks once your code holds an envelope for the interface. It knows one by three signs:
+The rule applies as soon as your code has an envelope for the interface. It recognizes one by three signs:
 
 - The class is abstract.
 - It implements the interface.
-- It is named for the interface: `PaymentEnvelope` for `IPayment`.
+- It is named after the interface: `PaymentEnvelope` for `IPayment`.
 
 ### Envelopes of other projects
 
-An envelope in a project that you reference counts too, and one of a package does not.
+An envelope in a project that you reference counts too. One from a package doesn't.
 
 ### Records and structs
 
-A record and a struct cannot derive from an envelope, so the rule asks for a class in their place.
+A record and a struct can't derive from an envelope, so the rule asks you to make them a class.
 
 ## An interface with a generic member
 
-A lambda states no generic member such as `T Archive<T>()`. A class whose interface has one implements it by itself, and
-passes. That ends where a class beside the envelope takes lambdas alone, as a `LambdaArchives(Func<object>)` does. Every
-other class can then wear the envelope and hand it that one.
+A lambda can't implement a generic member such as `T Archive<T>()`. If an interface has one, its classes implement it
+themselves and pass. This changes if a class next to the envelope implements the interface and only takes lambdas, such
+as a `LambdaArchives(Func<object>)`. Every other class can then derive from the envelope and pass it that object.

@@ -4,7 +4,7 @@
 | --- | --- |
 | warning | warning |
 
-We want a name to be read at a glance, and a reader takes in four words at once. The folder and the signature carry the
+We want to read a name at a glance, and a reader can take in four words at once. The folder and the signature say the
 rest, so a longer name mostly repeats them.
 
 ```csharp
@@ -19,10 +19,10 @@ public sealed class PostgresOverdueInvoicesQuery(
 ) : IQuery { }
 ```
 
-A run of capitals is one word, and a number belongs to the word before it. `Utf8JsonOrders` has three words.
+Several capitals in a row are one word, and a number belongs to the word before it. `Utf8JsonOrders` has three words.
 
 ## What passes
 
-- The name of a test that xunit runs, for it is a sentence.
-- The `Tests` of a test class and the `I` of an interface, which count for nothing.
-- A name that a base class or an interface gives. The rule reports it once, where it was chosen.
+- The name of a test that xunit runs, because it is a sentence.
+- The `Tests` of a test class and the `I` of an interface, which don't count.
+- A name that comes from a base class or an interface. The rule reports it once, where it was chosen.

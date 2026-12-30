@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Types;
 
-/// <summary>A rule that reports a static field other than a const, the one behind a static property included.</summary>
+/// <summary>Rule that reports a static field that isn't a const, including the one behind a static property.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class StaticFieldRule() : RuleEnvelope(
     "SNIP1012_StaticField",

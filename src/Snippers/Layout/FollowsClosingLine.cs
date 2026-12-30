@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace Snippers.Layout;
 
-/// <summary>Whether the token comes right behind a closing sign that has nothing but closing signs before it on its line.</summary>
+/// <summary>Whether the token comes right after a closing bracket that has only closing brackets before it on its line.</summary>
 public sealed class FollowsClosingLine(SyntaxToken token) : FactEnvelope(() =>
     IsClosingSign(token.GetPreviousToken()) &&
     new BeginsClosingLine(token.GetPreviousToken())

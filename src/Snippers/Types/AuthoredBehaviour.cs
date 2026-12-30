@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Types;
 
-/// <summary>The methods, operators and properties with a body that an author wrote into a class.</summary>
+/// <summary>Methods, operators and properties with a body that an author wrote in a class.</summary>
 public sealed class AuthoredBehaviour(INamedTypeSymbol symbol, AnalyzerOptions options) : IEnumerable<ISymbol>
 {
     public IEnumerator<ISymbol> GetEnumerator() =>

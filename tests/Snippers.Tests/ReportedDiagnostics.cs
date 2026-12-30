@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Tests;
 
-/// <summary>What code compiles with under the rules: their diagnostics and any error of the compiler.</summary>
+/// <summary>Everything reported when code is compiled with the rules, including compiler errors.</summary>
 public sealed class ReportedDiagnostics(
     ImmutableArray<DiagnosticAnalyzer> rules,
     IEnumerable<SyntaxTree> files,

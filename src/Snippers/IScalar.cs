@@ -1,6 +1,6 @@
 namespace Snippers;
 
-/// <summary>One value that the code gives.</summary>
+/// <summary>Single value taken from the code.</summary>
 public interface IScalar<out T>
 {
     /// <summary>The value.</summary>

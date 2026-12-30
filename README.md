@@ -1,7 +1,7 @@
 # Snippers
 
-Snippers holds C# code to a set of design rules while it compiles. A breach shows where it is written, in the editor
-and in the build:
+Snippers checks your C# code against a set of design rules while it compiles. If your code breaks a rule, you see it
+right there, in the editor and in the build:
 
 ```text
 Person.cs(7,21): SNIP1002_InterfaceCount: 'Person' implements 2
@@ -9,105 +9,107 @@ interfaces. Split it into one class for each interface, or let
 one decorate the other.
 ```
 
-The rules come as two packages. `Snippers.Tolerant` warns, and `Snippers.Harsh` fails the build.
+The rules come in two packages. `Snippers.Tolerant` warns, and `Snippers.Harsh` fails the build.
 
 ## Tolerant shows what the rules find
 
-As a developer, I want to see where my code leaves the rules while it still builds.
+As a developer, I want to see where my code breaks the rules, but it should still build.
 
 ```bash
 dotnet add package Snippers.Tolerant --prerelease
 ```
 
-Every rule warns. An existing project can start here and work through its warnings.
+Every rule warns. If you have an existing project, you can start here and work through its warnings.
 
-## Harsh keeps the code to the rules
+## Harsh makes the code follow the rules
 
-As a developer, I want a breach to stop the build before it reaches a colleague.
+As a developer, I want the build to fail if I break a rule, before a colleague gets my code.
 
 ```bash
 dotnet add package Snippers.Harsh --prerelease
 ```
 
-A rule fails the build, and the few that ask for judgement only warn. The page of a rule names its severity.
+A broken rule fails the build, and the few rules that need judgement only warn. The page of each rule tells you its
+severity.
 
-An analyzer that does not load fails the build too, for a rule that did not run looks like code without a breach. This
-holds for a broken analyzer of another package as well, since all share the codes CS8032, CS8033, CS8034 and CS9057.
+The build also fails if an analyzer doesn't load, because a rule that didn't run looks like a rule that found nothing.
+This also happens with a broken analyzer from another package, because all analyzers share the codes CS8032, CS8033,
+CS8034 and CS9057.
 
 ## An .editorconfig sets each rule of Tolerant
 
-As a developer, I want to choose the severity of a single rule while I bring my code to the rules.
+As a developer, I want to choose the severity of a single rule while I'm still cleaning up my code.
 
 ```ini
 [*.cs]
-# A breach of this rule fails the build.
+# Breaking this rule fails the build.
 dotnet_diagnostic.SNIP1002_InterfaceCount.severity = error
 ```
 
-The severity can be `error`, `warning`, `suggestion` or `none`. One key sets all rules at once, and a line for a single
-rule wins over it:
+The severity can be `error`, `warning`, `suggestion` or `none`. You can also set all rules at once with one key. A line
+for a single rule wins over it:
 
 ```ini
 [*.cs]
 dotnet_analyzer_diagnostic.category-Snippers.severity = none
 ```
 
-The key for every analyzer, `dotnet_analyzer_diagnostic.severity`, leaves Tolerant at its warnings.
+The key for every analyzer, `dotnet_analyzer_diagnostic.severity`, doesn't change the warnings of Tolerant.
 
-## Harsh takes an exception from a list alone
+## Harsh only accepts exceptions from a list
 
-As a maintainer, I want to approve each exception, so that no rule is off without my word.
+As a maintainer, I want to approve each exception, so nobody can switch off a rule without asking me.
 
 ```text
 # snippers.exceptions
 SNIP1016_NullLiteral  Shop/ParsedOrder.cs  System.Text.Json answers null
 ```
 
-A pragma holds in a file that the list names. Any other one fails the build, and so does a rule that `NoWarn` or an
-`.editorconfig` sets below `error`. No line covers a folder. What the rule cannot see is on its page:
+A pragma works in a file that is in the list. Any other pragma fails the build, and so does a rule that `NoWarn` or an
+`.editorconfig` sets below `error`. You can't approve a whole folder with one line. The page of the rule says what it
+can't see:
 [SNIP1027_UnapprovedException](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1027_UnapprovedException.md).
 
-## A project names its own words
+## Your project can add its own words
 
-As a developer, I want a rule to know the words of my project, so it stays on for all the rest.
+As a developer, I want a rule to know the words of my project, so I can leave it on for everything else.
 
 ```ini
 [*.cs]
-# A rule of our shop is named for the fact it states: IsOverdue.
+# Our shop names a rule after the fact it states: IsOverdue.
 snippers.interfaces_without_noun = IRule
 ```
 
 | Key | Rule | What it lists |
 | --- | --- | --- |
-| `snippers.interfaces_without_noun` | `SNIP4001_InterfaceNoun` | interfaces whose classes leave their noun out |
-| `snippers.echoing_methods` | `SNIP4006_EchoingMethod` | methods that may be named for what they give back |
+| `snippers.interfaces_without_noun` | `SNIP4001_InterfaceNoun` | interfaces whose classes leave out the noun |
+| `snippers.echoing_methods` | `SNIP4006_EchoingMethod` | methods that may be named after what they return |
 | `snippers.interfaces_with_remarks` | `SNIP4008_OneSentenceComment` | interfaces whose remarks may be longer |
 | `snippers.empty_types` | `SNIP1008_EmptyObject` | types that may be empty |
 
 ## The rules about tests know xunit
 
-As a developer, I want my test classes to pass the rules for all other classes.
+As a developer, I don't want my test classes to break the rules that are meant for all other classes.
 
-A test needs no interface, no doc comment and no short name. The rules know one by the `[Fact]` or the `[Theory]` of
-xunit. A test of NUnit or MSTest looks like any other method to them, and `SNIP5001_TestClass` and
-`SNIP5002_TestAssertion` pass over it.
-Such a test project takes Tolerant and switches four rules off:
+A test needs no interface, no doc comment and no short name. The rules recognize a test by the `[Fact]` or the
+`[Theory]` of xunit. To them, a test of NUnit or MSTest looks like any other method, and `SNIP5001_TestClass` and
+`SNIP5002_TestAssertion` ignore it. For such a test project, use Tolerant and switch off four rules:
 
 ```ini
 [*.cs]
 # A test class implements no interface, and its tests are public.
 dotnet_diagnostic.SNIP1003_InterfaceRequired.severity = none
 dotnet_diagnostic.SNIP1010_PublicMember.severity = none
-# The name of a test class says what it holds to.
+# The name of a test class says what it tests.
 dotnet_diagnostic.SNIP1014_PublicDocumentation.severity = none
 # The name of a test is a sentence.
 dotnet_diagnostic.SNIP4009_ShortName.severity = none
 ```
 
-## A project takes one of the two
+## A project uses one of the two packages
 
-Both packages hold the same rules at different severities. With both in one project, nothing would say which severity
-counts. The build fails and asks to choose one.
+Both packages have the same rules with different severities. If a project had both, nobody could say which severity
+counts. So the build fails and asks you to choose one.
 
 ```xml
 <ItemGroup>
@@ -118,9 +120,9 @@ counts. The build fails and asks to choose one.
 </ItemGroup>
 ```
 
-The package serves the project that references it. `PrivateAssets="all"` keeps it out of the packages that you publish
-yourself, and `dotnet add package` adds that line for you. Where you list `IncludeAssets`, name `build` among them, for
-the rules lie there.
+The package only checks the project that references it. `PrivateAssets="all"` keeps it out of the packages that you
+publish yourself, and `dotnet add package` adds that line for you. If you list `IncludeAssets`, include `build`, because
+that is where the rules are.
 
 ---
 
@@ -128,7 +130,7 @@ the rules lie there.
 
 Each rule has a page with its reason, an example and its severities:
 [docs/rules](https://github.com/Meerownymous/Snippers/tree/main/docs/rules). An id is a number and a short name, such as
-`SNIP1002_InterfaceCount`. The first digit names its group:
+`SNIP1002_InterfaceCount`. The first digit tells you its group:
 
 | Ids | Group |
 | --- | --- |
@@ -140,5 +142,5 @@ Each rule has a page with its reason, an example and its severities:
 
 ## Requirements
 
-Snippers needs the SDK of .NET 8 or newer, and your project may target any framework. An older compiler cannot run the
-rules and says so with CS9057: Harsh fails the build, and Tolerant warns.
+Snippers needs the SDK of .NET 8 or newer, and your project may target any framework. An older compiler can't run the
+rules and tells you so with CS9057: Harsh fails the build, and Tolerant warns.

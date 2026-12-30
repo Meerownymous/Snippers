@@ -6,7 +6,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Snippers.Names;
 
 /// <summary>
-/// A rule that reports a class, an interface or the like whose name ends in Handler, Producer, Factory, Manager, Service or Helper.
+/// Rule that reports a class, an interface or the like whose name ends in Handler, Producer, Factory, Manager, Service or
+/// Helper.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class AvoidedNounRule() : RuleEnvelope(

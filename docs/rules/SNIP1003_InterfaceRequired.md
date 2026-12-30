@@ -4,8 +4,9 @@
 | --- | --- |
 | warning | error |
 
-A caller that knows only the interface takes any class that implements it. If we want to keep posts in a database in
-place of files, we hand over another class. A class without an interface can only be replaced by changing its callers.
+A caller that only knows the interface works with any class that implements it. If we want to keep posts in a database
+instead of files, we pass in another class. If a class has no interface, you can only replace it by changing its
+callers.
 
 ```csharp
 // Breaks the rule
@@ -14,26 +15,27 @@ public sealed class FilePosts(string folder)
     public string[] Titles() => Directory.GetFiles(folder);
 }
 
-// Follows it: a caller takes IPosts and never learns of the files
+// Follows it: a caller only sees IPosts, and no files
 public sealed class FilePosts(string folder) : IPosts
 {
     public string[] Titles() => Directory.GetFiles(folder);
 }
 ```
 
-The rule holds for a struct too, and for a record with a method, an operator or a property with a body.
+The rule also applies to a struct, and to a record with a method, an operator or a property with a body.
 
 ## Which interface to take
 
-One interface for each class would leave a reader as many names to learn as there are classes. So a new interface comes
-last. Four questions lead to it, in this order, and the first yes ends them.
+If every class had its own interface, a reader would have to learn as many extra names as there are classes. So a new
+interface is the last choice. Ask these four questions in this order, and stop at the first yes.
 
-### A function answers one question of one place
+### A function is enough for one question in one place
 
-Does one place alone ask one question? Then it takes a function, and nobody has to learn an interface for it:
+Is there only one place that asks, and does it only ask one question? Then it takes a function, and nobody has to learn
+an interface for it:
 
 ```csharp
-// Follows it: when a post is late is one question, asked here alone
+// Follows it: only this class asks whether a post is late
 public sealed class LatePosts(
     IPosts posts, Func<string, bool> isLate
 ) : IPosts
@@ -45,15 +47,15 @@ public sealed class LatePosts(
 }
 ```
 
-If the answer takes more code, the caller hands over a method of a class of its own.
+If the answer takes more code, put it into a method of its own class, and let the caller pass that method.
 
-### An interface of the code comes next
+### An interface you already have comes next
 
-Does an interface of the code fit the class, and tell a reader what sets it apart from the others? Then the class takes
-it. Posts kept in a database are an `IPosts`, beside `FilePosts`:
+Does an interface in your code fit the class, and does it tell a reader how the class differs from the others? Then use
+it. Posts in a database are an `IPosts`, just like `FilePosts`:
 
 ```csharp
-// Follows it: the IPosts that stands, in another form
+// Follows it: another form of the IPosts we already have
 public sealed class DatabasePosts(string connection) : IPosts
 {
     public string[] Titles() =>
@@ -62,12 +64,12 @@ public sealed class DatabasePosts(string connection) : IPosts
 }
 ```
 
-### A contract of .NET or of a package follows
+### Then comes a contract of .NET or of a package
 
-Does .NET, or a package in use, have a contract for it? Then the class takes that one, and the ready classes for it fit
-too. It serves where its words fit the object: variables read by their name are an
-`IReadOnlyDictionary<string, string>`. A collection is a list of things, never a box that may hold one. A class whose
-one interface is a collection of .NET passes the rule:
+Does .NET, or a package you already use, have a contract for it? Then use that one, and the existing classes for it work
+with yours too. Its words have to fit your object: variables that you read by name are an
+`IReadOnlyDictionary<string, string>`. A collection is a list of things, and never a box that may hold one. A class
+passes the rule if its only interface is a collection of .NET:
 
 ```csharp
 using System.Collections;
@@ -86,68 +88,72 @@ public sealed class Titles(string folder) : IEnumerable<string>
 
 ### A new interface names a new concept
 
-Does the class bring a concept that several places take, and that has two more forms? Then a new interface names it, and
-gives the code its structure:
+Does the class introduce a concept that several places use, and that has two more forms? Then create a new interface for
+it. It gives your code its structure:
 
-| Concept | Its forms | No form of it |
+| Concept | Its forms | Doesn't count as a form |
 | --- | --- | --- |
-| `IPosts` | posts in files, in a database, in memory | an envelope that passes the behaviour on |
+| `IPosts` | posts in files, in a database, in memory | an envelope that only passes the calls on |
 
-Of the concepts that come to mind, the best one wins. If no question gets a yes, the work belongs into a class that
-stands.
+If you can think of several concepts, take the best one. If you answered every question with no, the work belongs in a
+class that already exists.
 
-## Contracts of .NET count for nothing
+## Contracts of .NET don't count
 
-`IEquatable<T>`, `IComparable<T>` and the other contracts that [SNIP1002_InterfaceCount](SNIP1002_InterfaceCount.md)
-lists say nothing about a role. A class with one of these alone is reported, and one with a collection such as
-`IEnumerable<T>` passes. `IDisposable` and `IAsyncDisposable` alone pass, as the next section says.
+`IEquatable<T>`, `IComparable<T>` and the other contracts listed in
+[SNIP1002_InterfaceCount](SNIP1002_InterfaceCount.md) say nothing about a role. If a class only has one of these, the
+rule reports it. A class with a collection such as `IEnumerable<T>` passes. A class that only has `IDisposable` or
+`IAsyncDisposable` passes too, as the next section says.
 
 ## What passes
 
-- A record that only carries values
-- A class whose base class brings the interface, such as an exception
-- A class with tests of xunit, its own or inherited ones, and a class that nests such classes
-- An attribute, a `ref struct` and the class that starts the program, for the language sets their shape
-- An analyzer and a suppressor of Roslyn, for the compiler knows them by the base class `DiagnosticAnalyzer` alone
-- A class or a struct whose only interfaces are `IDisposable` and `IAsyncDisposable`, for its role is a stretch that a
-  `using` ends
-- A class over an abstract class of .NET such as `Stream` or `JsonConverter<T>`, through abstract classes alone, for
-  .NET knows it by that class
+- A record that only has values
+- A class that gets its interface from its base class, such as an exception
+- A class with xunit tests, its own or inherited ones, and a class that nests such classes
+- An attribute, a `ref struct` and the class that starts the program, because the language dictates their shape
+- A Roslyn analyzer or suppressor, because the compiler only recognizes them by the base class `DiagnosticAnalyzer`
+- A class or a struct whose only interfaces are `IDisposable` and `IAsyncDisposable`, because its role is to last until
+  its `using` ends
+- A class that derives from an abstract class of .NET such as `Stream` or `JsonConverter<T>`, because .NET knows it by
+  that class. Every class in between has to be abstract too.
 
-## Disposable alone
+## Only disposable
 
-Only the interfaces of our own classes make a class disposable alone. A base class of a library, such as `Hub` of
-SignalR, brings `IDisposable` beside the role that its framework knows the class by.
+This exception only looks at interfaces that your own classes declare. A base class from a library, such as `Hub` of
+SignalR, also brings `IDisposable`, but its framework knows the class by another role. The rule still reports such a
+class.
 
 ## An abstract class of .NET
 
-An abstract class of .NET lies in a library of the runtime, signed with one of these keys:
+The rule recognizes an abstract class of .NET by its library. The library belongs to the runtime and is signed with one
+of these keys:
 
 | Token of the key | What it signs |
 | --- | --- |
-| `7cec85d7bea7798e` | `System.Private.CoreLib`, which holds `Object` and `Stream` |
+| `7cec85d7bea7798e` | `System.Private.CoreLib`, which contains `Object` and `Stream` |
 | `b03f5f7f11d50a3a` | most libraries of the runtime, such as `System.Runtime` and `System.Linq.Expressions` |
-| `cc7b13ffcd2ddd51` | `netstandard` and the libraries that ship as packages too, such as `System.Text.Json` |
-| `b77a5c561934e089` | `mscorlib`, `System` and `System.Core`, which .NET Framework began with |
+| `cc7b13ffcd2ddd51` | `netstandard` and the libraries that also ship as packages, such as `System.Text.Json` |
+| `b77a5c561934e089` | `mscorlib`, `System` and `System.Core`, the first libraries of .NET Framework |
 
-Our own abstract class has none of these keys, in a namespace `System` too. A class of a concrete class such as
-`MemoryStream` stays reported, for that class does the work by itself. ASP.NET Core and Roslyn sign with keys of their
-own, so a class of `ControllerBase` or of `CSharpSyntaxWalker` stays reported.
+Your own abstract class has none of these keys, even if its namespace is `System`. The rule still reports a class that
+derives from a concrete class such as `MemoryStream`, because that class already does the work itself. ASP.NET Core and
+Roslyn sign with their own keys, so the rule also reports a class that derives from `ControllerBase` or
+`CSharpSyntaxWalker`.
 
 ## A framework that asks for a base class
 
-Some frameworks know a class by its base class or by a method of a certain name, and offer no interface:
+Some frameworks recognize a class by its base class or by a method with a certain name, and offer no interface:
 
-- A controller of ASP.NET Core derives from `ControllerBase`, and a hub of SignalR from `Hub`. A hub stays reported,
-  for the `IDisposable` that `Hub` brings is no interface of ours.
+- A controller of ASP.NET Core derives from `ControllerBase`, and a hub of SignalR from `Hub`. The rule still reports a
+  hub, because its `IDisposable` comes from `Hub` and isn't declared by our class.
 - A middleware has a public `InvokeAsync`.
 
 The framework calls the public methods of such a class, so [SNIP1010_PublicMember](SNIP1010_PublicMember.md) reports
-each of them too. A pragma with the reason marks each class, and [the list of
-exceptions](SNIP1027_UnapprovedException.md) names its file:
+each of them too. Mark each class with a pragma and a comment that gives the reason, and add its file to
+[the list of exceptions](SNIP1027_UnapprovedException.md):
 
 ```csharp
-// SignalR knows a hub by its base class alone.
+// SignalR only recognizes a hub by its base class.
 #pragma warning disable SNIP1003_InterfaceRequired
 #pragma warning disable SNIP1010_PublicMember
 public sealed class ChatHub : Hub

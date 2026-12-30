@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Layout;
 
-/// <summary>A rule that reports a step that shares its line with another one.</summary>
+/// <summary>Rule that reports a step that shares its line with another one.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class StepLineRule() : RuleEnvelope(
     "SNIP2005_StepLine",
@@ -37,7 +37,7 @@ public sealed class StepLineRule() : RuleEnvelope(
         text.Split('\r', '\n')
             .First();
 
-    /// <summary>Each token under this node that begins a step and shares its line with what is before it.</summary>
+    /// <summary>Each token under this node that begins a step and shares its line with something before it.</summary>
     private sealed class CrowdedTokens(SyntaxNode root) : IEnumerable<SyntaxToken>
     {
         public IEnumerator<SyntaxToken> GetEnumerator() =>

@@ -8,7 +8,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Testing;
 
-/// <summary>A rule that reports a test that asserts more than once.</summary>
+/// <summary>Rule that reports a test that asserts more than once.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TestAssertionRule() : RuleEnvelope(
     "SNIP5002_TestAssertion",
@@ -48,7 +48,7 @@ public sealed class TestAssertionRule() : RuleEnvelope(
                 );
     }
 
-    /// <summary>The calls within a test that assert, less those that only hand their value to another assertion.</summary>
+    /// <summary>Asserting calls in a test, without those that only pass their value to another assertion.</summary>
     private sealed class AssertingCalls(Compilation compilation, SyntaxNode test) : IEnumerable<InvocationExpressionSyntax>
     {
         public IEnumerator<InvocationExpressionSyntax> GetEnumerator() =>

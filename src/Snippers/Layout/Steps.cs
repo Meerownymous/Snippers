@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Snippers.Layout;
 
-/// <summary>How many calls and constructions the chain that ends here takes, one after the other.</summary>
+/// <summary>Number of calls and constructions in a row in the chain that ends here.</summary>
 public sealed class Steps(ExpressionSyntax end) : ScalarEnvelope<int>(() =>
     end switch
     {

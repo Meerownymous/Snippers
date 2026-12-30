@@ -16,13 +16,13 @@ public sealed class RamPosts : IPosts { }
 ```
 
 The rule asks for a comment on a class, a struct, a record, an interface, an enum and a delegate. A type counts as
-public if everything around it is public too. A project without a documentation file is read the same way.
+public if everything around it is public too. The rule also works in a project without a documentation file.
 
 ## What passes
 
-| It passes | The reason |
+| What | Why |
 | --- | --- |
 | a type with an `<inheritdoc/>` | it is a doc comment |
 | a partial type with a comment on one part | a reader finds it there |
-| a test class of xunit, also one that inherits its tests or nests test classes | its name says what it holds to |
+| an xunit test class, even if it only inherits its tests or nests test classes | its name says what it tests |
 | the `Program` of top-level statements | nobody declared it; `public partial class Program` does |

@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Names;
 
-/// <summary>A rule that reports a doc comment at a private method, a field or any other member that its name explains.</summary>
+/// <summary>Rule that reports a doc comment on a private method, a field or any other member whose name should explain it.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class CommentPlaceRule() : RuleEnvelope(
     "SNIP4011_CommentPlace",

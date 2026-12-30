@@ -2,8 +2,8 @@ using System;
 
 namespace Snippers.Types;
 
-/// <summary>Whether a class has the name of a method, or that name with a noun behind it.</summary>
-// An As ahead of either name counts for nothing.
+/// <summary>Whether a class has the name of a method, or that name followed by a noun.</summary>
+// We ignore an As at the start of either name.
 public sealed class IsNamesake(string className, string methodName) : FactEnvelope(
     () =>
         BeginsWithWords(

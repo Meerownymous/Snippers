@@ -4,21 +4,21 @@
 | --- | --- |
 | warning | error |
 
-We want a new class to fit in without a search for every place that asks what an object is. A type test misses the class
-that comes next, and the compiler says nothing. A method of the interface has to be answered by each class.
+We want to add a new class without searching for every place that asks what an object is. A type test misses the new
+class, and the compiler says nothing. But if the interface has a method for it, each class has to answer.
 
 ```csharp
 // Breaks the rule
 public decimal Fee(IPayment payment) =>
     payment is CardPayment ? 0.3m : 0m;
 
-// Follows it: each payment answers for itself
+// Follows it: each payment knows its own fee
 public decimal Fee(IPayment payment) =>
     payment.Fee();
 ```
 
-The rule reports an `is` with a type, a pattern that names one, a `case` on one, and a call of `GetType()`. It also
-reports `OfType` and `Cast` on a collection of one object, for they ask the same in other words:
+The rule reports an `is` with a type, a pattern that names one, a `case` with one, and a call of `GetType()`. It also
+reports `OfType` and `Cast` on a collection with a single object, because they ask the same thing in other words:
 
 ```csharp
 // Breaks the rule
@@ -29,34 +29,36 @@ public bool IsCard(IPayment payment) =>
 ## What passes
 
 - A pattern on a value passes: `is false`, `is { Length: 0 }`, `is OrderState.Paid`.
-- `nameof` and `typeof` pass, for the compiler knows their answer.
+- `nameof` and `typeof` pass, because the compiler knows their result.
 - A `catch` that names its exception passes: `catch (IOException)`.
-- `OfType` passes on a collection of many, as `payments.OfType<CardPayment>()`, and where it only leaves null out, as
-  `new[] { folder }.OfType<string>()` for a `string? folder`.
+- `OfType` passes on a collection of many objects, as in `payments.OfType<CardPayment>()`, or if it only leaves out
+  null, as in `new[] { folder }.OfType<string>()` for a `string? folder`.
 
 ## A third-party API
 
-Some libraries tell their objects apart by class alone, and no method answers for them. We may ask there, close to the API:
+In some libraries, you can only tell objects apart by their class, and there is no method to ask. There we may ask for
+the type, close to the API:
 
 ```csharp
 public bool IsExtension(ISymbol member) =>
     member is IMethodSymbol { IsExtensionMethod: true };
 ```
 
-- A value of a package may be asked for another class of a package, as Roslyn needs it.
-- An expression of `System.Linq.Expressions` may be asked for its kind.
-- An exception may be asked for its class, one of our own too.
+- You may ask a value from a package whether it is another class from a package, as Roslyn needs it.
+- You may ask an expression of `System.Linq.Expressions` what kind it is.
+- You may ask an exception for its class, even if it is one of our own.
 
-A value declared as `object` stays reported, and so does every other class of .NET, such as a list or a stream.
+The rule still reports a value declared as `object`, and every other class of .NET, such as a list or a stream.
 
-## What it cannot see
+## What the rule can't see
 
-The rule sees a collection of one object where the call makes it. One that a variable holds passes unseen.
+The rule only recognizes a collection with a single object if you create it in the call itself. If it comes from a
+variable, it passes unnoticed.
 
 ## Equals asks for a type
 
-`Equals(object? obj)` takes any object and has to ask what it is. The rule reports it, for a record compares its values
-without a line of ours. The compiler generates that `Equals` and keeps it in step with the values:
+`Equals(object? obj)` takes any object and has to ask what it is. The rule reports it, because a record compares its
+values without any code from us. The compiler generates that `Equals` and keeps it in step with the values:
 
 ```csharp
 // Breaks the rule
@@ -72,11 +74,11 @@ public sealed class Price(decimal amount) : IPrice
 public sealed record Price(decimal Amount);
 ```
 
-A `record struct` does the same for a struct. Where it has to stay a class, a pragma marks the method, for .NET fixes
-its signature:
+A `record struct` does the same for a struct. If it has to stay a class, mark the method with a pragma, because .NET
+dictates its signature:
 
 ```csharp
-// .NET hands Equals an object.
+// .NET passes an object to Equals.
 #pragma warning disable SNIP1022_ClassQuestion
 public override bool Equals(object? obj) =>
     obj is Price other && other.amount == amount;
@@ -85,7 +87,8 @@ public override bool Equals(object? obj) =>
 
 ## Several outcomes
 
-Where a method answers one of several things, a `OneOf` names them all and `Match` handles each case:
-[SNIP1017_OneOfMatch](SNIP1017_OneOfMatch.md). A type pattern on its `Value` passes where it names a case, as in
-`outcome is { Value: StalePlan }` or a `switch` on `outcome.Value`. The type of the `OneOf` names every case, so no
-class comes next unseen. A class of a case stays reported, such as `CardPayment` in a `OneOf<IPayment, Error>`.
+If a method returns one of several things, a `OneOf` names them all and `Match` handles each case:
+[SNIP1017_OneOfMatch](SNIP1017_OneOfMatch.md). A type pattern on its `Value` passes if it names a case, as in
+`outcome is { Value: StalePlan }` or a `switch` on `outcome.Value`. The type of the `OneOf` names every case, so nobody
+can add a class unnoticed. The rule still reports a class that implements a case, such as `CardPayment` in a
+`OneOf<IPayment, Error>`.

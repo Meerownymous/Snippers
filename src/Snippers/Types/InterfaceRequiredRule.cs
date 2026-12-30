@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Snippers.Types;
 
 /// <summary>
-/// A rule that reports a class or struct without an interface that names its role, a record of values let pass.
+/// Rule that reports a class or struct without an interface that names its role, except for a record that only holds values.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InterfaceRequiredRule() : RuleEnvelope(

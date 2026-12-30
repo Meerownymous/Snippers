@@ -4,7 +4,8 @@
 | --- | --- |
 | warning | error |
 
-We want to count the names between angle brackets at a glance. Names that share a line in a broken list look like one.
+We want to count the names between angle brackets at a glance. If two names share a line in a broken list, they look
+like one.
 
 ```csharp
 // Breaks the rule

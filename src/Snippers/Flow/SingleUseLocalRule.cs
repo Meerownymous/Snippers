@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Flow;
 
-/// <summary>A rule that reports a local that is read once, where its value could be written in its place.</summary>
+/// <summary>Rule that reports a local that is read only once and could be replaced by its value.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class SingleUseLocalRule() : RuleEnvelope(
     "SNIP3002_SingleUseLocal",

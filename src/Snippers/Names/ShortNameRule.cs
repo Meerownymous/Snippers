@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Names;
 
-/// <summary>A rule that reports a name of more than four words, the name of a test let pass.</summary>
+/// <summary>Rule that reports a name with more than four words, except for the name of a test.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ShortNameRule() : RuleEnvelope(
     "SNIP4009_ShortName",

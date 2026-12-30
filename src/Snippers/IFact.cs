@@ -1,8 +1,8 @@
 namespace Snippers;
 
-/// <summary>A fact about the code, which holds or does not.</summary>
+/// <summary>Fact about the code that is either true or false.</summary>
 public interface IFact
 {
-    /// <summary>Whether the fact holds.</summary>
+    /// <summary>Whether the fact is true.</summary>
     bool Holds();
 }

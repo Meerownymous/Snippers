@@ -6,8 +6,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Snippers.Layout;
 
 /// <summary>
-/// A rule that reports a "?" or ":" of a broken conditional unless it begins a line one level deeper, two under a
-/// broken chain.
+/// Rule that reports a "?" or ":" of a broken conditional unless it begins a line one level deeper, or two after a broken
+/// chain.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ConditionalLineRule() : RuleEnvelope(

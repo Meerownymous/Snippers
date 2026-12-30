@@ -3,11 +3,11 @@ using System.Collections.Generic;
 
 namespace Xunit;
 
-/// <summary>The mark of a test.</summary>
+/// <summary>Attribute that marks a test.</summary>
 [AttributeUsage(AttributeTargets.Method)]
 public class FactAttribute : Attribute;
 
-/// <summary>The mark of a test that runs once for each row of its data.</summary>
+/// <summary>Attribute that marks a test that runs once for each row of its data.</summary>
 [AttributeUsage(AttributeTargets.Method)]
 public class TheoryAttribute : FactAttribute;
 
@@ -18,7 +18,7 @@ public sealed class InlineDataAttribute(params object[] data) : Attribute
     public object[] Data() => data;
 }
 
-/// <summary>The assertions of xunit, which state their signature and check nothing.</summary>
+/// <summary>Assertions of xunit that only have the right signatures and check nothing.</summary>
 public static class Assert
 {
     public static void True(bool condition) { }

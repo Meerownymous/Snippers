@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Snippers.Types;
 
 /// <summary>
-/// A rule that reports a class of the code as a generic argument, and passes the classes of packages and of the SDK.
+/// Rule that reports one of your own classes as a generic argument, but not a class from a package or the SDK.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ClassArgumentRule() : RuleEnvelope(

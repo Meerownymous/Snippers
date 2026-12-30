@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Flow;
 
-/// <summary>A rule that reports each await of an expression beyond its first.</summary>
+/// <summary>Rule that reports every await in an expression after the first one.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class SingleAwaitRule() : RuleEnvelope(
     "SNIP3004_SingleAwait",

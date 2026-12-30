@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Operations;
 namespace Snippers.Types;
 
 /// <summary>
-/// Whether the null is compared with what a third-party API answers, or handed to one that takes null.
+/// Whether the null is compared with the result of a third-party API, or passed to one that accepts null.
 /// </summary>
 public sealed class IsThirdPartyNull(IOperation given, Compilation compilation, AnalyzerOptions options) : FactEnvelope(() =>
     given switch

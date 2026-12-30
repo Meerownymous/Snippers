@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Snippers.Types;
 
-/// <summary>A rule that reports a cast and an as on an object, and passes the conversion of a value.</summary>
+/// <summary>Rule that reports a cast or an as on an object, but not the conversion of a value.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class CastRule() : RuleEnvelope(
     "SNIP1021_Cast",

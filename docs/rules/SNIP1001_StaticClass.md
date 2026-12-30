@@ -4,8 +4,8 @@
 | --- | --- |
 | warning | error |
 
-A static method cannot be swapped. If we want to test an order without the real tax rate, we hand it another object. A
-static class leaves no place for one, so it holds extension methods alone.
+You can't swap a static method for another one. If we want to test an order without the real tax rate, we pass it
+another object. A static class leaves no place for that, so it may only hold extension methods.
 
 ```csharp
 // Breaks the rule
@@ -15,7 +15,7 @@ public static class Tax
     public static decimal Gross(decimal net) => net * (1 + RATE);
 }
 
-// Follows it: another class can stand for the tax
+// Follows it: another class can take its place
 public sealed class GermanTax : ITax
 {
     private const decimal RATE = 0.19m;
@@ -23,11 +23,12 @@ public sealed class GermanTax : ITax
 }
 ```
 
-An extension method spells a composition from left to right, as `posts.Cached()` does. One of them is enough for this
-rule. [SNIP1010_PublicMember](SNIP1010_PublicMember.md) reports the public methods beside it that are none.
+An extension method lets you read a composition from left to right, as in `posts.Cached()`. The rule is satisfied if the
+class has at least one of them. If the class has other public methods too,
+[SNIP1010_PublicMember](SNIP1010_PublicMember.md) reports those.
 
 ## What passes
 
-- A class with an extension method, or with a block `extension(…)` of C# 14
+- A class with an extension method, or with an `extension(…)` block of C# 14
 - The class whose `Main` starts the program
-- A class with tests of xunit
+- A class with xunit tests

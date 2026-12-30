@@ -8,8 +8,8 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Snippers.Types;
 
-/// <summary>Whether the call asks one object for its class, through OfType or Cast on a collection of it alone.</summary>
-// A filter for the type that the object is declared with only leaves null out.
+/// <summary>Whether the call uses OfType or Cast on a collection of a single object to ask that object for its class.</summary>
+// If a filter asks for the type that the object is declared with, it only removes null.
 public sealed class IsLoneObjectFilter(IInvocationOperation call, Compilation compilation, AnalyzerOptions options) : FactEnvelope(() =>
     call.TargetMethod is { Name: "OfType" or "Cast", TypeArguments: { Length: 1 } asked, ContainingType: var holder } &&
     holder.ToDisplayString() == "System.Linq.Enumerable" &&

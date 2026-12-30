@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Names;
 
-/// <summary>A rule that reports a class that has the bare name of its interface or leaves out the noun of it.</summary>
+/// <summary>Rule that reports a class that has the same name as its interface or doesn't include the interface's noun.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InterfaceNounRule() : RuleEnvelope(
     "SNIP4001_InterfaceNoun",

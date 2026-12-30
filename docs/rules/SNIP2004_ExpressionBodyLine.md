@@ -4,8 +4,8 @@
 | --- | --- |
 | warning | warning |
 
-We want to read a signature by itself and the body below it. The line of the signature ends with `=>`, or with `=> await`.
-A chain or a conditional that spans lines then begins on the next line.
+We want to read a signature separately from the body below it. If the body is a chain or a conditional that spans lines,
+it begins on the next line. The line of the signature then ends with `=>`, or with `=> await`.
 
 ```csharp
 // Breaks the rule
@@ -28,6 +28,6 @@ An `=>` that begins a line breaks the rule, and so does an `await` on the line b
 ## What passes
 
 - A body on the line of its signature.
-- One call or construction behind the `=>` whose arguments span lines.
-- A lambda: the rule reads the bodies of members and local functions.
-- An `=>` or an `await` right behind a directive such as `#if`, which has no line above to end.
+- One call or construction after the `=>` whose arguments span lines.
+- A lambda, because the rule only checks the bodies of members and local functions.
+- An `=>` or an `await` right after a directive such as `#if`, because there is no line above that it could end.

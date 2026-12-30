@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Snippers.Types;
 
-/// <summary>A rule that reports an extension method that does more than make a new object, or hand one over.</summary>
+/// <summary>Rule that reports an extension method that does more than create a new object or pass one on.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InstantiatingSmartRule() : RuleEnvelope(
     "SNIP1025_InstantiatingSmart",

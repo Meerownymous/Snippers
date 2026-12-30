@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Types;
 
-/// <summary>A rule that reports a class or a record with a base class of the code, an envelope below a class let pass.</summary>
+/// <summary>Rule that reports a class or record that inherits from one of your own classes, except for a class that inherits from an envelope.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InheritanceRule() : RuleEnvelope(
     "SNIP1028_Inheritance",

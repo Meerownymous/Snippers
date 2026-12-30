@@ -4,13 +4,13 @@
 | --- | --- |
 | warning | error |
 
-An envelope hands on the calls of one interface. We want its name to tell which one, so whoever knows `IOrders` knows
-what an `OrdersEnvelope` gives.
+An envelope passes on the calls of one interface. Its name should say which one, so whoever knows `IOrders` knows what
+they get from an `OrdersEnvelope`.
 
 ```csharp
 public interface IOrders { int Count(); }
 
-// Breaks the rule: no IOrderRows exists, and it does work of its own
+// Breaks the rule: there is no IOrderRows, and the class does work
 public abstract class OrderRowsEnvelope : List<string>
 {
     public OrderRowsEnvelope(IOrders orders) =>
@@ -24,10 +24,11 @@ public abstract class OrdersEnvelope(IOrders inner) : IOrders
 }
 ```
 
-## Work of its own is a class
+## Shared work belongs in a class
 
-A base class that shares work between its heirs hides it in the inheritance. We compose the work into a class, and the
-heirs hand it to an envelope. An interface of .NET has an envelope too: `EnumerableEnvelope<T>` for an `IEnumerable<T>`.
+If a base class shares work between its subclasses, that work is hidden in the inheritance. We put the work into a
+class, and the subclasses pass it to an envelope. An interface of .NET can have an envelope too: `EnumerableEnvelope<T>`
+for an `IEnumerable<T>`.
 
 ```csharp
 using System.Collections;
@@ -43,17 +44,18 @@ public abstract class EnumerableEnvelope<T>(IEnumerable<T> inner)
 }
 ```
 
-## What the rule holds to it
+## What the rule checks
 
-The rule reads each abstract class whose name ends in `Envelope`. The class declares the interface by itself and has no
-base class, for a base class would bring work of its own. An envelope that inherits from another one is reported too.
+The rule checks each abstract class whose name ends in `Envelope`. The class has to declare the interface itself. It
+must not have a base class, because a base class would bring its own work. The rule also reports an envelope that
+inherits from another one.
 
 ## What passes
 
-- A record such as `PaperEnvelope`, for it holds data
-- A class that is not abstract, for nobody has to derive from it
+- A record such as `PaperEnvelope`, because it contains data
+- A class that isn't abstract, because nobody has to derive from it
 
 ## A base class of a framework
 
-Some frameworks offer a base class and no interface, as .NET does with `Stream`. A class over it that hands calls on is
-no envelope of ours, and another name says so: `ForwardingStream`.
+Some frameworks offer a base class and no interface, as .NET does with `Stream`. If your class derives from it and
+passes calls on, it isn't one of our envelopes. Give it another name, such as `ForwardingStream`.

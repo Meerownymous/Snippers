@@ -8,7 +8,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Approval;
 
-/// <summary>What sets a rule below error for a file, a folder or the project, one sentence for each setting.</summary>
+/// <summary>Everything that sets a rule below error for a file, a folder or the project, with one sentence for each setting.</summary>
 public sealed class LoweredSettings(Compilation compilation, AnalyzerOptions options, CancellationToken token) : IEnumerable<string>
 {
     public IEnumerator<string> GetEnumerator() =>

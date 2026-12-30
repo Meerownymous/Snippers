@@ -8,7 +8,7 @@ using System.Linq;
 namespace Snippers.Types;
 
 /// <summary>
-/// A rule that reports a question for the class of one object, the cases of a OneOf let pass.
+/// Rule that reports code that asks an object for its class, except for the cases of a OneOf.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ClassQuestionRule() : RuleEnvelope(

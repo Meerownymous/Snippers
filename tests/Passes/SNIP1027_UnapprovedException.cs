@@ -1,6 +1,6 @@
 namespace Passes.SNIP1027_UnapprovedException;
 
-// The list of the project names this file.
+// The project's list of exceptions names this file.
 #pragma warning disable SNIP1016_NullLiteral
 public sealed class Post
 {

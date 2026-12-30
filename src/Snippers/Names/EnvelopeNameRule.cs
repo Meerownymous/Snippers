@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Names;
 
-/// <summary>A rule that reports an abstract class called an envelope without the interface of its name, or with a base class.</summary>
+/// <summary>Rule that reports an abstract class named Envelope if it doesn't implement the interface in its name or has a base class.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class EnvelopeNameRule() : RuleEnvelope(
     "SNIP4010_EnvelopeName",

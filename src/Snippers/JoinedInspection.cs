@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers;
 
-/// <summary>Several inspections as one.</summary>
+/// <summary>Several inspections combined into one.</summary>
 public sealed class JoinedInspection(params IInspection[] inspections) : IInspection
 {
     public void Begin(AnalysisContext analysis, DiagnosticDescriptor finding)

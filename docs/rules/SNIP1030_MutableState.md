@@ -4,7 +4,7 @@
 | --- | --- |
 | warning | error |
 
-We want every caller to see the same object. A field that changes makes an answer depend on who called before, and two
+We want every caller to see the same object. If a field changes, the answer depends on who called before, and two
 threads get in each other's way.
 
 ```csharp
@@ -23,19 +23,19 @@ public sealed class PaidInvoices(int count) : IInvoices
 }
 ```
 
-The rule reports a field that is not `readonly`, for the compiler then holds the rest. It also reports a member that
-writes a parameter of the primary constructor.
+The rule reports a field that isn't `readonly`. Once it is, the compiler does the rest. The rule also reports a member
+that writes to a parameter of the primary constructor.
 
 ## What passes
 
-- A static field, for [SNIP1012_StaticField](SNIP1012_StaticField.md) reports it
+- A static field, because [SNIP1012_StaticField](SNIP1012_StaticField.md) reports it
 - The fields of a `ref struct`
 - A write in the constructor itself
 
 ## State that has to change
 
-A cache changes by design. Where it keeps its value in a `Lazy<T>` or in a collection, the field stays `readonly`.
+A cache changes by design. If it keeps its value in a `Lazy<T>` or in a collection, the field stays `readonly`.
 
-## What it cannot see
+## What the rule can't see
 
-A `readonly` field may hold a list or an array, and what lies in it can change.
+A `readonly` field may contain a list or an array, and its content can change.

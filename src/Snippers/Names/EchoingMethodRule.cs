@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Snippers.Names;
 
 /// <summary>
-/// A rule that reports a method that gives back what it is handed and whose name repeats that, the change left out.
+/// Rule that reports a method that returns what it was given if its name only repeats that and doesn't say what changed.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class EchoingMethodRule() : RuleEnvelope(

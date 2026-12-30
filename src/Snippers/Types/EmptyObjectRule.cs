@@ -5,7 +5,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Snippers.Types;
 
 /// <summary>
-/// A rule that reports a class or struct without members of its own, one that a list or a package names let pass.
+/// Rule that reports a class or struct without its own members, unless it is on a list or implements an interface from a
+/// package.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class EmptyObjectRule() : RuleEnvelope(

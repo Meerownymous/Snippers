@@ -6,8 +6,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Snippers.Layout;
 
 /// <summary>
-/// How deep steps with arguments lie inside each other: a lambda takes one level off its body, and a construction of
-/// values is a value.
+/// How deep steps with arguments are nested: a lambda takes one level off its body, and creating an object from values
+/// counts as a value.
 /// </summary>
 public sealed class StepDepth(SyntaxNode node) : ScalarEnvelope<int>(() =>
     node switch

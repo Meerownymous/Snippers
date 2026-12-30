@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Names;
 
-/// <summary>An inspection of each name that its declaration chose, which reports every fault found in it.</summary>
+/// <summary>Inspection that reports every fault in each name that was chosen where it is declared.</summary>
 public sealed class NameInspection(Func<ISymbol, IEnumerable<object[]>> nameAsFaults) : IInspection
 {
     public void Begin(AnalysisContext analysis, DiagnosticDescriptor finding) =>

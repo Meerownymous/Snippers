@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Snippers.Flow;
 
-/// <summary>Whether the node assigns a variable or a member anywhere in it.</summary>
+/// <summary>Whether the node assigns a variable or a member anywhere inside it.</summary>
 public sealed class Assigns(SyntaxNode node) : FactEnvelope(() =>
     node.Evaluated()
         .Any(IsAssigning)

@@ -4,7 +4,7 @@
 | --- | --- |
 | warning | error |
 
-We want a signature to say what its callers need. A result that nobody reads makes us look for the one who does.
+We want a signature to say what its callers need. If nobody reads a result, we still go and look for somebody who does.
 
 ```csharp
 // Breaks the rule
@@ -34,12 +34,12 @@ public sealed class OpenInvoices(List<int> open) : IInvoices
 }
 ```
 
-The rule reads all calls of a private method. It reports the method if each of them drops the result: as a statement,
-behind an `await`, or into a discard `_`. A `Task<T>` that is handed on as a bare `Task` loses its result too.
+The rule checks all calls of a private method. It reports the method if each of them drops the result: as a statement,
+after an `await`, or into a discard `_`. If you pass on a `Task<T>` as a plain `Task`, its result is lost too.
 
 ## What passes
 
-- A method with one caller that reads the result
-- A method that nobody calls, for the compiler's `IDE0051` reports it
-- A method handed on by its name, as in `posts.Select(Shortened)`
-- A public method, for its callers may lie in another project
+- A method with at least one caller that reads the result
+- A method that nobody calls, because the compiler's `IDE0051` reports it
+- A method passed by its name, as in `posts.Select(Shortened)`
+- A public method, because its callers may be in another project

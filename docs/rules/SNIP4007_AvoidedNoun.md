@@ -4,8 +4,8 @@
 | --- | --- |
 | warning | error |
 
-We want a name to say what an object is. These words say that it does something, and the reader still asks what.
-The name of its interface has the answer, and a word in front sets it apart.
+We want a name to say what an object is. These words only say that it does something, and the reader still has to ask
+what. The name of its interface has the answer, and a word in front says what is special about it.
 
 ```csharp
 // Breaks the rule
@@ -15,5 +15,5 @@ public sealed class PaymentHandler : IPayment { }
 public sealed class RetryingPayment : IPayment { }
 ```
 
-The rule reads the end of the name of each class, struct, record, interface, enumeration and delegate. The delegate of
-an event passes with the ending `EventHandler`, for .NET asks for it.
+The rule checks the end of the name of each class, struct, record, interface, enumeration and delegate. The delegate of
+an event may end in `EventHandler`, because .NET asks for it.

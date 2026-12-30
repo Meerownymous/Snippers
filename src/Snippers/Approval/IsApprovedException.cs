@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Approval;
 
-/// <summary>Whether a file snippers.exceptions names the rule for this one file, with a reason.</summary>
+/// <summary>Whether a snippers.exceptions file lists this file for the rule and gives a reason.</summary>
 public sealed class IsApprovedException(string id, string path, AnalyzerOptions options, CancellationToken token)
     : FactEnvelope(() =>
         options.AdditionalFiles

@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Tests;
 
-/// <summary>The ids that code compiles with under one rule, any error of the compiler included.</summary>
+/// <summary>Ids reported when code is compiled with one rule, including compiler errors.</summary>
 public sealed class ReportedIds(
     DiagnosticAnalyzer rule,
     IEnumerable<SyntaxTree> files,

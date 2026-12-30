@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Snippers.Names;
 
-/// <summary>An inspection of each doc comment, also in a project without a documentation file, which reports every fault found in it.</summary>
+/// <summary>Inspection that reports every fault in each doc comment, even in a project without a documentation file.</summary>
 public sealed class CommentInspection(
     Func<string, SyntaxToken, AnalyzerOptions, IEnumerable<object[]>> faults
 ) : IInspection

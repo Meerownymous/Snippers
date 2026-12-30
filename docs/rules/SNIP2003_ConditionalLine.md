@@ -4,8 +4,8 @@
 | --- | --- |
 | warning | warning |
 
-We want to see both answers of a conditional at the same depth. A conditional that spans lines keeps its condition on
-the first line, and `?` and `:` each begin a line one level deeper.
+We want to see both results of a conditional at the same depth. If a conditional spans lines, its condition stays on the
+first line, and `?` and `:` each begin a line one level deeper.
 
 ```csharp
 // Breaks the rule
@@ -18,7 +18,8 @@ var total = order.IsPaid
     : order.Total;
 ```
 
-A condition that ends in a broken chain takes the next level for its calls. The signs then go one level below them:
+If the condition ends in a broken chain, the calls of the chain take the next level. The signs then go one level below
+them:
 
 ```csharp
 var discount = orders.Where(order => order.IsPaid)
@@ -34,5 +35,5 @@ var discount = orders.Where(order => order.IsPaid)
 
 ## Options
 
-One level is the `indent_size` of your `.editorconfig`, then its `tab_width`, and 4 where it names neither. A tab counts
-as one level.
+One level is as wide as the `indent_size` in your `.editorconfig`. If that is missing, the rule takes the `tab_width`,
+and without either it takes 4. A tab counts as one level.

@@ -4,8 +4,8 @@
 | --- | --- |
 | warning | error |
 
-Whoever uses our code can name, hold and compose every object in it. An `internal` class forces them to copy it once
-they need it elsewhere. A `protected` member ties two classes together, and we can only change both at once.
+Whoever uses our code can name, store and compose every object in it. If a class is `internal` and they need it
+elsewhere, they have to copy it. A `protected` member ties two classes together, and we can only change both at once.
 
 ```csharp
 // Breaks the rule
@@ -14,7 +14,7 @@ internal abstract class Report
     protected abstract string Title();
 }
 
-// Follows it: the title is an object of its own
+// Follows it: the title is a separate object
 public sealed class TitledReport(ITitle title) : IReport
 {
     public string Text() => title.Text();
@@ -22,10 +22,10 @@ public sealed class TitledReport(ITitle title) : IReport
 ```
 
 A class without a keyword is `internal`, so the rule asks for `public` there as well. It also reports `file`,
-`protected internal`, `private protected` and an accessor with one of these words.
+`protected internal`, `private protected`, and an accessor with one of these keywords.
 
 ## What passes
 
-- An `override`, whose base class has set the keyword
+- An `override`, because its base class has already set the keyword
 - The primary constructor of an abstract class, which the language makes `protected`
-- A finalizer, and the class that the compiler makes of top-level statements
+- A finalizer, and the class that the compiler creates from top-level statements

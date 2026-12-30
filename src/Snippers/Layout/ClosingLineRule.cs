@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Layout;
 
-/// <summary>A rule that reports a "." or "?." that begins a line directly below a closing line.</summary>
+/// <summary>Rule that reports a "." or "?." that begins the line right after a line of only closing brackets.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ClosingLineRule() : RuleEnvelope(
     "SNIP2006_ClosingLine",

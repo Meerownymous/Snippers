@@ -5,8 +5,8 @@
 | warning | warning |
 
 We want to read a chain as a list of its steps. If one call of it begins a line, each further call begins one too, one
-level under the line that the chain starts on. The first line keeps one step: a name with its first call, or a construction
-by itself.
+level deeper than the line where the chain starts. The first line keeps one step: a name with its first call, or just a
+construction.
 
 ```csharp
 // Breaks the rule: two steps share the first line
@@ -24,23 +24,23 @@ var drafts = new FilePosts(folder)
     .Count();
 ```
 
-A `?.` counts as a `.` does.
+A `?.` counts like a `.`.
 
 ## What passes
 
-| What | Because |
+| What | Why |
 | --- | --- |
-| a chain on one line | [SNIP2005_StepLine](SNIP2005_StepLine.md) asks for its breaks |
-| a call behind a closing line: `).Distinct()` | [SNIP2006_ClosingLine](SNIP2006_ClosingLine.md) asks for it there |
-| a `.` right below a closing line, at any depth | [SNIP2006_ClosingLine](SNIP2006_ClosingLine.md) asks for it behind that line |
-| a property beside a call: `order.Invoice().Total` | it takes no step |
-| a first call beside a value: `"draft,paid".Split(',')` | a spelled-out value is no step |
-| calls at any depth behind a string over several lines | its quotes have a depth of their own |
+| a chain on one line | [SNIP2005_StepLine](SNIP2005_StepLine.md) decides where it breaks |
+| a call after a closing line: `).Distinct()` | [SNIP2006_ClosingLine](SNIP2006_ClosingLine.md) wants it there |
+| a `.` right below a closing line, at any depth | [SNIP2006_ClosingLine](SNIP2006_ClosingLine.md) wants it after that line |
+| a property next to a call: `order.Invoice().Total` | it isn't a step |
+| a first call next to a value: `"draft,paid".Split(',')` | a value written out in the code isn't a step |
+| calls at any depth after a string over several lines | its quotes have their own depth |
 
 ## Options
 
-One level is the `indent_size` of your `.editorconfig`, then its `tab_width`, and 4 where it names neither. A tab counts
-as one level.
+One level is as wide as the `indent_size` in your `.editorconfig`. If that is missing, the rule takes the `tab_width`,
+and without either it takes 4. A tab counts as one level.
 
 ```ini
 [*.cs]

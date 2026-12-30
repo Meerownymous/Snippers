@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Snippers.Types;
 
-/// <summary>Whether a generic class takes, holds and gives no value of its parameter.</summary>
+/// <summary>Whether a generic class never takes, holds or returns a value of its generic parameter.</summary>
 public sealed class IsWithoutValue(ITypeParameterSymbol parameter, INamedTypeSymbol owner) : FactEnvelope(() =>
     !IsConstrained(parameter) &&
     !owner.GetMembers()

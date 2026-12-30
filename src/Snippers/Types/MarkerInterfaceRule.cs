@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Types;
 
-/// <summary>A rule that reports an interface that declares no method, property or event.</summary>
+/// <summary>Rule that reports an interface that declares no method, property or event.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class MarkerInterfaceRule() : RuleEnvelope(
     "SNIP1006_MarkerInterface",

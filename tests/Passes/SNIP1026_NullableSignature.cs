@@ -5,7 +5,7 @@ namespace Passes.SNIP1026_NullableSignature;
 
 public sealed class TitleOrder : IComparer<string>
 {
-    // The interface of the SDK gives the signature.
+    // The signature comes from an interface in the SDK.
     public int Compare(string? x, string? y) => string.CompareOrdinal(x, y);
 }
 

@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Names;
 
-/// <summary>A rule that reports a Func parameter or field whose name leaves out what it makes, or of what.</summary>
+/// <summary>Rule that reports a Func parameter or field if its name doesn't say what it makes and from what.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class FunctionNameRule() : RuleEnvelope(
     "SNIP4005_FunctionName",

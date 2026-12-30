@@ -4,8 +4,8 @@
 | --- | --- |
 | warning | error |
 
-We want the name of a private method to say what it does. A comment above it lets a vague name stand, and it stays
-behind when the code changes.
+We want the name of a private method to say what it does. With a comment above it, a vague name is easier to accept. And
+when the code changes, the comment often doesn't.
 
 ```csharp
 // Breaks the rule
@@ -24,15 +24,15 @@ public sealed class PaidInvoices : IInvoices
 }
 ```
 
-## Where a doc comment stands
+## Where a doc comment belongs
 
 | Place | Why |
 | --- | --- |
-| a type, a nested one too | its reader needs no other file |
+| a type, even a nested one | its reader doesn't need another file |
 | a member of an interface or an enumeration | it documents every class behind it |
-| an extension method | it has no interface to carry it |
+| an extension method | it has no interface where the comment could go |
 | a further constructor | it says what is different about it |
 | a property of a record | it is a value that callers read |
 
-A constructor counts as a further one beside a primary constructor or another one. In a `partial` class each one
-passes, for the others may lie in another file.
+A constructor counts as a further one if the class also has a primary constructor or another one. In a `partial` class
+each constructor passes, because the others may be in another file.

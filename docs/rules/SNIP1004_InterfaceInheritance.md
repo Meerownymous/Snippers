@@ -4,8 +4,8 @@
 | --- | --- |
 | warning | error |
 
-We want to learn an interface from one file. If it inherits another one, we have to open that file too, and the next
-one above it. Each class also has to implement what all of them declare.
+We want to understand an interface from one file. If it inherits another one, we have to open that file too, and then
+the next one above it. Each class also has to implement what all of them declare.
 
 ```csharp
 // Breaks the rule
@@ -21,10 +21,10 @@ public interface IArchive
 }
 ```
 
-A caller that needs the posts and the archive takes both, each by its own interface. The rule reports an interface once
-for every other one that it names behind its colon.
+A caller that needs the posts and the archive takes both, each by its own interface. If an interface inherits several
+others, the rule reports it once for each one it names after the colon.
 
 ## What passes
 
 The contracts of .NET that [SNIP1002_InterfaceCount](SNIP1002_InterfaceCount.md) lists, such as `IDisposable`. They are
-plumbing of the language, and a `using` works only with an interface that inherits it.
+plumbing of the language, and a `using` only works with an interface that inherits it.

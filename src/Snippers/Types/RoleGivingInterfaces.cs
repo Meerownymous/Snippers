@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Snippers.Types;
 
-/// <summary>Those of the given interfaces that give a class its role, the plumbing of .NET such as IDisposable left out.</summary>
+/// <summary>Those of the given interfaces that give a class its role, without basic .NET ones such as IDisposable.</summary>
 public sealed class RoleGivingInterfaces(IEnumerable<INamedTypeSymbol> interfaces) : IEnumerable<INamedTypeSymbol>
 {
     public IEnumerator<INamedTypeSymbol> GetEnumerator() =>
