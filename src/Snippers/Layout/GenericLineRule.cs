@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Layout;
 
-/// <summary>A rule that reports a name between angle brackets that shares its line, where the brackets span lines.</summary>
+/// <summary>Rule that reports a name between angle brackets that shares its line, if the brackets span several lines.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class GenericLineRule() : RuleEnvelope(
     "SNIP2008_GenericLine",

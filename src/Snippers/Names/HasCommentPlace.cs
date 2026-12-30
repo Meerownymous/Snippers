@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Snippers.Names;
 
-/// <summary>Whether the token begins a class, an interface member, an extension method or a further constructor.</summary>
+/// <summary>Whether the token begins a class, an interface member, an extension method or an additional constructor.</summary>
 public sealed class HasCommentPlace(SyntaxToken token) : FactEnvelope(() =>
     token.Parent is { } node &&
     node.AncestorsAndSelf()

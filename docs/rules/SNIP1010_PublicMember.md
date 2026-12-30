@@ -4,8 +4,9 @@
 | --- | --- |
 | warning | error |
 
-A caller knows an object by its interface. A public method that the interface leaves out can only be called by someone
-who knows the class. A getter hands out what the object holds, and then the work on it spreads over its callers.
+A caller knows an object by its interface. If a public method is missing from the interface, only someone who knows the
+class can call it. A getter gives away what the object contains, and then every caller starts to do its own work with
+it.
 
 ```csharp
 // Breaks the rule
@@ -14,21 +15,21 @@ public sealed class RamCart(decimal[] prices) : ICart
     public decimal[] Prices { get; } = prices;
 }
 
-// Follows it: the cart does the sum, and ICart declares it
+// Follows it: the cart adds up the prices, and ICart declares it
 public sealed class RamCart(decimal[] prices) : ICart
 {
     public decimal Total() => prices.Sum();
 }
 ```
 
-In a class or struct the rule reports each public method, property, field, constant and event that no interface defines.
-In a record it reports public behaviour. In an interface it reports each property.
+In a class or struct, the rule reports each public method, property, field, constant and event that no interface
+defines. In a record it reports public behaviour. In an interface it reports each property.
 
 ## What passes
 
 - Constructors, and an `override`
 - The values of a record
-- Tests of xunit and extension methods
+- xunit tests and extension methods
 - A property that an interface of .NET or of a package asks for, such as `Count`
 - The properties and fields of an attribute, the members of a `ref struct`, and `Main`
 
@@ -44,8 +45,9 @@ Some frameworks find the members of a class by their names or attributes, and no
 | a component of Blazor | a public property for each `[Parameter]` |
 | a middleware | a public `InvokeAsync` |
 
-Most of them have no interface at all, so [SNIP1003_InterfaceRequired](SNIP1003_InterfaceRequired.md) reports them too.
-A pragma with the reason marks each class, and [the list of exceptions](SNIP1027_UnapprovedException.md) names its file:
+Most of these classes have no interface at all, so [SNIP1003_InterfaceRequired](SNIP1003_InterfaceRequired.md) reports
+them too. Mark each class with a pragma and a comment that gives the reason, and add its file to
+[the list of exceptions](SNIP1027_UnapprovedException.md):
 
 ```csharp
 // ASP.NET Core calls each action by its public method.

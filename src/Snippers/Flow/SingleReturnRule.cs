@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Snippers.Flow;
 
 /// <summary>
-/// A rule that reports each return statement of a method, an accessor, a local function or a lambda beyond its first.
+/// Rule that reports every return statement after the first one in a method, an accessor, a local function or a lambda.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class SingleReturnRule() : RuleEnvelope(

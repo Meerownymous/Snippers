@@ -4,8 +4,8 @@
 | --- | --- |
 | warning | error |
 
-We want a reader to take in an object at a glance. One sentence makes its author say what the object is. The mechanism
-then stays in the code, where it can change without the comment.
+We want a reader to understand an object at a glance. If you only have one sentence, you have to say what the object is.
+How it works then stays in the code, where you can change it without touching the comment.
 
 ```csharp
 // Breaks the rule
@@ -19,18 +19,17 @@ public sealed class RetryingClient : IClient { }
 public sealed class RetryingClient : IClient { }
 ```
 
-The rule reads the `<summary>` and the `<remarks>`, each by itself. It reports three things:
+The rule checks the `<summary>` and the `<remarks>` separately. It reports three things:
 
 - several sentences
 - more than 25 words, where a piece of code or a reference counts as one
 - "the given" more than once
 
-It works in a project without a documentation file too.
+The rule also works in a project without a documentation file.
 
 ## Your own exceptions
 
-A central interface may have more to say than one sentence. We list it in the `.editorconfig`, and its remarks are then
-free:
+A central interface may need more than one sentence. List it in the `.editorconfig`, and its remarks have no limit:
 
 ```ini
 [*.cs]

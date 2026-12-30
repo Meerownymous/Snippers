@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Types;
 
-/// <summary>A rule that reports every ?? and every ??=.</summary>
+/// <summary>Rule that reports every ?? and every ??=.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class CoalescingRule() : RuleEnvelope(
     "SNIP1023_Coalescing",

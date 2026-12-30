@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Tests.Types;
 
-/// <summary>The ids that code reading the unions of the package OneOf compiles with under one rule.</summary>
+/// <summary>Ids reported when code that reads the unions of the OneOf package is compiled with one rule.</summary>
 public sealed class UnionReadIds(DiagnosticAnalyzer rule, string snippet) : IEnumerable<string>
 {
     public IEnumerator<string> GetEnumerator() =>

@@ -1,6 +1,6 @@
 namespace Passes.SNIP1010_PublicMember;
 
-// The interface of a package defines the public member.
+// An interface from a package defines the public member.
 public sealed class Signed : Facts.IFact
 {
     public bool Holds() => true;

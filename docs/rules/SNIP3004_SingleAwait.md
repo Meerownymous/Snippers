@@ -4,8 +4,8 @@
 | --- | --- |
 | warning | error |
 
-We want to see each pause of a method. A second `await` in the same expression hides among its arguments, and a
-debugger stops at one line for both.
+We want to see each point where a method waits. A second `await` in the same expression is hidden among its arguments,
+and a debugger stops at one line for both.
 
 ```csharp
 // Breaks the rule
@@ -22,5 +22,5 @@ public async Task<Invoice> Paid(int number)
 
 ## What passes
 
-- One `await` in each arm of a conditional or a `switch` expression, for one arm alone runs.
-- An `await` in a lambda, for it belongs to the lambda.
+- One `await` in each arm of a conditional or a `switch` expression, because only one arm runs.
+- An `await` in a lambda, because it belongs to the lambda.

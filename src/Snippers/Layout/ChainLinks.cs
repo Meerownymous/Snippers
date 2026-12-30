@@ -8,8 +8,8 @@ using ChainLink = (Microsoft.CodeAnalysis.SyntaxToken Sign, Microsoft.CodeAnalys
 namespace Snippers.Layout;
 
 /// <summary>
-/// Each "." or "?." of the chain that ends in this expression, from its start on: none where the expression is part of a
-/// longer chain.
+/// Each "." or "?." of the chain ending in this expression, from its start, or none if the expression belongs to a longer
+/// chain.
 /// </summary>
 public sealed class ChainLinks(ExpressionSyntax end) : IEnumerable<ChainLink>
 {

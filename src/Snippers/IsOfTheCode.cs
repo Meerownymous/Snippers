@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers;
 
-/// <summary>Whether the assembly is a project of the code: a package and the SDK deliver every other one.</summary>
+/// <summary>Whether the assembly is one of your own projects, and not part of a package or the SDK.</summary>
 public sealed class IsOfTheCode(IAssemblySymbol assembly, Compilation compilation, AnalyzerOptions options) : FactEnvelope(() =>
     SymbolEqualityComparer.Default.Equals(assembly, compilation.Assembly) ||
     new ListedNames(

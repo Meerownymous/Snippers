@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Snippers.Flow;
 
-/// <summary>Whether the code assigns the variable of the name, or hands it over by reference.</summary>
+/// <summary>Whether the code assigns the variable with this name or passes it by reference.</summary>
 public sealed class IsReassigned(IdentifierNameSyntax name, SyntaxNode code, SemanticModel model) : FactEnvelope(() =>
     code.DescendantNodes()
         .OfType<IdentifierNameSyntax>()

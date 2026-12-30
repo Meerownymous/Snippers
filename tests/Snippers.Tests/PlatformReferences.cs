@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Snippers.Tests;
 
-/// <summary>The assemblies this process runs on, xunit among them.</summary>
+/// <summary>Assemblies that this process runs on, including xunit.</summary>
 public sealed class PlatformReferences : IEnumerable<MetadataReference>
 {
     public IEnumerator<MetadataReference> GetEnumerator() =>

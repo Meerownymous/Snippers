@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Types;
 
-/// <summary>A rule that reports a question mark in a signature of the code, the values of a record let pass.</summary>
+/// <summary>Rule that reports a question mark in one of your own signatures, except for the values of a record.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class NullableSignatureRule() : RuleEnvelope(
     "SNIP1026_NullableSignature",

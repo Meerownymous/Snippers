@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Snippers.Names;
 
 /// <summary>
-/// A rule that reports a constant whose name holds a small letter, and any other member written in capitals.
+/// Rule that reports a constant with a lowercase letter in its name, and any other member written in capitals.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ConstantNameRule() : RuleEnvelope(

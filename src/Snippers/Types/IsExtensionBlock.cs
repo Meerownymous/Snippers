@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Snippers.Types;
 
-/// <summary>Whether a symbol is a block `extension(…)` of C# 14.</summary>
+/// <summary>Whether the symbol is a C# 14 `extension(…)` block.</summary>
 public sealed class IsExtensionBlock(ISymbol symbol) : FactEnvelope(
     () => symbol is INamedTypeSymbol { TypeKind: EXTENSION_BLOCK }
 )

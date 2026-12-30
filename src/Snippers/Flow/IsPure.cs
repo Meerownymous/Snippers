@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Flow;
 
-/// <summary>Whether the node gives the same value at any time and changes nothing.</summary>
+/// <summary>Whether the node always gives the same value and changes nothing.</summary>
 public sealed class IsPure(SyntaxNode node, SemanticModel model, AnalyzerOptions options, ImmutableHashSet<ISymbol> openMethods) : FactEnvelope(() =>
     !new Assigns(node)
         .Holds() &&
@@ -16,7 +16,7 @@ public sealed class IsPure(SyntaxNode node, SemanticModel model, AnalyzerOptions
         .All(part => IsPurePart(part, model, options, openMethods))
 )
 {
-    /// <summary>Purity of a node outside every method that is asked about.</summary>
+    /// <summary>Purity of a node that isn't inside a method already being checked.</summary>
     public IsPure(SyntaxNode node, SemanticModel model, AnalyzerOptions options)
         : this(
             node,

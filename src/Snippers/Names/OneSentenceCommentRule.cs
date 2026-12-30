@@ -8,7 +8,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Snippers.Names;
 
 /// <summary>
-/// A rule that reports a doc comment of several sentences, of over twenty-five words or with "the given" twice.
+/// Rule that reports a doc comment with several sentences, more than twenty-five words or "the given" twice.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class OneSentenceCommentRule() : RuleEnvelope(

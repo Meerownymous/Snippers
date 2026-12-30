@@ -2,18 +2,18 @@ using System;
 
 namespace Facts;
 
-/// <summary>An interface that a package delivers together with its envelope.</summary>
+/// <summary>Interface that a package provides together with its envelope.</summary>
 public interface IFact
 {
-    /// <summary>Whether the fact holds.</summary>
+    /// <summary>Whether the fact is true.</summary>
     bool Holds();
 }
 
-/// <summary>The envelope that the package delivers for its interface.</summary>
+/// <summary>Envelope that the package provides for its interface.</summary>
 public abstract class FactEnvelope(Func<bool> holds) : IFact
 {
     public bool Holds() => holds();
 }
 
-/// <summary>A class that the package delivers.</summary>
+/// <summary>Class that the package provides.</summary>
 public sealed class AlwaysTrue() : FactEnvelope(() => true);

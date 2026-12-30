@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace Snippers.Tests;
 
-/// <summary>Each block of C# on the page of a rule, less the part that breaks the rule, as a script.</summary>
+/// <summary>Each C# block on a rule's page as a script, without the part that breaks the rule.</summary>
 public sealed class FollowingExamples(string page) : IEnumerable<SyntaxTree>
 {
     private const string BLOCK = "```csharp\n(.*?)```";

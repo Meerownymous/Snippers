@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Snippers.Types;
 
-/// <summary>A rule that reports a field that is not readonly, and a primary constructor's parameter that a member writes.</summary>
+/// <summary>Rule that reports a field that isn't readonly, and a primary constructor parameter that a member changes.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class MutableStateRule() : RuleEnvelope(
     "SNIP1030_MutableState",

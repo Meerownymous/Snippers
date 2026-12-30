@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace Snippers;
 
-/// <summary>Whether the trivia is a doc comment, in a project without a documentation file too.</summary>
+/// <summary>Whether the trivia is a doc comment, even in a project without a documentation file.</summary>
 public sealed class IsDocComment(SyntaxTrivia trivia) : FactEnvelope(() =>
     trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) ||
     trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia) ||

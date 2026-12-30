@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Snippers.Flow;
 
-/// <summary>Whether the property keeps the value that its object was made with.</summary>
+/// <summary>Whether the property always keeps the value its object was created with.</summary>
 public sealed class IsImmutable(IPropertySymbol property) : FactEnvelope(() =>
     property is { IsAbstract: false, IsVirtual: false, IsOverride: false } &&
     (

@@ -2,7 +2,7 @@
 
 ## Goal
 
-<!-- What is reached once this is merged. -->
+<!-- What we have reached once this is merged. -->
 
 ## What
 

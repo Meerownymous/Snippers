@@ -9,7 +9,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Snippers.Types;
 
 /// <summary>
-/// A rule that reports a class that implements an interface by itself although the code holds an envelope for it.
+/// Rule that reports a class that implements an interface itself although the code has an envelope for it.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class EnvelopeRule() : RuleEnvelope(
@@ -89,7 +89,7 @@ public sealed class EnvelopeRule() : RuleEnvelope(
                     .All(parameter => parameter.Type.TypeKind == TypeKind.Delegate)
             );
 
-    /// <summary>The abstract classes named an envelope in the projects of the code, those of packages and of the SDK left out.</summary>
+    /// <summary>Abstract classes named as envelopes in your own projects, without those from packages and the SDK.</summary>
     private sealed class AllProjectEnvelopes(Compilation compilation, AnalyzerOptions options) : IEnumerable<INamedTypeSymbol>
     {
         public IEnumerator<INamedTypeSymbol> GetEnumerator() =>

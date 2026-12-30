@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Layout;
 
-/// <summary>A rule that reports parentheses with one plain value on a line of its own.</summary>
+/// <summary>Rule that reports parentheses if the one plain value inside them is on its own line.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class NeedlessBreakRule() : RuleEnvelope(
     "SNIP2007_NeedlessBreak",

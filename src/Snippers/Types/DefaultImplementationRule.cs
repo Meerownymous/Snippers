@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Types;
 
-/// <summary>A rule that reports a member of an interface that has a body.</summary>
+/// <summary>Rule that reports an interface member that has a body.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class DefaultImplementationRule() : RuleEnvelope(
     "SNIP1005_DefaultImplementation",

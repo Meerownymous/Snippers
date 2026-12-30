@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Types;
 
-/// <summary>A rule that reports a public class, record or interface without a doc comment, and passes a test class.</summary>
+/// <summary>Rule that reports a public class, record or interface without a doc comment, except for a test class.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class PublicDocumentationRule() : RuleEnvelope(
     "SNIP1014_PublicDocumentation",

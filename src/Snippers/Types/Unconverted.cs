@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Snippers.Types;
 
-/// <summary>A value ahead of the conversions that the compiler adds.</summary>
+/// <summary>Value before any conversions that the compiler adds.</summary>
 public sealed class Unconverted(IOperation value) : ScalarEnvelope<IOperation>(() => Origin(value))
 {
     private static IOperation Origin(IOperation value) =>

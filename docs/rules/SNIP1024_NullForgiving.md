@@ -4,8 +4,8 @@
 | --- | --- |
 | warning | error |
 
-We want the compiler to warn of every null that may come. The sign `!` behind a value silences that warning, and the
-null then fails while the program runs.
+We want the compiler to warn us about every null that may come. A `!` after a value silences that warning, and the null
+then fails when the program runs.
 
 ```csharp
 // Breaks the rule
@@ -17,6 +17,6 @@ public string Title(OneOf<Post, NoPost> answer) =>
     answer.Match(post => post.Title, _ => "Untitled");
 ```
 
-Where a library hands you a null, one expression replaces it. [SNIP1016_NullLiteral](SNIP1016_NullLiteral.md) shows how.
+If a library gives you a null, replace it in one expression. [SNIP1016_NullLiteral](SNIP1016_NullLiteral.md) shows how.
 
-A `!` in front of a condition and a `!=` are other signs, and pass.
+A `!` in front of a condition and a `!=` are different operators, and they pass.

@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Snippers.Names;
 
-/// <summary>The name, an interface's without its leading I.</summary>
+/// <summary>Name of the symbol, without the leading I if it is an interface.</summary>
 public sealed class BareName(ITypeSymbol symbol) : ScalarEnvelope<string>(() =>
     symbol.TypeKind == TypeKind.Interface && Regex.IsMatch(symbol.Name, @"^I\p{Lu}")
         ? symbol.Name.Substring(1)

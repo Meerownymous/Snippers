@@ -1,16 +1,16 @@
 namespace Passes.SNIP1003_InterfaceRequired;
 
-// The base class of a package brings the interface.
+// The base class from the package already implements the interface.
 public sealed class Signed() : Facts.FactEnvelope(() => true);
 
-// The test class of xunit needs none.
+// An xunit test class doesn't need an interface.
 public sealed class SignedTests
 {
     [Xunit.Fact]
     public void Signed_Holds() => Xunit.Assert.True(new Signed().Holds());
 }
 
-// A using ends the stretch that the class stands for.
+// A using statement ends the period that this class stands for.
 public sealed class Lease : System.IDisposable
 {
     public void Dispose() { }

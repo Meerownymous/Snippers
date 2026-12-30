@@ -7,8 +7,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Snippers.Types;
 
 /// <summary>
-/// A rule that reports what is neither public nor private, apart from an override, a finalizer and a primary
-/// constructor.
+/// Rule that reports anything that is neither public nor private, except for overrides, finalizers and primary constructors.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class AccessibilityRule() : RuleEnvelope(

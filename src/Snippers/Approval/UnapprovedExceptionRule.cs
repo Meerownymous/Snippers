@@ -8,7 +8,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Approval;
 
-/// <summary>A rule that reports what switches a rule off without approval.</summary>
+/// <summary>Rule that reports anything that switches off a rule without approval.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class UnapprovedExceptionRule() : RuleEnvelope(
     "SNIP1027_UnapprovedException",

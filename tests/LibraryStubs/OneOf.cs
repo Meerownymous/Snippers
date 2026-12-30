@@ -5,11 +5,11 @@ namespace OneOf;
 /// <summary>What every union of the package implements.</summary>
 public interface IOneOf
 {
-    /// <summary>The place of the value among the cases.</summary>
+    /// <summary>Position of the value among the cases.</summary>
     int Index();
 }
 
-/// <summary>The base class of a union that has a name of its own.</summary>
+/// <summary>Base class for a union that has its own name.</summary>
 public abstract class OneOfBase<T0, T1>(OneOf<T0, T1> input) : IOneOf
 {
     public int Index() => input.IsT0 ? 0 : 1;
@@ -17,7 +17,7 @@ public abstract class OneOfBase<T0, T1>(OneOf<T0, T1> input) : IOneOf
     public object Value => input.Value;
 }
 
-/// <summary>One of two values, with the members of the package OneOf.</summary>
+/// <summary>One of two values, with the same members as in the OneOf package.</summary>
 public readonly struct OneOf<T0, T1>
 {
     public object Value => throw new NotSupportedException();

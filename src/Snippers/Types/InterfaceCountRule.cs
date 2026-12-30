@@ -6,7 +6,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Snippers.Types;
 
 /// <summary>
-/// A rule that reports a class or struct with more than one interface, its base classes in the same project included.
+/// Rule that reports a class or struct with more than one interface, including those of its base classes in the same
+/// project.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InterfaceCountRule() : RuleEnvelope(

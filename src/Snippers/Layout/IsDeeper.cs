@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Snippers.Layout;
 
-/// <summary>Whether the line of the token is that many levels deeper than the line of the other one.</summary>
+/// <summary>Whether the line of the token is exactly this many levels deeper than the line of the other token.</summary>
 public sealed class IsDeeper(SyntaxToken token, SyntaxToken start, int levels, AnalyzerOptions options) : FactEnvelope(() =>
     BeginsInsideText(start) ||
     IndentationColumns(

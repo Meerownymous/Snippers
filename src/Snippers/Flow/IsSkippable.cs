@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Snippers.Flow;
 
-/// <summary>Whether the code behind the declaration could pass over the node, as over an arm of a conditional.</summary>
+/// <summary>Whether the code after the declaration could skip the node, for example because it is in one arm of a conditional.</summary>
 public sealed class IsSkippable(SyntaxNode node, StatementSyntax declaration) : FactEnvelope(() =>
     node.AncestorsAndSelf()
         .TakeWhile(part => part.Parent != declaration.Parent)

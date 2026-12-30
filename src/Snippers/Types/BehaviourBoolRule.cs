@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Snippers.Types;
 
-/// <summary>A rule that reports a condition that is nothing but a bool the object was built with.</summary>
+/// <summary>Rule that reports a condition that only checks a bool the object was created with.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class BehaviourBoolRule() : RuleEnvelope(
     "SNIP1031_BehaviourBool",

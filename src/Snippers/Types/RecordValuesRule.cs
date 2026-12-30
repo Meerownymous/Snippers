@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Types;
 
-/// <summary>A rule that reports an interface of the code that a record holds, directly or as an element.</summary>
+/// <summary>Rule that reports one of your own interfaces if a record holds it, directly or as an element.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class RecordValuesRule() : RuleEnvelope(
     "SNIP1011_RecordValues",

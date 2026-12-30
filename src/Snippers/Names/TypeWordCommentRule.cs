@@ -5,9 +5,9 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Names;
 
-// The rule is about the word type.
+// This rule is about the word "type".
 #pragma warning disable SNIP4003_TypeWordComment, SNIP4004_TypeWordName
-/// <summary>A rule that reports a doc comment that speaks of a type, the media type of raw data let pass.</summary>
+/// <summary>Rule that reports a doc comment that uses the word "type", except for the media type of raw data.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TypeWordCommentRule() : RuleEnvelope(
     "SNIP4003_TypeWordComment",

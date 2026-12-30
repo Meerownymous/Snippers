@@ -6,10 +6,10 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers;
 
-/// <summary>The names that an option lists, separated by commas: none where the option is absent.</summary>
+/// <summary>Names from a comma-separated option, or none if the option isn't set.</summary>
 public sealed class ListedNames(AnalyzerConfigOptions options, string key) : IEnumerable<string>
 {
-    /// <summary>The names that the .editorconfig lists for the file of the given place.</summary>
+    /// <summary>Names that the .editorconfig lists for the file at the given location.</summary>
     public ListedNames(AnalyzerOptions options, Location place, string key) : this(
         place.SourceTree is { } file
             ? options.AnalyzerConfigOptionsProvider.GetOptions(file)

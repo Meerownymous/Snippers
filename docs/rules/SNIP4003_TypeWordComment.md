@@ -4,8 +4,8 @@
 | --- | --- |
 | warning | error |
 
-We want a doc comment to describe what a reader works with. A shop has invoices, and the word "type" describes the
-compiler's view of them. The signature shows that view already.
+We want a doc comment to describe what a reader works with. A shop has invoices, and the word "type" describes how the
+compiler sees them. The signature already shows that.
 
 ```csharp
 // Breaks the rule
@@ -17,14 +17,15 @@ public interface IStore<T> { }
 public interface IStore<T> { }
 ```
 
-The rule reads the whole doc comment, its parameters included. It works in a project without a documentation file too.
+The rule checks the whole doc comment, including its parameters. The rule also works in a project without a
+documentation file.
 
 ## What passes
 
-- The media type, content type or MIME type of a file, for that is its name in the world.
+- The media type, content type or MIME type of a file, because everybody calls it that.
 - Code within the comment: `<c>`, `<code>` and the target of a `<see>`.
-- An ordinary comment behind `//`.
+- An ordinary comment with `//`.
 
-## Another word for the verb
+## If you mean the verb
 
-The rule takes the verb "to type" for the noun. "What a customer enters" says the same and passes.
+The rule can't tell the verb "to type" from the noun. For "what a customer types", write "what a customer enters".

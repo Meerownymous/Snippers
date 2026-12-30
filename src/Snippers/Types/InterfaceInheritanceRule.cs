@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Types;
 
-/// <summary>A rule that reports each interface that an interface inherits, the contracts of .NET left out.</summary>
+/// <summary>Rule that reports every interface that another interface inherits, except for basic .NET ones such as IDisposable.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InterfaceInheritanceRule() : RuleEnvelope(
     "SNIP1004_InterfaceInheritance",
