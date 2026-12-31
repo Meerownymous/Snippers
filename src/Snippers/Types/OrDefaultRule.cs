@@ -12,7 +12,7 @@ namespace Snippers.Types;
 public sealed class OrDefaultRule() : RuleEnvelope(
     "SNIP1035_OrDefault",
     "A search names its missing case",
-    "'{0}' returns null or an empty value if it finds nothing. Loop over 'Take(1)' if nobody needs to know. Otherwise, turn each element into a OneOf and pass the missing case as the default, as in 'FirstOrDefault(new NotFound())'.",
+    "'{0}' returns null or an empty value if it finds nothing. Model the code so that no null occurs and no 'if' checks for it. For example, loop over 'Take(1)' if nobody needs to know, or return a OneOf with the missing case as its default, as in 'FirstOrDefault(new NotFound())'.",
     DiagnosticSeverity.Error,
     new JoinedInspection(
         new OperationInspection<IInvocationOperation>(
