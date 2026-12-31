@@ -113,11 +113,12 @@ public sealed class StoredSymbols(
     private bool IsStored(INamedTypeSymbol symbol, HashSet<INamedTypeSymbol> named) =>
         IsOwnShape(symbol) && (!symbol.IsGenericType || named.Contains(symbol));
 
-    private static IEnumerable<(string Step, ITypeSymbol Next)> KeptValues(INamedTypeSymbol symbol) =>
-        new Lineage(symbol)
-            .Where(ancestor => ancestor.IsGenericType || SymbolEqualityComparer.Default.Equals(ancestor, symbol))
+    private static IEnumerable<(string Step, ITypeSymbol Next)> KeptValues(INamedTypeSymbol symbol)
+    {
+        var lineage = new Lineage(symbol)
             .Select(ancestor => symbol.IsRecord ? ancestor : ancestor.OriginalDefinition)
-            .SelectMany(ancestor => ancestor.GetMembers())
+            .ToArray();
+        return lineage.SelectMany(ancestor => ancestor.GetMembers())
             .Where(member =>
                 !member.IsStatic
                 && !new IsHidden(member)
@@ -130,10 +131,11 @@ public sealed class StoredSymbols(
                     _ => Enumerable.Empty<(string, ITypeSymbol)>()
                 }
             ).Concat(
-                new[] { symbol.BaseType }
+                lineage.Skip(1)
                     .OfType<ITypeSymbol>()
-                    .Select(parent => (string.Empty, symbol.IsRecord ? parent : parent.OriginalDefinition))
+                    .Select(parent => (string.Empty, parent))
             );
+    }
 
     private static bool IsKept(IPropertySymbol property) =>
         property.SetMethod is { }

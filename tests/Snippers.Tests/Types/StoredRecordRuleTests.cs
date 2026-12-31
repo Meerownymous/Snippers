@@ -408,6 +408,33 @@ public sealed class StoredRecordRuleTests
             )
         );
 
+    [Theory]
+    [InlineData("Stamp", "record")]
+    [InlineData("Stamped", "record")]
+    [InlineData("Stamp", "class")]
+    [InlineData("Stamped", "class")]
+    public void Rule_KnowsTheBaseAboveAGenericBase(string outcome, string kind) =>
+        Assert.Equal(
+            ["SNIP1032_StoredRecord"],
+            new ReportedIds(
+                new StoredRecordRule(),
+                $$"""
+                public interface IUseCase<TWish, TOutcome> { }
+                public sealed class Blueprint<T> { }
+                public sealed record Stamp(string Text);
+                public abstract {{kind}} Stamped { public Stamp Stamp { get; set; } = new(""); }
+                public abstract {{kind}} Root<T> : Stamped { public T[] Ids { get; set; } = []; }
+                public sealed {{kind}} Bill : Root<System.Guid> { public int Total { get; set; } }
+                public sealed class Shop { public object Stored() => new Blueprint<Bill>(); }
+                public sealed class Ordering : IUseCase<int, {{outcome}}> { }
+                """,
+                """
+                snippers.boundary_interfaces = IUseCase
+                snippers.storing_types = Blueprint
+                """
+            )
+        );
+
     [Fact]
     public void Rule_KnowsWhatAGenericRecordOfAListedNamespaceKeeps() =>
         Assert.Equal(
