@@ -40,8 +40,9 @@ in `artifacts/`.
 An id is `SNIP`, four digits, an underscore and the name of the class without `Rule`: `SNIP1029_FieldCount` belongs to
 `FieldCountRule`. The name of the page is the id.
 
-The numbers 1032 and 1035 to 1037 stay unused. They belonged to rules about use cases, which are now `ELV28` and `ELV25`
-to `ELV27` of [Eluvion.Snippers](https://github.com/Meerownymous/Eluvion).
+The numbers 1032 and 1035 to 1037 stay unused. They belonged to rules about use cases, which are now
+`ELV28_StoredRecord`, `ELV25_ForeignRecord`, `ELV26_ScatteredPart` and `ELV27_SurplusNesting` of
+[Eluvion.Snippers](https://github.com/Meerownymous/Eluvion).
 
 To add a rule, you create four new files and change no existing one:
 
