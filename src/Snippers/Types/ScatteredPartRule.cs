@@ -1,0 +1,73 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.Diagnostics;
+
+namespace Snippers.Types;
+
+/// <summary>Rule that reports a record that is part of an input or an outcome and isn't nested in it.</summary>
+[DiagnosticAnalyzer(LanguageNames.CSharp)]
+public sealed class ScatteredPartRule() : RuleEnvelope(
+    "SNIP1036_ScatteredPart",
+    "The parts of an input or an outcome are nested in it",
+    "'{0}' contains '{1}' in {2}, which is declared outside of it. Nest a record in '{0}' with the values that this part needs.",
+    DiagnosticSeverity.Error,
+    (context, descriptor) => context.RegisterSymbolAction(symbol => Report(symbol, descriptor), SymbolKind.NamedType)
+)
+{
+    private static void Report(SymbolAnalysisContext context, DiagnosticDescriptor descriptor)
+    {
+        if (context.Symbol is INamedTypeSymbol symbol)
+        {
+            var contracts = new NestedContracts(
+                symbol,
+                new ShapedBoundaries(
+                    symbol,
+                    new AuthoredLocation(symbol, context.Options)
+                        .Value(),
+                    context.Options
+                )
+            ).ToArray();
+            foreach (var contract in contracts.Distinct<INamedTypeSymbol>(SymbolEqualityComparer.Default))
+                foreach (var (part, path) in
+                    Scattered(contract, context.CancellationToken)
+                        .Where(scattered =>
+                            !SymbolEqualityComparer.Default.Equals(scattered.Part.ContainingType, symbol)
+                            || contracts.Contains(scattered.Part, SymbolEqualityComparer.Default)
+                        )
+                )
+                    context.ReportDiagnostic(
+                        Diagnostic.Create(
+                            descriptor,
+                            new AuthoredLocation(contract, context.Options)
+                                .Value(),
+                            contract.Name,
+                            part.Name,
+                            path
+                        )
+                    );
+        }
+    }
+
+    private static IEnumerable<(INamedTypeSymbol Part, string Path)> Scattered(INamedTypeSymbol contract, CancellationToken token) =>
+        new ReachedSymbols(
+            new DeclaredSymbols(contract)
+                .Prepend(contract),
+            reached =>
+                IsWithin(reached, contract)
+                    ? new HandedOutValues(reached)
+                        .Select(value => ($".{value.Name}", value.Symbol))
+                    : Enumerable.Empty<(string, ITypeSymbol)>(),
+            token
+        ).Where(reached =>
+            !IsWithin(reached.Symbol, contract)
+            && new IsDataRecord(reached.Symbol, contract.ContainingAssembly)
+                .Holds()
+        );
+
+    private static bool IsWithin(INamedTypeSymbol symbol, INamedTypeSymbol contract) =>
+        SymbolEqualityComparer.Default.Equals(symbol, contract)
+        || symbol.ContainingType is { } outer
+        && IsWithin(outer.OriginalDefinition, contract);
+}

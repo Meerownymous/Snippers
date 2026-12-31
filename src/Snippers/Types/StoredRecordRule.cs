@@ -97,8 +97,11 @@ public sealed class StoredRecordRule() : RuleEnvelope(
             var place = new AuthoredLocation(symbol, context.Options)
                 .Value();
             foreach (var boundary in
-                Boundaries(symbol, place, context.Options)
-                    .Where(boundary => !IsReportedForParent(symbol, boundary))
+                new ListedBoundaries(symbol, place, context.Options)
+                    .Where(boundary =>
+                        !new IsInheritedInterface(symbol, boundary)
+                            .Holds()
+                    )
             )
                 foreach (var crossing in boundaryAsCrossings(boundary, context.CancellationToken))
                     context.ReportDiagnostic(
@@ -118,13 +121,13 @@ public sealed class StoredRecordRule() : RuleEnvelope(
             var place = context.Operation
                 .Syntax
                 .GetLocation();
-            foreach (var boundary in Boundaries(symbol, place, context.Options))
+            foreach (var boundary in new ListedBoundaries(symbol, place, context.Options))
                 foreach (var crossing in
                     boundaryAsCrossings(boundary, context.CancellationToken)
                         .Except(
                             Sources(context.Operation, context.Compilation, context.Options)
                                 .SelectMany(source => new NamedParts(source))
-                                .SelectMany(source => Boundaries(source, place, context.Options))
+                                .SelectMany(source => new ListedBoundaries(source, place, context.Options))
                                 .SelectMany(source => boundaryAsCrossings(source, context.CancellationToken))
                         )
                 )
@@ -165,26 +168,4 @@ public sealed class StoredRecordRule() : RuleEnvelope(
                     ).OfType<ITypeSymbol>(),
             _ => Enumerable.Empty<ITypeSymbol>()
         };
-
-    private static IEnumerable<INamedTypeSymbol> Boundaries(INamedTypeSymbol symbol, Location place, AnalyzerOptions options)
-    {
-        var names = new ListedNames(options, place, "snippers.boundary_interfaces")
-            .ToArray();
-        return names.Length == 0
-            ? Enumerable.Empty<INamedTypeSymbol>()
-            : symbol.AllInterfaces
-                .Prepend(symbol)
-                .Where(contract => contract is { TypeKind: TypeKind.Interface, IsGenericType: true } && names.Contains(contract.Name));
-    }
-
-    private static bool IsReportedForParent(INamedTypeSymbol symbol, INamedTypeSymbol boundary) =>
-        new Lineage(symbol)
-            .Skip(1)
-            .Concat(symbol.AllInterfaces)
-            .Where(parent => SymbolEqualityComparer.Default.Equals(parent.ContainingAssembly, symbol.ContainingAssembly))
-            .Any(parent =>
-                parent.OriginalDefinition
-                    .AllInterfaces
-                    .Contains(boundary, SymbolEqualityComparer.Default)
-            );
 }

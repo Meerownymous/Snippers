@@ -53,7 +53,7 @@ public sealed class UnusableOptionRule() : RuleEnvelope(
             );
 
     private static IEnumerable<(string Mistake, Location Place)> BoundariesWithoutStorage(CompilationAnalysisContext context) =>
-        IsListed(context, "snippers.storing_types") || IsListed(context, "snippers.inner_namespaces") || IsListed(context, "snippers.stored_namespaces")
+        IsListed(context, "snippers.input_name") || IsListed(context, "snippers.storing_types") || IsListed(context, "snippers.inner_namespaces") || IsListed(context, "snippers.stored_namespaces")
             ? Enumerable.Empty<(string, Location)>()
             : new DeclaredSymbols(context.Compilation.Assembly.GlobalNamespace)
                 .Select(symbol =>
@@ -72,7 +72,7 @@ public sealed class UnusableOptionRule() : RuleEnvelope(
                         )
                 ).Take(1)
                 .Select(declared =>
-                    ("'snippers.boundary_interfaces' needs 'snippers.storing_types', 'snippers.inner_namespaces' or 'snippers.stored_namespaces' beside it.", declared.Place)
+                    ("'snippers.boundary_interfaces' needs 'snippers.storing_types', 'snippers.inner_namespaces', 'snippers.stored_namespaces' or 'snippers.input_name' beside it.", declared.Place)
                 );
 
     private static bool IsListed(CompilationAnalysisContext context, string key) =>

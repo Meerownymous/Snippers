@@ -84,6 +84,7 @@ If several folders use a part, it is in `src/Snippers` itself. If only one folde
 | `new IsTest(member)`, `new HoldsTests(type)` | whether xunit runs it, or one of its members |
 | `new IsTestClass(type)` | whether the class has tests, inherits them or nests a class that has them |
 | `new IsPubliclyVisible(symbol)`, `new IsDocumented(symbol)` | whether a caller sees it, and whether it has a doc comment |
+| `new IsTestProject(options)` | whether the project says that it has tests |
 | `new IsDocComment(trivia)` | whether it is a doc comment, even in a project without a documentation file |
 | `new IsEnvelopeOf(type, contract)` | whether the class is the envelope of the interface |
 | `new ImplementsByItself(type, contract)` | whether the class itself declares the interface, with any type arguments |

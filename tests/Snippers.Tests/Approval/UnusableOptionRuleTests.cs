@@ -15,7 +15,7 @@ public sealed class UnusableOptionRuleTests
     [InlineData("snippers.inner_namespaces = Shop.entities", "'Shop.entities' in 'snippers.inner_namespaces' is spelled 'Shop.Entities' in the code.")]
     [InlineData("snippers.storing_types = Blueprint\nsnippers.boundary_interfaces = IUsecase", "'IUsecase' in 'snippers.boundary_interfaces' is spelled 'IUseCase' in the code.")]
     [InlineData("snippers.storing_types = tuple", "'tuple' in 'snippers.storing_types' is spelled 'Tuple' in the code.")]
-    [InlineData("snippers.boundary_interfaces = IUseCase", "'snippers.boundary_interfaces' needs 'snippers.storing_types', 'snippers.inner_namespaces' or 'snippers.stored_namespaces' beside it.")]
+    [InlineData("snippers.boundary_interfaces = IUseCase", "'snippers.boundary_interfaces' needs 'snippers.storing_types', 'snippers.inner_namespaces', 'snippers.stored_namespaces' or 'snippers.input_name' beside it.")]
     public void Rule_ReportsAnOptionThatNothingCanUse(string editorConfig, string mistake) =>
         Assert.Equal(
             [$"{mistake} As long as the option is wrong, a rule may miss code that breaks it."],
