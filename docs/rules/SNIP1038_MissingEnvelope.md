@@ -49,8 +49,8 @@ The rule reports the interface once. After you write the envelope,
 
 ## Which classes count
 
-The rule counts the names of the classes in the project of the interface, and reports from two names on. These don't
-count:
+The rule counts the classes in the project of the interface, and reports from two on. A class and its generic twin, such
+as `CardPayment` and `CardPayment<T>`, count as one. These don't count:
 
 | What | Why |
 | --- | --- |
@@ -69,6 +69,6 @@ such as three test doubles in a test project, nothing reports it. Write the enve
 | --- | --- |
 | has only one class | nothing repeats |
 | has a generic member, a static abstract one, or a `ref`, `out` or `Span<T>` parameter | no `Func` or `Action` fits |
-| has no member of its own | its members belong to the interface it extends |
+| has no member that a class must implement, such as one with only constants or default implementations | an envelope has nothing to pass on |
 | comes from a package | you can't add a class next to it |
-| has a name without an `I` in front | an envelope is recognized by the name of its interface |
+| has a name without an `I` and a capital in front, such as `Item` | an envelope is recognized by the name of its interface |

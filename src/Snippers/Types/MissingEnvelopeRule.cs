@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -26,6 +25,10 @@ public sealed class MissingEnvelopeRule() : RuleEnvelope(
     })
 )
 {
+    private static SymbolDisplayFormat NameWithPlace => new(
+        typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypesAndNamespaces
+    );
+
     private static void Report(
         SymbolAnalysisContext context,
         ImmutableArray<INamedTypeSymbol> declared,
@@ -34,25 +37,30 @@ public sealed class MissingEnvelopeRule() : RuleEnvelope(
     {
         if (context.Symbol is INamedTypeSymbol { TypeKind: TypeKind.Interface } contract && IsMadeForLambdas(contract))
         {
-            var names = declared.Where(symbol => MayDerive(symbol, contract, context.Options))
-                .Select(symbol => symbol.Name)
-                .Distinct()
+            var classes = declared.Where(symbol => MayDerive(symbol, contract, context.Options))
+                .GroupBy(symbol => symbol.ToDisplayString(NameWithPlace))
+                .Select(twins => twins.First().Name)
                 .ToArray();
-            if (names.Length > 1 && !declared.Any(symbol => new IsEnvelopeOf(symbol, contract).Holds()))
+            if (classes.Length > 1 && !declared.Any(symbol => IsUsableEnvelope(symbol, contract)))
                 context.ReportDiagnostic(
                     Diagnostic.Create(
                         descriptor,
                         new AuthoredLocation(contract, context.Options)
                             .Value(),
-                        names.Length,
+                        classes.Length,
                         contract.Name,
-                        names[0],
-                        names[1],
+                        classes[0],
+                        classes[1],
                         EnvelopeName(contract)
                     )
                 );
         }
     }
+
+    private static bool IsUsableEnvelope(INamedTypeSymbol symbol, INamedTypeSymbol contract) =>
+        symbol.ContainingType is not { }
+        && new IsEnvelopeOf(symbol, contract)
+            .Holds();
 
     private static bool MayDerive(INamedTypeSymbol symbol, INamedTypeSymbol contract, AnalyzerOptions options) =>
         symbol is { TypeKind: TypeKind.Class, IsRecord: false, BaseType.SpecialType: SpecialType.System_Object }
@@ -66,9 +74,11 @@ public sealed class MissingEnvelopeRule() : RuleEnvelope(
             );
 
     private static bool IsMadeForLambdas(INamedTypeSymbol contract) =>
-        contract.Name.StartsWith("I", StringComparison.Ordinal)
-        && !contract.GetMembers()
-            .IsEmpty
+        contract.Name.Length > 1
+        && contract.Name[0] == 'I'
+        && char.IsUpper(contract.Name[1])
+        && contract.GetMembers()
+            .Any(member => member.IsAbstract && !member.IsStatic && member is not INamedTypeSymbol)
         && contract.AllInterfaces
             .Add(contract)
             .SelectMany(known => known.GetMembers())

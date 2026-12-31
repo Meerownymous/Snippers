@@ -43,7 +43,26 @@ public sealed class MissingEnvelopeRuleTests
         );
 
     [Theory]
+    [InlineData("public interface IPayment { bool IsSettled(); } namespace Ram { public sealed class RamPayment : IPayment { public bool IsSettled() => true; } } namespace File { public sealed class RamPayment : IPayment { public bool IsSettled() => true; } }")]
+    [InlineData("public interface IPayment { bool IsSettled(); } public static class Cards { public sealed class Payment : IPayment { public bool IsSettled() => true; } } public static class Gifts { public sealed class Payment : IPayment { public bool IsSettled() => true; } }")]
+    [InlineData("public interface IPayment { bool IsSettled(); } public static class Payments { private abstract class PaymentEnvelope(System.Func<bool> settled) : IPayment { public bool IsSettled() => settled(); } } public sealed class CardPayment : IPayment { public bool IsSettled() => true; } public sealed class GiftPayment : IPayment { public bool IsSettled() => true; }")]
+    [InlineData("public interface IPayment { bool IsSettled(); bool IsOpen() => !IsSettled(); const int LIMIT = 3; } public sealed class CardPayment : IPayment { public bool IsSettled() => true; } public sealed class GiftPayment : IPayment { public bool IsSettled() => true; }")]
+    public void Rule_ReportsWhatOnlyLooksLikeAnException(string snippet) =>
+        Assert.Equal(
+            ["SNIP1038_MissingEnvelope"],
+            new ReportedIds(
+                new MissingEnvelopeRule(),
+                snippet
+            )
+        );
+
+    [Theory]
     [InlineData("public interface IPayment { bool IsSettled(); } public sealed class CardPayment : IPayment { public bool IsSettled() => true; }")]
+    [InlineData("public interface IPayment { const int LIMIT = 3; } public sealed class CardPayment : IPayment { } public sealed class GiftPayment : IPayment { }")]
+    [InlineData("public interface IPayment { public enum Kind { Card } } public sealed class CardPayment : IPayment { } public sealed class GiftPayment : IPayment { }")]
+    [InlineData("public interface IPayment { bool IsSettled() => true; } public sealed class CardPayment : IPayment { } public sealed class GiftPayment : IPayment { }")]
+    [InlineData("public interface IPayment { static bool IsSettled() => true; } public sealed class CardPayment : IPayment { } public sealed class GiftPayment : IPayment { }")]
+    [InlineData("public interface Item { bool IsSettled(); } public sealed class CardItem : Item { public bool IsSettled() => true; } public sealed class GiftItem : Item { public bool IsSettled() => true; }")]
     [InlineData("public interface IPayment { bool IsSettled(); } public sealed class CardPayment : IPayment { public bool IsSettled() => true; } public sealed class CardPayment<T> : IPayment { public bool IsSettled() => true; }")]
     [InlineData("public interface IPayment { bool IsSettled(); } public abstract class PaymentEnvelope(System.Func<bool> settled) : IPayment { public bool IsSettled() => settled(); } public sealed class CardPayment : IPayment { public bool IsSettled() => true; } public sealed class GiftPayment : IPayment { public bool IsSettled() => true; }")]
     [InlineData("public interface IPayment { T Receipt<T>(); } public sealed class CardPayment : IPayment { public T Receipt<T>() => default!; } public sealed class GiftPayment : IPayment { public T Receipt<T>() => default!; }")]
