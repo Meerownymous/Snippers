@@ -40,6 +40,9 @@ in `artifacts/`.
 An id is `SNIP`, four digits, an underscore and the name of the class without `Rule`: `SNIP1029_FieldCount` belongs to
 `FieldCountRule`. The name of the page is the id.
 
+The numbers 1032 and 1035 to 1037 stay unused. They belonged to rules about use cases, which are now `ELV28` and `ELV25`
+to `ELV27` of [Eluvion.Snippers](https://github.com/Meerownymous/Eluvion).
+
 To add a rule, you create four new files and change no existing one:
 
 | File | What it contains |
@@ -78,7 +81,6 @@ If several folders use a part, it is in `src/Snippers` itself. If only one folde
 | `new AuthoredLocation(symbol, options)` | the place of a report, outside the generated files |
 | `new ListedNames(options, place, "snippers.empty_types")` | the names that a project lists under a key of its `.editorconfig` |
 | `new IsOfTheCode(assembly, compilation, options)` | whether it belongs to a project of the code; false for a package and the SDK |
-| `new ProjectNames(compilation, options, "snippers.storing_types")` | the names listed under a key for any file of the project |
 | `new CodeSymbols(compilation, options)` | everything that the projects of the code declare |
 | `new DeclaredSymbols(namespace)` | everything declared in a namespace and below it |
 | `new IsTest(member)`, `new HoldsTests(type)` | whether xunit runs it, or one of its members |
