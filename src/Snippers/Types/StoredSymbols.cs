@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,14 +17,23 @@ public sealed class StoredSymbols(
     CancellationToken token
 ) : IEnumerable<(INamedTypeSymbol Symbol, string Path)>
 {
-    public IEnumerator<(INamedTypeSymbol Symbol, string Path)> GetEnumerator() =>
-        new ReachedSymbols(
-            StoredArguments()
-                .Concat(SymbolsOfNamespaces()),
-            KeptValues,
+    public IEnumerator<(INamedTypeSymbol Symbol, string Path)> GetEnumerator()
+    {
+        var origins = StoredArguments()
+            .Concat(SymbolsOfNamespaces())
+            .ToArray();
+        var named = new HashSet<INamedTypeSymbol>(
+            origins.SelectMany(origin => new NamedParts(origin))
+                .Select(part => part.OriginalDefinition),
+            SymbolEqualityComparer.Default
+        );
+        return new ReachedSymbols(
+            origins,
+            symbol => IsStored(symbol, named) ? KeptValues(symbol) : Enumerable.Empty<(string, ITypeSymbol)>(),
             token
-        ).Where(stored => IsOwnShape(stored.Symbol) && (!stored.Symbol.IsGenericType || stored.Path == stored.Symbol.Name))
+        ).Where(reached => IsStored(reached.Symbol, named))
             .GetEnumerator();
+    }
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
@@ -32,20 +42,24 @@ public sealed class StoredSymbols(
         var storing = new HashSet<string>(
             Listed("snippers.storing_types")
         );
-        var names = new HashSet<string>(
-            storing.Concat(
-                Declarers(storing)
-                    .SelectMany(declarer => StoringNames(declarer, storing))
-            )
-        );
-        return names.Count == 0
-            ? Enumerable.Empty<ITypeSymbol>()
-            : compilation.SyntaxTrees
-                .SelectMany(file => WrittenSymbols(file, names))
-                .SelectMany(written => new NamedParts(written))
-                .SelectMany(part => new Lineage(part))
-                .Where(part => storing.Contains(part.Name))
-                .SelectMany(part => part.TypeArguments);
+        var writtenByName = compilation.SyntaxTrees
+            .Where(_ => storing.Count > 0)
+            .SelectMany(file =>
+                file.GetRoot(token)
+                    .DescendantNodes()
+                    .OfType<SimpleNameSyntax>()
+            ).ToLookup(name => name.Identifier.ValueText);
+        return storing.Concat(
+            Declarers(storing)
+                .SelectMany(declarer => StoringNames(declarer, storing, writtenByName.Contains))
+        ).Distinct()
+            .SelectMany(name => writtenByName[name])
+            .GroupBy(name => name.SyntaxTree)
+            .SelectMany(WrittenSymbols)
+            .SelectMany(written => new NamedParts(written))
+            .SelectMany(part => new Lineage(part))
+            .Where(part => storing.Contains(part.Name))
+            .SelectMany(part => part.TypeArguments);
     }
 
     private IEnumerable<INamedTypeSymbol> Declarers(HashSet<string> storing) =>
@@ -60,27 +74,31 @@ public sealed class StoredSymbols(
                 ).SelectMany(assembly => new DeclaredSymbols(assembly.GlobalNamespace))
                 .Concat(declared);
 
-    private static IEnumerable<string> StoringNames(INamedTypeSymbol declarer, HashSet<string> storing) =>
+    private static IEnumerable<string> StoringNames(
+        INamedTypeSymbol declarer,
+        HashSet<string> storing,
+        Func<string, bool> isWritten
+    ) =>
         declarer.GetMembers()
             .OfType<IMethodSymbol>()
             .Where(method =>
-                new NamedParts(method.ReturnType)
+                isWritten(method.Name)
+                && new NamedParts(method.ReturnType)
                     .Any(part => storing.Contains(part.Name))
             ).Select(method => method.Name)
             .Concat(
-                new Lineage(declarer)
-                    .Where(ancestor => storing.Contains(ancestor.Name))
-                    .Select(_ => declarer.Name)
+                new[] { declarer }
+                    .Where(symbol =>
+                        isWritten(symbol.Name)
+                        && new Lineage(symbol)
+                            .Any(ancestor => storing.Contains(ancestor.Name))
+                    ).Select(symbol => symbol.Name)
             );
 
-    private IEnumerable<ITypeSymbol> WrittenSymbols(SyntaxTree file, HashSet<string> names)
+    private IEnumerable<ITypeSymbol> WrittenSymbols(IGrouping<SyntaxTree, SimpleNameSyntax> names)
     {
-        var model = compilation.GetSemanticModel(file);
-        return file.GetRoot(token)
-            .DescendantNodes()
-            .OfType<SimpleNameSyntax>()
-            .Where(name => names.Contains(name.Identifier.ValueText))
-            .Select(name => model.GetSymbolInfo(name, token).Symbol)
+        var model = compilation.GetSemanticModel(names.Key);
+        return names.Select(name => model.GetSymbolInfo(name, token).Symbol)
             .SelectMany(symbol =>
                 symbol switch
                 {
@@ -112,26 +130,30 @@ public sealed class StoredSymbols(
                 )
             ).Distinct();
 
-    private IEnumerable<(string Step, ITypeSymbol Next)> KeptValues(INamedTypeSymbol symbol) =>
-        IsOwnShape(symbol)
-            ? symbol.GetMembers()
-                .Where(member =>
-                    !member.IsStatic
-                    && !new IsHidden(member)
-                        .Holds()
-                ).SelectMany(member =>
-                    member switch
-                    {
-                        IFieldSymbol field => new[] { ($".{field.Name}", field.Type) },
-                        IPropertySymbol property when IsKept(property) => new[] { ($".{property.Name}", property.Type) },
-                        _ => Enumerable.Empty<(string, ITypeSymbol)>()
-                    }
-                ).Concat(
-                    new[] { symbol.BaseType }
-                        .OfType<ITypeSymbol>()
-                        .Select(parent => (string.Empty, symbol.IsRecord ? parent : parent.OriginalDefinition))
-                )
-            : Enumerable.Empty<(string, ITypeSymbol)>();
+    private bool IsStored(INamedTypeSymbol symbol, HashSet<INamedTypeSymbol> named) =>
+        IsOwnShape(symbol) && (!symbol.IsGenericType || named.Contains(symbol));
+
+    private static IEnumerable<(string Step, ITypeSymbol Next)> KeptValues(INamedTypeSymbol symbol) =>
+        new Lineage(symbol)
+            .Where(ancestor => ancestor.IsGenericType || SymbolEqualityComparer.Default.Equals(ancestor, symbol))
+            .Select(ancestor => symbol.IsRecord ? ancestor : ancestor.OriginalDefinition)
+            .SelectMany(ancestor => ancestor.GetMembers())
+            .Where(member =>
+                !member.IsStatic
+                && !new IsHidden(member)
+                    .Holds()
+            ).SelectMany(member =>
+                member switch
+                {
+                    IFieldSymbol field => new[] { ($".{field.Name}", field.Type) },
+                    IPropertySymbol property when IsKept(property) => new[] { ($".{property.Name}", property.Type) },
+                    _ => Enumerable.Empty<(string, ITypeSymbol)>()
+                }
+            ).Concat(
+                new[] { symbol.BaseType }
+                    .OfType<ITypeSymbol>()
+                    .Select(parent => (string.Empty, symbol.IsRecord ? parent : parent.OriginalDefinition))
+            );
 
     private static bool IsKept(IPropertySymbol property) =>
         property.SetMethod is { }

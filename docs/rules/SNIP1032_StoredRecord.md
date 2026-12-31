@@ -71,6 +71,7 @@ An id type of your own, such as `OrderId`, is stored too. Hand out its `Guid` in
 - A class of a package or of the SDK, such as `Guid`
 - A generic decorator, such as `Retrying<TWish, TOutcome>`
 - A generic container of your own, such as a `Page<Line>` in a stored record. `Line` is stored, and `Page<View>` passes.
+  The other values of the container pass too, such as a `Cursor`, unless you list the container itself as stored.
 - What a class keeps private
 - A value that a stored record computes, because it isn't stored
 

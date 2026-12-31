@@ -37,25 +37,37 @@ public sealed class StoredRecordRule() : RuleEnvelope(
         AnalyzerOptions options
     )
     {
-        var known = new ConcurrentDictionary<Compilation, (INamedTypeSymbol[] Declared, Dictionary<INamedTypeSymbol, string> PathByStored)>();
+        var known = new ConcurrentDictionary<Compilation, (HashSet<INamedTypeSymbol> Declared, Dictionary<INamedTypeSymbol, string> PathByStored)>();
         return (boundary, token) =>
+            boundary.TypeArguments
+                .SelectMany(argument => new NamedParts(argument))
+                .Any(part =>
+                    new IsOfTheCode(part.ContainingAssembly, compilation, options)
+                        .Holds()
+                )
+                    ? Crossings(boundary, token)
+                    : Enumerable.Empty<string>();
+
+        IEnumerable<string> Crossings(INamedTypeSymbol boundary, CancellationToken token)
         {
             lock (known)
             {
                 var (declared, pathByStored) = known.GetOrAdd(compilation, _ => Stored(compilation, options, token));
                 return new StoredCrossings(boundary, pathByStored, declared, token);
             }
-        };
+        }
     }
 
-    private static (INamedTypeSymbol[] Declared, Dictionary<INamedTypeSymbol, string> PathByStored) Stored(
+    private static (HashSet<INamedTypeSymbol> Declared, Dictionary<INamedTypeSymbol, string> PathByStored) Stored(
         Compilation compilation,
         AnalyzerOptions options,
         CancellationToken token
     )
     {
-        var declared = new CodeSymbols(compilation, options)
-            .ToArray();
+        var declared = new HashSet<INamedTypeSymbol>(
+            new CodeSymbols(compilation, options),
+            SymbolEqualityComparer.Default
+        );
         return (
             declared,
             new StoredSymbols(compilation, declared, options, token)
@@ -103,7 +115,7 @@ public sealed class StoredRecordRule() : RuleEnvelope(
                 foreach (var crossing in
                     boundaryAsCrossings(boundary, context.CancellationToken)
                         .Except(
-                            Sources(context.Operation, context.Compilation)
+                            Sources(context.Operation, context.Compilation, context.Options)
                                 .SelectMany(source => new NamedParts(source))
                                 .SelectMany(source => Boundaries(source, place, context.Options))
                                 .SelectMany(source => boundaryAsCrossings(source, context.CancellationToken))
@@ -121,7 +133,11 @@ public sealed class StoredRecordRule() : RuleEnvelope(
         }
     }
 
-    private static IEnumerable<ITypeSymbol> Sources(IOperation operation, Compilation compilation) =>
+    private static IEnumerable<ITypeSymbol> Sources(
+        IOperation operation,
+        Compilation compilation,
+        AnalyzerOptions options
+    ) =>
         operation switch
         {
             IObjectCreationOperation { Type: { } created } creation =>
@@ -135,8 +151,10 @@ public sealed class StoredRecordRule() : RuleEnvelope(
                     .Append(call.Instance?.Type)
                     .Concat(
                         new[] { call.TargetMethod.OriginalDefinition }
-                            .Where(method => SymbolEqualityComparer.Default.Equals(method.ContainingAssembly, compilation.Assembly))
-                            .Select(method => method.ReturnType)
+                            .Where(method =>
+                                new IsOfTheCode(method.ContainingAssembly, compilation, options)
+                                    .Holds()
+                            ).Select(method => method.ReturnType)
                     ).OfType<ITypeSymbol>(),
             _ => Enumerable.Empty<ITypeSymbol>()
         };

@@ -21,7 +21,7 @@ snippers.empty_types = Nothing
 | a name with a namespace or brackets | `Shop.IUseCase`, `EntityBlueprint<>` |
 | a namespace with a wildcard | `Shop.Entities.*` |
 | other upper and lower case than in the code, for a boundary, a storing class or a namespace | `IUsecase` for `IUseCase` |
-| boundary interfaces without a key that says what is stored, in a project that implements one | only `snippers.boundary_interfaces` |
+| boundary interfaces without a key that says what is stored, in a project that implements one for more than type parameters | only `snippers.boundary_interfaces` |
 
 You see each mistake once, at the first file that the option belongs to.
 

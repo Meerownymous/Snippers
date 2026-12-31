@@ -368,37 +368,109 @@ public sealed class StoredRecordRuleTests
         );
 
     [Theory]
-    [InlineData("Box<Line>", "SNIP1032_StoredRecord")]
-    [InlineData("Line", "SNIP1032_StoredRecord")]
-    [InlineData("Box<View>", "")]
-    [InlineData("Seal", "SNIP1032_StoredRecord")]
-    [InlineData("Sealed<int>", "SNIP1032_StoredRecord")]
-    [InlineData("Money", "SNIP1032_StoredRecord")]
-    public void Rule_TellsAContainerFromWhatItHolds(string outcome, string ids) =>
+    [InlineData("Paged<Line>", "Line is stored as Order.Pages")]
+    [InlineData("Paged<View>", "")]
+    [InlineData("Cursor", "")]
+    [InlineData("Money", "Money is stored as Order.Total")]
+    [InlineData("Audit", "Audit is stored as Order.Audit")]
+    [InlineData("Seal", "Seal is stored as Letter.Mark")]
+    [InlineData("Stamp", "Stamp is stored as Letter.Stamp")]
+    public void Rule_TellsAContainerFromWhatItHolds(string outcome, string crossing) =>
         Assert.Equal(
-            ids,
+            crossing.Length > 0 ? $"'Ordering' lets a stored record cross IUseCase: {crossing}. Copy the values that the caller needs into a record of its own." : "",
             string.Join(
                 ',',
-                new ReportedIds(
+                new ReportedDiagnostics(
                     new StoredRecordRule(),
                     $$"""
                     public interface IUseCase<TWish, TOutcome> { }
                     public sealed class Blueprint<T> { }
-                    public sealed record Seal(string Text);
+                    public sealed record Cursor(string Text);
                     public sealed record Money(int Cents);
-                    public sealed record Box<T>(T[] Items);
-                    public sealed record Sealed<T>(T Content, Seal Seal);
-                    public abstract record Priced<T>(T Price);
+                    public sealed record Audit(string Author);
+                    public sealed record Seal(string Text);
+                    public sealed record Stamp(string Text);
+                    public sealed record Paged<T>(T[] Items, Cursor Next);
+                    public abstract record Priced<T>(T Price, Audit Audit);
                     public sealed record Line(string Text);
                     public sealed record View(string Text);
-                    public sealed record Order(int Id, Box<Line> Lines, Sealed<int> Mark, Money Total) : Priced<Money>(Total);
-                    public sealed class Shop { public object Stored() => new Blueprint<Order>(); }
+                    public sealed record Order(int Id, Paged<Line> Pages, Money Total) : Priced<Money>(Total, new("me"));
+                    public abstract record Sealed<T>(T Content, Seal Seal);
+                    public sealed record Letter<T>(T Text, Seal Mark, Stamp Stamp) : Sealed<T>(Text, Mark);
+                    public sealed class Shop { public object[] Stored() => [new Blueprint<Order>(), new Blueprint<Letter<int>>()]; }
                     public sealed class Ordering : IUseCase<int, {{outcome}}> { }
                     """,
                     """
                     snippers.boundary_interfaces = IUseCase
                     snippers.storing_types = Blueprint
                     """
+                ).Select(diagnostic => diagnostic.GetMessage())
+            )
+        );
+
+    [Fact]
+    public void Rule_KnowsWhatAGenericRecordOfAListedNamespaceKeeps() =>
+        Assert.Equal(
+            ["SNIP1032_StoredRecord"],
+            new ReportedIds(
+                new StoredRecordRule(),
+                """
+                namespace Shop.Entities { public sealed record Paged<T>(T[] Items, Shop.Cursor Next); }
+                namespace Shop
+                {
+                    public interface IUseCase<TWish, TOutcome> { }
+                    public sealed record Cursor(string Text);
+                    public sealed class Ordering : IUseCase<int, Cursor> { }
+                }
+                """,
+                """
+                snippers.boundary_interfaces = IUseCase
+                snippers.inner_namespaces = Shop.Entities
+                """
+            )
+        );
+
+    [Theory]
+    [InlineData("new Shop.Factory().Clients()", "")]
+    [InlineData("new Shop.Factory().Mapped(id => new Shop.Entities.Order(id))", "SNIP1032_StoredRecord")]
+    [InlineData("new Shop.Factory().Mapped(id => id)", "")]
+    public void Rule_ReportsALeakOfAnotherProjectOnlyThere(string useCase, string ids) =>
+        Assert.Equal(
+            ids,
+            string.Join(
+                ',',
+                new ReportedIds(
+                    new StoredRecordRule(),
+                    [
+                        CSharpSyntaxTree.ParseText($$"""public sealed class Page { public object UseCase() => {{useCase}}; }""", path: "Page.cs")
+                    ],
+                    """
+                    snippers.boundary_interfaces = IUseCase
+                    snippers.stored_namespaces = Shop.Entities
+                    build_property.SnippersProjects = Shop
+                    """,
+                    CSharpCompilation.Create(
+                        "Shop",
+                        [
+                            CSharpSyntaxTree.ParseText(
+                                """
+                                namespace Shop.Entities { public sealed record Order(int Id); }
+                                namespace Shop
+                                {
+                                    public interface IUseCase<TWish, TOutcome> { }
+                                    public sealed class AsUseCase<TWish, TOutcome> : IUseCase<TWish, TOutcome> { }
+                                    public sealed class Factory
+                                    {
+                                        public IUseCase<int, Entities.Order> Clients() => new AsUseCase<int, Entities.Order>();
+                                        public IUseCase<int, T> Mapped<T>(System.Func<int, T> map) => new AsUseCase<int, T>();
+                                    }
+                                }
+                                """
+                            )
+                        ],
+                        new PlatformReferences(),
+                        new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+                    ).ToMetadataReference()
                 )
             )
         );

@@ -10,17 +10,15 @@ namespace Snippers.Types;
 public sealed class StoredCrossings(
     INamedTypeSymbol boundary,
     IReadOnlyDictionary<INamedTypeSymbol, string> pathByStored,
-    IReadOnlyCollection<INamedTypeSymbol> declared,
+    HashSet<INamedTypeSymbol> declared,
     CancellationToken token
 ) : IEnumerable<string>
 {
-    private readonly HashSet<INamedTypeSymbol> own = new(declared, SymbolEqualityComparer.Default);
-
     public IEnumerator<string> GetEnumerator() =>
         new ReachedSymbols(
             boundary.TypeArguments.SelectMany(WithCases),
             reached =>
-                own.Contains(reached) && !pathByStored.ContainsKey(reached)
+                declared.Contains(reached) && !pathByStored.ContainsKey(reached)
                     ? HandedOut(reached)
                     : Enumerable.Empty<(string, ITypeSymbol)>(),
             token
@@ -60,7 +58,7 @@ public sealed class StoredCrossings(
 
     private IEnumerable<ITypeSymbol> WithCases(ITypeSymbol written) =>
         new NamedParts(written)
-            .Where(part => own.Contains(part.OriginalDefinition))
+            .Where(part => declared.Contains(part.OriginalDefinition))
             .SelectMany(part => new DeclaredCases(part, declared, pathByStored.ContainsKey))
             .Prepend(written);
 

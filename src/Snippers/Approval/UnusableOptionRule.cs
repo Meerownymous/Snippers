@@ -65,6 +65,7 @@ public sealed class UnusableOptionRule() : RuleEnvelope(
                 ).Where(declared =>
                     declared.Symbol
                         .AllInterfaces
+                        .Where(contract => contract.TypeArguments.Any(argument => argument.TypeKind != TypeKind.TypeParameter))
                         .Any(contract =>
                             new ListedNames(context.Options, declared.Place, "snippers.boundary_interfaces")
                                 .Contains(contract.Name)

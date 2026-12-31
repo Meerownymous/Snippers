@@ -46,6 +46,25 @@ public sealed class UnusableOptionRuleTests
             new ReportedIds(new UnusableOptionRule(), "public sealed class Page { }", editorConfig)
         );
 
+    [Theory]
+    [InlineData("public abstract class UseCaseEnvelope<TWish, TOutcome>(IUseCase<TWish, TOutcome> inner) : IUseCase<TWish, TOutcome> { public object Inner() => inner; }", "")]
+    [InlineData("public abstract class Asking<TOutcome> : IUseCase<int, TOutcome> { }", "SNIP1034_UnusableOption")]
+    public void Rule_PassesAProjectWithOnlyGenericDecorators(string decorator, string ids) =>
+        Assert.Equal(
+            ids,
+            string.Join(
+                ',',
+                new ReportedIds(
+                    new UnusableOptionRule(),
+                    $$"""
+                    public interface IUseCase<TWish, TOutcome> { }
+                    {{decorator}}
+                    """,
+                    "snippers.boundary_interfaces = IUseCase"
+                )
+            )
+        );
+
     [Fact]
     public void Rule_ReportsAnOptionOfSeveralFilesOnce() =>
         Assert.Equal(
