@@ -13,7 +13,9 @@ public sealed class CommentInspection(
 ) : IInspection
 {
     public void Begin(AnalysisContext analysis, DiagnosticDescriptor finding) =>
-        analysis.RegisterSyntaxTreeAction(file => Report(file, faults, finding));
+        analysis.RegisterSyntaxTreeAction(
+            file => Report(file, faults, finding)
+        );
 
     private static void Report(
         SyntaxTreeAnalysisContext context,
