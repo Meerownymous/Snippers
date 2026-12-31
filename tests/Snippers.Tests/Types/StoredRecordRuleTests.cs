@@ -618,6 +618,57 @@ public sealed class StoredRecordRuleTests
             )
         );
 
+    [Theory]
+    [InlineData("OneOf<Page, Storage.Commits.Stale>", "Stale", "Stale is stored")]
+    [InlineData("OneOf<Page, Storage.Commits.Stale>", "Storage.Commits.Stale", "Stale is stored")]
+    [InlineData("OneOf<Page, Storage.Commits.Stale>", "Storage.Other.Stale", "")]
+    [InlineData("OneOf<Page, Storage.Commits.Refused>", "Stale", "")]
+    [InlineData("Storage.Commits.Log.Entry", "Entry", "Entry is stored")]
+    [InlineData("Storage.Commits.Log.Entry", "Storage.Commits.Log.Entry", "Entry is stored")]
+    [InlineData("Page", "Page", "Page is stored")]
+    [InlineData("Page", "Address", "")]
+    [InlineData("Address", "Page", "Address is stored as Page.Home")]
+    public void Rule_ReportsAListedNameOfTheCodeOrOfAPackage(string outcome, string stored, string crossing) =>
+        Assert.Equal(
+            crossing.Length > 0 ? $"'Ordering' lets a stored record cross IUseCase: {crossing}. Copy the values that the caller needs into a record of its own." : "",
+            string.Join(
+                ',',
+                new ReportedDiagnostics(
+                    new StoredRecordRule(),
+                    [
+                        CSharpSyntaxTree.ParseText(
+                            $$"""
+                            public interface IUseCase<TWish, TOutcome> { }
+                            public sealed class OneOf<T0, T1> { }
+                            public sealed record Address(string City);
+                            {{(stored == "Address" ? "public sealed record Page(int Number);" : "public sealed record Page(Address Home);")}}
+                            public sealed class Ordering : IUseCase<int, {{outcome}}> { }
+                            """,
+                            path: "Ordering.cs"
+                        )
+                    ],
+                    $"snippers.boundary_interfaces = IUseCase\nsnippers.stored_types = {stored}",
+                    CSharpCompilation.Create(
+                        "Storage",
+                        [
+                            CSharpSyntaxTree.ParseText(
+                                """
+                                namespace Storage.Commits
+                                {
+                                    public sealed class Stale { }
+                                    public sealed class Refused { }
+                                    public static class Log { public sealed class Entry { } }
+                                }
+                                """
+                            )
+                        ],
+                        new PlatformReferences(),
+                        new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+                    ).ToMetadataReference()
+                ).Select(diagnostic => diagnostic.GetMessage())
+            )
+        );
+
     [Fact]
     public void Rule_FailsWithHarsh() =>
         Assert.Equal(

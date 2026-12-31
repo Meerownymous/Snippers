@@ -88,6 +88,7 @@ snippers.interfaces_without_noun = IRule
 | `snippers.empty_types` | `SNIP1008_EmptyObject` | types that may be empty |
 | `snippers.boundary_interfaces` | `SNIP1032_StoredRecord` | interfaces that no stored record may cross |
 | `snippers.storing_types` | `SNIP1032_StoredRecord` | generic classes whose arguments are stored |
+| `snippers.stored_types` | `SNIP1032_StoredRecord` | stored records and classes, with or without their namespace |
 | `snippers.stored_namespaces` | `SNIP1032_StoredRecord` | namespaces of stored records that other projects may name |
 | `snippers.inner_namespaces` | `SNIP1032_StoredRecord`, `SNIP1033_InnerNamespace` | namespaces that only their own project may name |
 
