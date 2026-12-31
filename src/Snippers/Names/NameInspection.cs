@@ -7,30 +7,29 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Snippers.Names;
 
 /// <summary>Inspection that reports every fault in each name that was chosen where it is declared.</summary>
-public sealed class NameInspection(Func<ISymbol, IEnumerable<object[]>> nameAsFaults) : IInspection
+public sealed class NameInspection(Func<ISymbol, IEnumerable<object[]>> nameAsFaults) : InspectionEnvelope((analysis, finding) =>
+    analysis.RegisterSyntaxNodeAction(
+        declaration => Report(declaration, nameAsFaults, finding),
+        SyntaxKind.ClassDeclaration,
+        SyntaxKind.StructDeclaration,
+        SyntaxKind.RecordDeclaration,
+        SyntaxKind.RecordStructDeclaration,
+        SyntaxKind.InterfaceDeclaration,
+        SyntaxKind.EnumDeclaration,
+        SyntaxKind.EnumMemberDeclaration,
+        SyntaxKind.DelegateDeclaration,
+        SyntaxKind.MethodDeclaration,
+        SyntaxKind.LocalFunctionStatement,
+        SyntaxKind.PropertyDeclaration,
+        SyntaxKind.EventDeclaration,
+        SyntaxKind.VariableDeclarator,
+        SyntaxKind.SingleVariableDesignation,
+        SyntaxKind.ForEachStatement,
+        SyntaxKind.Parameter,
+        SyntaxKind.TypeParameter
+    )
+)
 {
-    public void Begin(AnalysisContext analysis, DiagnosticDescriptor finding) =>
-        analysis.RegisterSyntaxNodeAction(
-            declaration => Report(declaration, nameAsFaults, finding),
-            SyntaxKind.ClassDeclaration,
-            SyntaxKind.StructDeclaration,
-            SyntaxKind.RecordDeclaration,
-            SyntaxKind.RecordStructDeclaration,
-            SyntaxKind.InterfaceDeclaration,
-            SyntaxKind.EnumDeclaration,
-            SyntaxKind.EnumMemberDeclaration,
-            SyntaxKind.DelegateDeclaration,
-            SyntaxKind.MethodDeclaration,
-            SyntaxKind.LocalFunctionStatement,
-            SyntaxKind.PropertyDeclaration,
-            SyntaxKind.EventDeclaration,
-            SyntaxKind.VariableDeclarator,
-            SyntaxKind.SingleVariableDesignation,
-            SyntaxKind.ForEachStatement,
-            SyntaxKind.Parameter,
-            SyntaxKind.TypeParameter
-        );
-
     private static void Report(
         SyntaxNodeAnalysisContext context,
         Func<ISymbol, IEnumerable<object[]>> nameAsFaults,
