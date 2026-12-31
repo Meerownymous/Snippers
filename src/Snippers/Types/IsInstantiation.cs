@@ -20,7 +20,17 @@ public sealed class IsInstantiation(IOperation expression) : FactEnvelope(
     private static bool IsThere(IOperation part) =>
         part.ConstantValue.HasValue ||
         part is IParameterReferenceOperation or IDefaultValueOperation or ITypeOfOperation
-            or IMemberReferenceOperation { Instance: null };
+            or IMemberReferenceOperation { Instance: null } ||
+        IsExtendedElement(part);
+
+    private static bool IsExtendedElement(IOperation part) =>
+        part is IFieldReferenceOperation
+        {
+            Field.ContainingType.IsTupleType: true,
+            Instance: IParameterReferenceOperation extended
+        } &&
+        new IsExtendedParameter(extended.Parameter)
+            .Holds();
 
     private static bool OnlyCombinesParts(IOperation part) =>
         part is IObjectCreationOperation or IArgumentOperation or IConversionOperation or IDelegateCreationOperation
