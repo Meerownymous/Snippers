@@ -20,6 +20,9 @@ public sealed class InstantiatingSmartRuleTests
     [InlineData("static IPosts Joined(this IPosts posts, IPosts others) => new JoinedPosts(posts, others);")]
     [InlineData("static IPosts Joined(this IPosts posts, IPosts others) => new JoinedPosts([posts, others]);")]
     [InlineData("static IPosts Joined(this IPosts posts, IPosts others) => new JoinedPosts(new[] { posts, others });")]
+    [InlineData("static IPosts Joined(this (IPosts first, IPosts second) posts) => new JoinedPosts(posts.first, posts.second);")]
+    [InlineData("static IPosts Joined(this (IPosts, IPosts) posts) => new JoinedPosts(posts.Item1, posts.Item2);")]
+    [InlineData("static IPosts Joined(this (IPosts a, IPosts b, IPosts c, IPosts d, IPosts e, IPosts f, IPosts g, IPosts h) posts) => new JoinedPosts(posts.a, posts.h);")]
     public void Rule_PassesNewObjectOfNamesake(string method) =>
         Assert.Empty(
             new ReportedIds(new InstantiatingSmartRule(), new PostSmartsFile(method))
@@ -84,6 +87,9 @@ public sealed class InstantiatingSmartRuleTests
 
     [Theory]
     [InlineData("static IPosts Trimmed(this IPosts posts) => new AsPosts(id => posts.Post(id).Trim());")]
+    [InlineData("static IPosts Cached(this Page page) => new CachedPosts(page.Posts);")]
+    [InlineData("static IPosts Given(this (Page page, int id) opened) => new GivenPosts(opened.page.Title);")]
+    [InlineData("static IPosts Joined(this IPosts posts, (IPosts first, IPosts second) others) => new JoinedPosts(posts, others.first);")]
     [InlineData("static IPosts AsPosts(this IPosts posts) => new AsPosts(id => posts.Post(id).Trim());")]
     [InlineData("static IPosts Trimmed(this IPosts posts) => new CachedPosts(posts);")]
     [InlineData("static IPosts Cache(this IPosts posts) => new CachedPosts(posts);")]

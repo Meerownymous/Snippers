@@ -18,6 +18,10 @@ public static class TitleSmarts
     // The compiler collects the values for a `params` parameter by itself.
     public static ITitles Joined(this ITitles titles, ITitles others) => new JoinedTitles(titles, others);
 
+    // A tuple holds its elements side by side.
+    public static ITitles Joined(this (ITitles first, ITitles second) titles) =>
+        new JoinedTitles(titles.first, titles.second);
+
     extension(ITitles titles)
     {
         public ITitles JoinedTwice => new JoinedTwice(titles);
