@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Snippers.Types;
 
-/// <summary>Whether the assembly is signed with a key of the .NET runtime and its libraries.</summary>
+/// <summary>Whether the assembly is signed with a key of the .NET runtime or its libraries.</summary>
 public sealed class IsDotNetSigned(IAssemblySymbol assembly) : FactEnvelope(() =>
     string.Concat(
         assembly.Identity.PublicKeyToken

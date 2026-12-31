@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Snippers.Layout;
 
 /// <summary>
-/// A rule that reports, in a broken chain, a later call that shares its line, and a "." that is not one level deeper.
+/// Rule that reports, in a broken chain, a later call that shares its line and a "." that isn't one level deeper.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ChainLineRule() : RuleEnvelope(

@@ -2,7 +2,7 @@ using System;
 
 namespace Snippers;
 
-/// <summary>A fact that holds where the given function answers true.</summary>
+/// <summary>Fact that holds if the given function returns true.</summary>
 public abstract class FactEnvelope(Func<bool> holds) : IFact
 {
     public FactEnvelope(IFact inner) : this(inner.Holds) { }

@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Snippers.Layout;
 
-/// <summary>The conditional access whose "?" is ahead of the member or the element.</summary>
+/// <summary>Conditional access whose "?" comes before the member or element.</summary>
 public sealed class BoundAccess(ExpressionSyntax binding) : ScalarEnvelope<ConditionalAccessExpressionSyntax>(() =>
     binding.Ancestors()
         .OfType<ConditionalAccessExpressionSyntax>()

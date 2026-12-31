@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers;
 
-/// <summary>The first place where an author declared the symbol, its parts in generated files passed over.</summary>
+/// <summary>First place where an author declared the symbol, skipping generated files.</summary>
 public sealed class AuthoredLocation(ISymbol symbol, AnalyzerOptions options) : ScalarEnvelope<Location>(() =>
     symbol.Locations
         .Where(location =>

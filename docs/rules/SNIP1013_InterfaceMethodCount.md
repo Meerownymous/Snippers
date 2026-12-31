@@ -4,8 +4,8 @@
 | --- | --- |
 | warning | error |
 
-A class has to implement every method of its interface, and a reader has to know them all. With many methods most
-callers use a few, and a small class for a test grows long. We keep an interface to five methods.
+A class has to implement every method of its interface, and a reader has to know them all. If there are many, most
+callers only use a few, and even a small class for a test gets long. So an interface has five methods at most.
 
 ```csharp
 // Breaks the rule
@@ -29,10 +29,10 @@ public interface IOrders
 }
 ```
 
-Another way is to split the interface by its callers, such as those that read and those that change. Each overload
-counts as a method of its own.
+You can also split the interface by its callers, such as those that read and those that change something. Each overload
+counts as a separate method.
 
 ## What passes
 
-- Properties and events, which do not count here
+- Properties and events, which don't count here
 - A class with any number of methods

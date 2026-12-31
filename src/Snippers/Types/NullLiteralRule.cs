@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Types;
 
-/// <summary>A rule that reports every null literal but the one that meets a third-party API at once.</summary>
+/// <summary>Rule that reports every null literal, unless it is used directly with a third-party API.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class NullLiteralRule() : RuleEnvelope(
     "SNIP1016_NullLiteral",

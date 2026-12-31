@@ -5,8 +5,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers;
 
-/// <summary>A rule with a page of its own, which leaves out generated code.</summary>
-// Roslyn knows a rule by its base class alone, which has no interface.
+/// <summary>Rule that has its own documentation page and skips generated code.</summary>
+// Roslyn only recognizes a rule by its base class, which has no interface.
 #pragma warning disable SNIP4010_EnvelopeName
 public abstract class RuleEnvelope(DiagnosticDescriptor descriptor, Action<AnalysisContext, DiagnosticDescriptor> registration)
     : DiagnosticAnalyzer
@@ -34,7 +34,7 @@ public abstract class RuleEnvelope(DiagnosticDescriptor descriptor, Action<Analy
     )
     { }
 
-    /// <summary>A rule on what an inspection finds.</summary>
+    /// <summary>Rule that reports what an inspection finds.</summary>
     public RuleEnvelope(string id, string title, string message, DiagnosticSeverity harshSeverity, IInspection inspection)
         : this(id, title, message, harshSeverity, inspection.Begin)
     { }

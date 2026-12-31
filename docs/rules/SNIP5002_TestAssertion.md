@@ -4,8 +4,8 @@
 | --- | --- |
 | warning | error |
 
-We want a failing test to name the one promise that broke. The first assertion that fails ends the test, so a second
-one would stay silent about its own promise.
+If a test fails, we want to know which promise broke. The first assertion that fails ends the test, so you wouldn't
+learn anything about the second one.
 
 ```csharp
 // Breaks the rule
@@ -37,13 +37,15 @@ public void Total_AddsUpItsItems() =>
 ## What counts
 
 - Each call of a method of `Xunit.Assert`.
-- Each call of a helper that asserts, however deep in the project of the test, and of a local function that does.
-- `Assert.Multiple` together with each assertion in it.
+- Each call of a helper or a local function that asserts, no matter how deep the assertion is in the project of the
+  test.
+- `Assert.Multiple`, and also each assertion in it.
 - Each `Verify` method of the packages that test a Roslyn analyzer.
 
-## What counts for nothing
+## What doesn't count
 
-- An assertion that hands its value to another one: `Assert.Equal(3, Assert.Single(prices))` asserts once.
+- An assertion that passes its value to another one: `Assert.Equal(3, Assert.Single(prices))` asserts once.
 - The assertions about each element within `Assert.All` and `Assert.Collection`.
-- `Assert.Skip` and its siblings, for they leave the test out.
-- A helper in another project or in a package that asserts, for the rule reads the code of the test's own project.
+- `Assert.Skip` and similar methods, because they skip the test.
+- A helper in another project or in a package that asserts, because the rule only reads the code of the test's own
+  project.

@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Names;
 
-/// <summary>A rule that reports a class called As and a noun, where it implements no interface of that noun.</summary>
+/// <summary>Rule that reports a class named As plus a noun if it doesn't implement an interface with that noun.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class AdapterNameRule() : RuleEnvelope(
     "SNIP4013_AdapterName",

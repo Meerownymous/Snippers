@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Names;
 
-/// <summary>A rule that reports an ordinary comment inside a class, less one that gives the reason of a pragma.</summary>
+/// <summary>Rule that reports an ordinary comment inside a class, unless it gives the reason for a pragma.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class BodyCommentRule() : RuleEnvelope(
     "SNIP4012_BodyComment",

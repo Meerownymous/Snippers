@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Tests.Approval;
 
-/// <summary>The ids that a snippet compiles with in a project that takes Harsh.</summary>
+/// <summary>Ids reported for a snippet in a project that uses Harsh.</summary>
 public sealed class HarshReportedIds(DiagnosticAnalyzer rule, string snippet, string editorConfig = "") : IEnumerable<string>
 {
     public IEnumerator<string> GetEnumerator() =>

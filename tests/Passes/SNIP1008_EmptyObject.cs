@@ -6,6 +6,6 @@ public sealed class Orders : IOrderCount
 {
     public int Count(Filter filter) => 0;
 
-    // The .editorconfig of this file lists the name.
+    // The .editorconfig for this file lists the name.
     public sealed record Filter;
 }

@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Snippers.Layout;
 
-/// <summary>Whether the token comes next to a closing line and begins the line right under it.</summary>
+/// <summary>Whether the token begins the line right after a line of only closing brackets.</summary>
 public sealed class IsBelowClosingLine(SyntaxToken token) : FactEnvelope(() =>
     new FollowsClosingLine(token)
         .Holds() &&

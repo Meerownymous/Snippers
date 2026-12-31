@@ -6,8 +6,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Snippers.Layout;
 
 /// <summary>
-/// A rule that reports an expression body whose "=&gt;" begins a line, whose "await" is below it, or whose broken chain
-/// or conditional shares its line.
+/// Rule that reports a "=&gt;" that begins a line, an "await" below it, and a broken chain or conditional that begins on its
+/// line.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ExpressionBodyLineRule() : RuleEnvelope(

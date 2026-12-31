@@ -3,9 +3,9 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Tests;
 
-// The compiler asks for a base class in place of an interface.
+// The compiler asks for a base class here instead of an interface.
 #pragma warning disable SNIP1003_InterfaceRequired
-/// <summary>The options that an .editorconfig with these lines gives to every C# file, as the compiler reads them.</summary>
+/// <summary>Options that an .editorconfig with these lines gives every C# file, read the same way as the compiler does.</summary>
 public sealed class EditorConfigOptions(string lines) : AnalyzerConfigOptionsProvider
 #pragma warning restore SNIP1003_InterfaceRequired
 {

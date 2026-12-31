@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Types;
 
-/// <summary>A rule that reports every ! that overrules the compiler on a missing value.</summary>
+/// <summary>Rule that reports every ! that silences the compiler about a missing value.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class NullForgivingRule() : RuleEnvelope(
     "SNIP1024_NullForgiving",

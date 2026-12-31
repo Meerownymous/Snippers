@@ -4,8 +4,8 @@
 | --- | --- |
 | warning | error |
 
-We want to take in what an object is made of at a glance. A class with many fields mostly does two jobs, and each job
-uses a part of them.
+We want to see at a glance what an object is made of. A class with many fields usually does two jobs, and each job only
+uses some of the fields.
 
 ```csharp
 // Breaks the rule
@@ -25,11 +25,11 @@ public sealed class DownloadReport(
 ) : IReport { }
 ```
 
-Fields that belong together become an object of their own. Names that share a word show where: `downloadMb` and
-`outputMb` are one estimate.
+Put fields that belong together into a separate object. If their names share a word, that is a good hint: `downloadMb`
+and `outputMb` are one estimate.
 
 ## What passes
 
 - A `const`, and a parameter of a primary constructor
 - What a source generator adds to a `partial` class
-- A test class of xunit, for [SNIP5001_TestClass](SNIP5001_TestClass.md) reports its fields
+- An xunit test class, because [SNIP5001_TestClass](SNIP5001_TestClass.md) reports its fields

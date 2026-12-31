@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace Snippers.Tests;
 
-/// <summary>What a file declares outside any namespace, as the compiler sees it.</summary>
+/// <summary>Everything a file declares outside of namespaces, as the compiler sees it.</summary>
 public sealed class SnippetDeclarations(SyntaxTree file) : IEnumerable<INamedTypeSymbol>
 {
     public SnippetDeclarations(string snippet) : this(

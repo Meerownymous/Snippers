@@ -6,7 +6,7 @@ using Snippers.Types;
 
 namespace Snippers.Tests;
 
-/// <summary>Every rule of the packages, found and loaded as the compiler does it.</summary>
+/// <summary>Every rule in the packages, found and loaded the same way as the compiler does.</summary>
 public sealed class PackagedRules : IEnumerable<DiagnosticAnalyzer>
 {
     public IEnumerator<DiagnosticAnalyzer> GetEnumerator() =>
@@ -19,7 +19,7 @@ public sealed class PackagedRules : IEnumerable<DiagnosticAnalyzer>
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    /// <summary>A loader that answers every path with the given assembly.</summary>
+    /// <summary>Loader that returns the given assembly for every path.</summary>
     private sealed class GivenAssemblyLoader(Assembly assembly) : IAnalyzerAssemblyLoader
     {
         public Assembly LoadFromPath(string fullPath) => assembly;

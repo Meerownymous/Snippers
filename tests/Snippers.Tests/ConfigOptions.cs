@@ -3,12 +3,14 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Tests;
 
-// The compiler asks for a base class in place of an interface.
+// The compiler asks for a base class here instead of an interface.
 #pragma warning disable SNIP1003_InterfaceRequired
-/// <summary>The options of one file, each found by its key.</summary>
+/// <summary>Options of one file, looked up by key.</summary>
 public sealed class ConfigOptions(IReadOnlyDictionary<string, string> valueByKey) : AnalyzerConfigOptions
 #pragma warning restore SNIP1003_InterfaceRequired
 {
+    public override IEnumerable<string> Keys => valueByKey.Keys;
+
     public override bool TryGetValue(string key, [NotNullWhen(true)] out string? value) =>
         valueByKey.TryGetValue(key, out value);
 }

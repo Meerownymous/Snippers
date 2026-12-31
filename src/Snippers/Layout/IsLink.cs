@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Snippers.Layout;
 
-/// <summary>Whether the expression is built on another one ahead of it, as a call on its receiver.</summary>
+/// <summary>Whether the expression builds on another one before it, as a call builds on its receiver.</summary>
 public sealed class IsLink(ExpressionSyntax expression) : FactEnvelope(() =>
     expression is InvocationExpressionSyntax call &&
     !new IsNameOf(call)

@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace Snippers.Names;
 
-/// <summary>The words of a doc comment, where a piece of code and a reference count as one word each.</summary>
+/// <summary>Words of a doc comment, where a piece of code or a reference counts as one word.</summary>
 public sealed class CommentProse(string comment) : ScalarEnvelope<string>(() =>
     Regex.Replace(
         WebUtility.HtmlDecode(

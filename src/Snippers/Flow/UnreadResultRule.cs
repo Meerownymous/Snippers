@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Snippers.Flow;
 
-/// <summary>A rule that reports a private method whose result none of its callers reads.</summary>
+/// <summary>Rule that reports a private method if none of its callers uses the result.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class UnreadResultRule() : RuleEnvelope(
     "SNIP3003_UnreadResult",

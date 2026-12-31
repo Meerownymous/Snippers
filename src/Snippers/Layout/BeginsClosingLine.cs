@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Snippers.Layout;
 
-/// <summary>Whether the closing sign has nothing but closing signs before it on its line.</summary>
+/// <summary>Whether nothing but closing brackets comes before this one on its line.</summary>
 public sealed class BeginsClosingLine(SyntaxToken closingSign) : FactEnvelope(() =>
     new BeginsLine(closingSign)
         .Holds() ||

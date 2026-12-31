@@ -4,9 +4,9 @@
 | --- | --- |
 | warning | error |
 
-A `OneOf` of the NuGet package `OneOf` holds one of several outcomes. We want every outcome handled where it is read.
-`Match` asks for a function for each case, so the compiler reports a missing one. `IsT0`, `AsT0` and `TryPickT0` read
-one case and skip the others.
+A `OneOf` of the NuGet package `OneOf` contains one of several outcomes. We want to handle every outcome where we read
+it. `Match` asks for a function for each case, so the compiler tells you if one is missing. `IsT0`, `AsT0` and
+`TryPickT0` read one case and skip the others.
 
 ```csharp
 // Breaks the rule
@@ -18,4 +18,5 @@ public decimal Total(OneOf<Invoice, NoInvoice> answer) =>
     answer.Match(invoice => invoice.Total, _ => 0m);
 ```
 
-The rule covers a class that derives from `OneOfBase` too. A member of another type passes, whatever its name.
+The rule also covers a class that derives from `OneOfBase`. If another type has a member with one of these names, it
+passes.

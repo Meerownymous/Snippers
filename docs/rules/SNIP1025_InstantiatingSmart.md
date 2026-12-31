@@ -4,11 +4,12 @@
 | --- | --- |
 | warning | error |
 
-We want every object to have a class that we can find, test and swap. An extension method that does work hides it in
-static code. One that makes an object of a lambda invents an object without a class. So it only makes a new object:
+We want every object to have a class that we can find, test and swap. If an extension method does work, that work is
+hidden in static code. If it builds an object from a lambda, that object has no class of its own. So an extension method
+only makes a new object:
 
 - of a class with its name,
-- one that it hands to the object it extends, or
+- one that it passes to the object it extends, or
 - a copy of the object it extends, with a new part.
 
 ```csharp
@@ -36,7 +37,8 @@ public static class TrimmedPostSmarts
 
 ## The name of the class
 
-The class has the name of the method, and a noun may follow. An `As` ahead of either name is optional:
+The class has the name of the method, and you may add a noun after it. Both names may start with `As`, and you can also
+leave it out:
 
 | Method | Class |
 | --- | --- |
@@ -47,16 +49,16 @@ The class has the name of the method, and a noun may follow. An `As` ahead of ei
 
 A parameter, a constant, a static member, a method such as `posts.Post`, and a new object or an array of these.
 
-An element of the tuple that the method extends passes too, for a tuple only holds values side by side:
+An element of the tuple that the method extends passes too, because a tuple only holds values side by side:
 `new JoinedPosts(posts.first, posts.second)`.
 
-The new object may turn into what the method returns by itself, such as a `OneOf`. The rule also holds the methods and
-properties of an `extension(…)` block of C# 14, and passes its operators.
+The new object may be converted implicitly to what the method returns, such as a `OneOf`. The rule also checks the
+methods and properties of an `extension(…)` block of C# 14, and its operators pass.
 
-## An object handed to a chain
+## Passing a new object to a chain
 
-Where an object takes in others, an extension method may hand it a new one. It calls one method of the object it
-extends, with the new object as its only argument. The name of the class holds the name of the extension method:
+If an object takes in others, an extension method may pass it a new one. It calls one method of the object it extends,
+and the new object is the only argument. The name of the class contains the name of the extension method:
 
 ```csharp
 // Follows it
@@ -84,13 +86,13 @@ public static class StepSmarts
 }
 ```
 
-What the class may take stays the same, so a lambda is reported here too.
+The class may take the same things as above, so the rule reports a lambda here too.
 
 ## A copy with a new part
 
-Where an option fits one class alone, the extension method extends that class and no interface. The compiler then
-refuses it on every other object. It makes a new object of the same class from the old one and a new part. So several of
-them chain in any order:
+If an option only fits one class, the extension method extends that class and no interface. The compiler then refuses it
+on every other object. The method makes a new object of the same class from the old one and a new part. So you can chain
+several of them in any order:
 
 ```csharp
 // Follows it
@@ -120,15 +122,15 @@ public static class GivenPostsSmarts
 }
 ```
 
-The old object comes first, and one of the others is new. The method may have any name.
+The old object comes first, and at least one of the others is new. The method may have any name.
 
-## What it reports
+## What the rule reports
 
 | The method | Example |
 | --- | --- |
-| hands over a lambda | `new AsPosts(id => posts.Post(id))` |
-| makes an object of another name | `Trimmed()` with `new CachedPosts(posts)` |
-| makes any other call, on a new object too | `new IsLarge(order).Holds()` |
+| passes a lambda | `new AsPosts(id => posts.Post(id))` |
+| makes an object with another name | `Trimmed()` with `new CachedPosts(posts)` |
+| makes any other call, even on a new object | `new IsLarge(order).Holds()` |
 | reads a property | `new GivenPosts(page.Title)` |
 | calculates, chooses or awaits | `known ? post : other` |
 | has several statements, or none | `var all = posts.All(); return all;` |

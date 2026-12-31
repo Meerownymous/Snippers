@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Snippers.Layout;
 
-/// <summary>The expression that a link is built on.</summary>
+/// <summary>Expression that a link builds on.</summary>
 public sealed class Receiver(ExpressionSyntax link) : ScalarEnvelope<ExpressionSyntax>(() =>
     link switch
     {

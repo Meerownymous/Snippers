@@ -5,8 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Snippers.Types;
 
 /// <summary>
-/// A rule that reports a static class without an extension method, apart from one that starts the program or holds
-/// tests.
+/// Rule that reports a static class without an extension method, unless the program starts in it or it contains tests.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class StaticClassRule() : RuleEnvelope(

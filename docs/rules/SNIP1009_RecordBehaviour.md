@@ -5,7 +5,8 @@
 | warning | warning |
 
 A record shows all its values, and two records with the same values are equal. Behaviour belongs in a class, where an
-interface names it and another class can take its place. If a record calculates, every caller is bound to that one way.
+interface names it and another class can take its place. If a record calculates something, every caller is stuck with
+that one way.
 
 ```csharp
 // Breaks the rule

@@ -4,8 +4,9 @@
 | --- | --- |
 | warning | error |
 
-An interface says what a caller can ask for, and a class says how it is done. A body in the interface hides in every
-class that does not replace it. We read such a class and miss a part of what it does.
+An interface says what a caller can ask for, and a class says how it is done. If the interface has a body, every class
+that doesn't replace it gets that behaviour without showing it. When we read such a class, we miss a part of what it
+does.
 
 ```csharp
 // Breaks the rule
@@ -23,10 +24,10 @@ public interface IInvoice
 }
 ```
 
-Several classes that share the same body can wrap one class that holds it. The rule reports methods, operators,
-properties and events.
+If several classes share the same body, put it into one class and let the others wrap that one. The rule reports
+methods, operators, properties and events.
 
 ## What passes
 
-- A member without a body, `static abstract` included
+- A member without a body, including `static abstract`
 - A constant and a nested record

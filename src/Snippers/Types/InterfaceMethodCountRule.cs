@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Types;
 
-/// <summary>A rule that reports an interface that declares more than five methods.</summary>
+/// <summary>Rule that reports an interface that declares more than five methods.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class InterfaceMethodCountRule() : RuleEnvelope(
     "SNIP1013_InterfaceMethodCount",

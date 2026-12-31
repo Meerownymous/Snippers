@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Snippers.Types;
 
-/// <summary>Whether the expression makes a new object of values that are there already.</summary>
+/// <summary>Whether the expression creates a new object only from values that already exist.</summary>
 public sealed class IsInstantiation(IOperation expression) : FactEnvelope(
     () =>
         expression is IObjectCreationOperation && IsMade(expression)

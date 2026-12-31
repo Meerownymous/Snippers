@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Snippers;
 
-/// <summary>The members that a member overrides, implements or completes.</summary>
+/// <summary>Members that this member overrides, implements or completes.</summary>
 public sealed class OriginalMembers(ISymbol member) : IEnumerable<ISymbol>
 {
     public IEnumerator<ISymbol> GetEnumerator() =>

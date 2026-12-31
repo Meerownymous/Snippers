@@ -1,6 +1,6 @@
 namespace Passes.SNIP4001_InterfaceNoun;
 
-// A package delivers this interface, and the .editorconfig lists it.
+// This interface comes from a package, and the .editorconfig lists it.
 public sealed class IsPaid() : Facts.FactEnvelope(() => true);
 
 public sealed class Lease : System.IDisposable
@@ -8,5 +8,5 @@ public sealed class Lease : System.IDisposable
     public void Dispose() { }
 }
 
-// The base class of a package brings an interface that nobody here chose.
+// The base class from the package brings an interface that nobody here chose.
 public sealed class PaymentOutcome(OneOf.OneOf<string, int> outcome) : OneOf.OneOfBase<string, int>(outcome);

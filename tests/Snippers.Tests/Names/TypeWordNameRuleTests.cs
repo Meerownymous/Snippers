@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Snippers.Tests.Names;
 
-// Named for its rule, which is about the word type.
+// Named after its rule, which is about the word "type".
 #pragma warning disable SNIP4004_TypeWordName
 public sealed class TypeWordNameRuleTests
 {

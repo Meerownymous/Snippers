@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Snippers;
 
-/// <summary>Whether xunit finds tests in the class: its own, inherited ones, or those of a class nested in it.</summary>
+/// <summary>Whether xunit finds tests in the class, including inherited ones and those in nested classes.</summary>
 public sealed class IsTestClass(INamedTypeSymbol symbol) : FactEnvelope(() =>
     new Lineage(symbol)
         .Any(ancestor =>

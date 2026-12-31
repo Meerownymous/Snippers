@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Types;
 
-/// <summary>A rule that reports a record whose author wrote a method, an operator or a property with a body.</summary>
+/// <summary>Rule that reports a record in which the author wrote a method, an operator or a property with a body.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class RecordBehaviourRule() : RuleEnvelope(
     "SNIP1009_RecordBehaviour",

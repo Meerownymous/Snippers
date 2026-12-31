@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Snippers.Types;
 
-/// <summary>A rule that reports a call that invokes, reads, assigns or instantiates through reflection.</summary>
+/// <summary>Rule that reports a call that invokes, reads, assigns or creates something through reflection.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ReflectionRule() : RuleEnvelope(
     "SNIP1018_Reflection",

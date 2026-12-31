@@ -11,11 +11,11 @@ public sealed class JoinedTitles(params System.Collections.Generic.IEnumerable<I
 
 public static class TitleSmarts
 {
-    // The joined titles stay joined titles, with one more part.
+    // This adds one more part, and the result is still a JoinedTitles.
     public static JoinedTitles And(this JoinedTitles titles, ITitles others) =>
         new JoinedTitles(titles, new JoinedTwice(others));
 
-    // The compiler gathers the values for a `params` collection by itself.
+    // The compiler collects the values for a `params` parameter by itself.
     public static ITitles Joined(this ITitles titles, ITitles others) => new JoinedTitles(titles, others);
 
     // A tuple holds its elements side by side.
@@ -26,7 +26,7 @@ public static class TitleSmarts
     {
         public ITitles JoinedTwice => new JoinedTwice(titles);
 
-        // The object that the block extends takes in the new one.
+        // The object that the block extends takes the new one as its argument.
         public ITitles Joined(ITitles first, ITitles second) => titles.With(new JoinedTitles(first, second));
 
         // An operator has no name that a class could share.

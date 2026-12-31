@@ -4,8 +4,9 @@
 | --- | --- |
 | warning | error |
 
-We compose objects. A base class of our own hides its work in the inheritance. A reader has to look for it there, and no
-test can swap it. A class may inherit from an envelope, for an envelope only hands calls on.
+We build objects from other objects. If our own base class does the work, it is hidden in the inheritance. A reader has
+to look for it there, and no test can swap it. A class may inherit from an envelope, because an envelope only passes
+calls on.
 
 ```csharp
 public interface IReport { string Text(); }
@@ -22,7 +23,7 @@ public sealed class SalesReport(string title)
     public string Text() => Titled("12 orders");
 }
 
-// Follows it: the object is handed what it works on
+// Follows it: the object gets the report it works on
 public sealed class TitledReport(string title, IReport report) : IReport
 {
     public string Text() => $"{title}: {report.Text()}";
@@ -31,7 +32,7 @@ public sealed class TitledReport(string title, IReport report) : IReport
 
 ## A record inherits from nothing
 
-A record holds values, and each record names its own. Where one of several records fits, a `OneOf` lists them:
+A record contains values, and each record lists its own. If you need one of several records, a `OneOf` lists them:
 
 ```csharp
 // Breaks the rule
@@ -47,7 +48,7 @@ public sealed record Tea(string Name, int Minutes);
 
 ## What passes
 
-- A class that wears an envelope, an abstract class whose name ends in `Envelope`: `SalesReport : ReportEnvelope`
-- A base class of .NET or of a package, such as `Exception`, for a framework often asks for one
+- A class that derives from an envelope, an abstract class whose name ends in `Envelope`: `SalesReport : ReportEnvelope`
+- A base class of .NET or of a package, such as `Exception`, because a framework often asks for one
 
-An envelope has no base class of its own. [SNIP4010_EnvelopeName](SNIP4010_EnvelopeName.md) reports one that has.
+An envelope has no base class itself. If it has one, [SNIP4010_EnvelopeName](SNIP4010_EnvelopeName.md) reports it.

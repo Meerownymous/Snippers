@@ -5,8 +5,8 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Snippers.Types;
 
-/// <summary>Whether the expression makes a new object of the extended class, from the extended object and a new part.</summary>
-// The compiler wraps the values for a params parameter into a collection of its own, which counts for nothing here.
+/// <summary>Whether the expression creates a new object of the extended class from the extended object and a new part.</summary>
+// The compiler wraps the values for a params parameter in its own collection, which we ignore here.
 public sealed class IsExtendedCopy(IOperation expression) : FactEnvelope(
     () =>
         expression is IObjectCreationOperation { Type: { } made } creation &&

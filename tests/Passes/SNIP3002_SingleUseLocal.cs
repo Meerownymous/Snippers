@@ -5,7 +5,7 @@ namespace Passes.SNIP3002_SingleUseLocal;
 
 public sealed class Measured(Func<int> count)
 {
-    // The watch runs ahead of the count, and the time is read behind it.
+    // The stopwatch starts before the count, and we read the time after it.
     public (int Count, TimeSpan Time) Result()
     {
         var watch = Stopwatch.StartNew();

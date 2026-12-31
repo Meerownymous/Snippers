@@ -4,8 +4,8 @@
 | --- | --- |
 | warning | error |
 
-We want a caller to know what a member answers without reading its classes. The comment stands at the interface, once
-for every class behind it. An extension method has no interface, so its comment stands at the method.
+We want a caller to know what a member returns without reading the classes behind it. The comment is on the interface,
+so you write it once for all its classes. An extension method has no interface, so its comment is on the method itself.
 
 ```csharp
 // Breaks the rule
@@ -22,11 +22,11 @@ public interface IPosts
 }
 ```
 
-The rule asks for public methods, properties, indexers and events. A project without a documentation file is read the
-same way.
+The rule asks for a comment on public methods, properties, indexers and events. The rule also works in a project without
+a documentation file.
 
 ## What passes
 
-- A class member that implements an interface member needs no comment of its own.
+- A class member that implements an interface member doesn't need its own comment.
 - An override and every other method of a class pass.
 - A partial method needs one comment, at its declaration or at its body.

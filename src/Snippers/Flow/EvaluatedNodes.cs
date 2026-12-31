@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Snippers.Flow;
 
-/// <summary>The node and all it holds, the bodies of nested callables left out.</summary>
+/// <summary>Node and everything inside it, except the bodies of nested callables.</summary>
 public sealed class EvaluatedNodes(SyntaxNode node) : IEnumerable<SyntaxNode>
 {
     public IEnumerator<SyntaxNode> GetEnumerator() =>

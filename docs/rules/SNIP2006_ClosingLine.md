@@ -4,8 +4,8 @@
 | --- | --- |
 | warning | warning |
 
-We want a closing line to lead on to the next step, so a chain with long arguments takes no line for a `)` alone. A line of
-closing signs alone is a closing line, and the next call goes right behind it.
+We want a closing line to lead to the next step. Then a chain with long arguments doesn't need a whole line for a `)`. A
+closing line only has closing signs, and the next call goes right after them.
 
 ```csharp
 // Breaks the rule
@@ -20,10 +20,10 @@ var open = orders.Where(
 ).Count();
 ```
 
-The rule reads `)`, `]` and `}` alike, and a `?.` as a `.`.
+The rule treats `)`, `]` and `}` the same, and a `?.` like a `.`.
 
 ## What passes
 
-- A call on its own line below a line that holds more than closing signs.
+- A call on its own line, if the line above has more than closing signs.
 - A call below a comment or a directive that follows the closing line.
 - A call below the last quotes of a raw string.

@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Snippers;
 
-/// <summary>Whether the symbol carries a doc comment of any kind, an inheritdoc included.</summary>
+/// <summary>Whether the symbol has any kind of doc comment, including an inheritdoc.</summary>
 public sealed class IsDocumented(ISymbol symbol) : FactEnvelope(() =>
     symbol.DeclaringSyntaxReferences
         .SelectMany(part =>

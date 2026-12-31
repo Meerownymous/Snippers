@@ -4,8 +4,8 @@
 | --- | --- |
 | warning | error |
 
-We want to know two things from the name of a class: what it can do, and what sets it apart. The noun of its interface
-tells the first, for whoever knows `IOrders` knows its methods. A word in front tells the second.
+We want to know two things from the name of a class: what it can do, and what makes it special. The noun of its
+interface says what it can do, because whoever knows `IOrders` knows its methods. A word in front says what is special.
 
 ```csharp
 public interface IOrders { Order Order(Guid id); }
@@ -25,21 +25,21 @@ The noun is the last word of the interface's name. The class spells it the same 
 
 ## What passes
 
-- An interface of the namespaces `System` and `Xunit`, for a class that implements one is named for what it holds.
-- An interface in -able, such as `IPayable`, for it names a trait.
-- An interface in `Handler`, `Producer`, `Factory`, `Manager`, `Service` or `Helper`, for these words leave open what a
-  class is.
-- An interface that arrives only through a base class of a package, as with `Counter : ComponentBase`.
+- An interface from the namespaces `System` and `Xunit`, because a class that implements one is named after its content.
+- An interface that ends in -able, such as `IPayable`, because it names a trait.
+- An interface that ends in `Handler`, `Producer`, `Factory`, `Manager`, `Service` or `Helper`, because these words
+  don't say what a class is.
+- An interface that only comes from a base class of a package, as with `Counter : ComponentBase`.
 
 ### An envelope of a package
 
-A package may deliver a base class whose name ends in `Envelope`. Whoever derives from a `FactEnvelope` chose its
+A package may contain a base class whose name ends in `Envelope`. If you derive from a `FactEnvelope`, you chose its
 interface, so the rule asks for the noun there.
 
 ## Your own exceptions
 
-The classes of some interfaces have better names without the noun. A rule of a shop is called `IsOverdue`, for that is
-the fact it states. We list such interfaces in the `.editorconfig`, separated by commas:
+The classes of some interfaces have better names without the noun. A rule of a shop is called `IsOverdue`, because that
+is the fact it states. List such interfaces in the `.editorconfig`, separated by commas:
 
 ```ini
 [*.cs]

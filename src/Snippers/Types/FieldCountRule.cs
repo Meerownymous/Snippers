@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Types;
 
-/// <summary>A rule that reports a class or a struct that declares more than four private fields.</summary>
+/// <summary>Rule that reports a class or struct that declares more than four private fields.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class FieldCountRule() : RuleEnvelope(
     "SNIP1029_FieldCount",

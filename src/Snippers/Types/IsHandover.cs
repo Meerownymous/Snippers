@@ -5,7 +5,7 @@ using Snippers.Names;
 
 namespace Snippers.Types;
 
-/// <summary>Whether an extended object is handed one new object, of a class that holds the name of the method.</summary>
+/// <summary>Whether an extended object is passed a single new object whose class name contains the name of the method.</summary>
 public sealed class IsHandover(IOperation expression, string methodName) : FactEnvelope(
     () =>
         expression is IInvocationOperation

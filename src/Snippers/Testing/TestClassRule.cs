@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Testing;
 
-/// <summary>A rule that reports each member of a test class that is no test, whoever can see it.</summary>
+/// <summary>Rule that reports every member of a test class that isn't a test, even a private one.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class TestClassRule() : RuleEnvelope(
     "SNIP5001_TestClass",

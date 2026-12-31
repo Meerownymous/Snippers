@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Snippers.Types;
 
-/// <summary>The value that a pattern looks at, none where the code names none.</summary>
+/// <summary>Value that a pattern checks, or none if the code doesn't name one.</summary>
 public sealed class MatchedValues(IOperation pattern) : IEnumerable<IOperation>
 {
     public IEnumerator<IOperation> GetEnumerator() =>

@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Snippers.Names;
 
-/// <summary>Whether another declaration gives the name: a base class, an interface or the first half of a partial method.</summary>
+/// <summary>Whether the name comes from another declaration, such as a base class, an interface or the first half of a partial method.</summary>
 public sealed class IsImposed(ISymbol symbol) : FactEnvelope(() =>
     symbol switch
     {

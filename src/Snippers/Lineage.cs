@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis;
 
 namespace Snippers;
 
-/// <summary>A class followed by each of its base classes, nearest first.</summary>
+/// <summary>Class followed by all its base classes, nearest first.</summary>
 public sealed class Lineage(INamedTypeSymbol symbol) : IEnumerable<INamedTypeSymbol>
 {
     public IEnumerator<INamedTypeSymbol> GetEnumerator()

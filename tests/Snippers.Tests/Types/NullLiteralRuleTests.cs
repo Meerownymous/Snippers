@@ -91,7 +91,7 @@ public sealed class NullLiteralRuleTests
                 """
                 public class Post
                 {
-                    // System.Text.Json answers null for the JSON literal null.
+                    // System.Text.Json returns null for the JSON literal null.
                     #pragma warning disable SNIP1016_NullLiteral
                     public bool Untitled(string json) => System.Text.Json.JsonSerializer.Deserialize<string>(json) is null;
                     #pragma warning restore SNIP1016_NullLiteral

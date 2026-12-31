@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Snippers.Types;
 
 /// <summary>
-/// A rule that reports a public member that no interface defines, and a property that an interface declares.
+/// Rule that reports a public member that no interface defines, and a property that an interface declares.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class PublicMemberRule() : RuleEnvelope(

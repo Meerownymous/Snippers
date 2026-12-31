@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace Snippers.Tests.Types;
 
-/// <summary>A file with a static class that holds the given methods, beside posts to extend.</summary>
+/// <summary>File with a static class that contains the given methods, along with posts to extend.</summary>
 public sealed class PostSmartsFile(string methods) : IEnumerable<SyntaxTree>
 {
     public IEnumerator<SyntaxTree> GetEnumerator() =>

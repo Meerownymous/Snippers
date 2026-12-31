@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Snippers.Types;
 
 /// <summary>
-/// A rule that reports a public interface member and a public extension method without a doc comment.
+/// Rule that reports a public interface member or a public extension method without a doc comment.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class MemberDocumentationRule() : RuleEnvelope(
