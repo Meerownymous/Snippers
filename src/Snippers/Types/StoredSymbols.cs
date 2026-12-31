@@ -9,11 +9,11 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Types;
 
-/// <summary>Everything that a storage keeps or a listed namespace has, without enums and generic containers, each with the path to it.</summary>
+/// <summary>Everything that a storage keeps or the .editorconfig lists, without enums and generic containers, each with the path to it.</summary>
 public sealed class StoredSymbols(
     Compilation compilation,
     IReadOnlyCollection<INamedTypeSymbol> declared,
-    IReadOnlyCollection<string> namespaces,
+    HashSet<INamedTypeSymbol> listed,
     AnalyzerOptions options,
     CancellationToken token
 ) : IEnumerable<(INamedTypeSymbol Symbol, string Path)>
@@ -21,7 +21,7 @@ public sealed class StoredSymbols(
     public IEnumerator<(INamedTypeSymbol Symbol, string Path)> GetEnumerator()
     {
         var origins = StoredArguments()
-            .Concat(SymbolsOfNamespaces())
+            .Concat(listed)
             .ToArray();
         var named = new HashSet<INamedTypeSymbol>(
             origins.SelectMany(origin => new NamedParts(origin))
@@ -110,18 +110,15 @@ public sealed class StoredSymbols(
             );
     }
 
-    private IEnumerable<ITypeSymbol> SymbolsOfNamespaces() =>
-        namespaces.SelectMany(name => new NamedNamespaces(compilation.GlobalNamespace, name))
-            .SelectMany(space => new DeclaredSymbols(space));
-
     private bool IsStored(INamedTypeSymbol symbol, HashSet<INamedTypeSymbol> named) =>
         IsOwnShape(symbol) && (!symbol.IsGenericType || named.Contains(symbol));
 
-    private static IEnumerable<(string Step, ITypeSymbol Next)> KeptValues(INamedTypeSymbol symbol) =>
-        new Lineage(symbol)
-            .Where(ancestor => ancestor.IsGenericType || SymbolEqualityComparer.Default.Equals(ancestor, symbol))
+    private static IEnumerable<(string Step, ITypeSymbol Next)> KeptValues(INamedTypeSymbol symbol)
+    {
+        var lineage = new Lineage(symbol)
             .Select(ancestor => symbol.IsRecord ? ancestor : ancestor.OriginalDefinition)
-            .SelectMany(ancestor => ancestor.GetMembers())
+            .ToArray();
+        return lineage.SelectMany(ancestor => ancestor.GetMembers())
             .Where(member =>
                 !member.IsStatic
                 && !new IsHidden(member)
@@ -134,10 +131,11 @@ public sealed class StoredSymbols(
                     _ => Enumerable.Empty<(string, ITypeSymbol)>()
                 }
             ).Concat(
-                new[] { symbol.BaseType }
+                lineage.Skip(1)
                     .OfType<ITypeSymbol>()
-                    .Select(parent => (string.Empty, symbol.IsRecord ? parent : parent.OriginalDefinition))
+                    .Select(parent => (string.Empty, parent))
             );
+    }
 
     private static bool IsKept(IPropertySymbol property) =>
         property.SetMethod is { }
@@ -151,7 +149,6 @@ public sealed class StoredSymbols(
         && (
             new IsOfTheCode(symbol.ContainingAssembly, compilation, options)
                 .Holds()
-            || new IsWithinNamespace(symbol, namespaces)
-                .Holds()
+            || listed.Contains(symbol)
         );
 }

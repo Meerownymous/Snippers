@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Threading;
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Snippers.Types;
@@ -25,7 +26,10 @@ public sealed class StoredSymbolsTests
                 [
                     ..new DeclaredSymbols(compilation.GlobalNamespace)
                 ],
-                ["Shop.Entities"],
+                new HashSet<INamedTypeSymbol>(
+                    new DeclaredSymbols(compilation.GlobalNamespace),
+                    SymbolEqualityComparer.Default
+                ),
                 new AnalyzerOptions(
                     [],
                     new EditorConfigOptions("")

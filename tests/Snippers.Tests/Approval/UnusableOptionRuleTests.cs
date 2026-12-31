@@ -15,7 +15,9 @@ public sealed class UnusableOptionRuleTests
     [InlineData("snippers.inner_namespaces = Shop.entities", "'Shop.entities' in 'snippers.inner_namespaces' is spelled 'Shop.Entities' in the code.")]
     [InlineData("snippers.storing_types = Blueprint\nsnippers.boundary_interfaces = IUsecase", "'IUsecase' in 'snippers.boundary_interfaces' is spelled 'IUseCase' in the code.")]
     [InlineData("snippers.storing_types = tuple", "'tuple' in 'snippers.storing_types' is spelled 'Tuple' in the code.")]
-    [InlineData("snippers.boundary_interfaces = IUseCase", "'snippers.boundary_interfaces' needs 'snippers.storing_types', 'snippers.inner_namespaces', 'snippers.stored_namespaces' or 'snippers.input_name' beside it.")]
+    [InlineData("snippers.boundary_interfaces = IUseCase", "'snippers.boundary_interfaces' does nothing alone. Say what is stored with 'snippers.storing_types', or name the input with 'snippers.input_name'.")]
+    [InlineData("snippers.stored_types = Blueprint<>", "'Blueprint<>' in 'snippers.stored_types' is no name. Leave out the brackets.")]
+    [InlineData("snippers.stored_types = blueprint", "'blueprint' in 'snippers.stored_types' is spelled 'Blueprint' in the code.")]
     public void Rule_ReportsAnOptionThatNothingCanUse(string editorConfig, string mistake) =>
         Assert.Equal(
             [$"{mistake} As long as the option is wrong, a rule may miss code that breaks it."],
@@ -40,6 +42,7 @@ public sealed class UnusableOptionRuleTests
     [InlineData("snippers.boundary_interfaces = IUseCase\nsnippers.storing_types = Blueprint\nsnippers.inner_namespaces = Shop.Entities\nsnippers.stored_namespaces = Shop.Data")]
     [InlineData("snippers.empty_types = Nothing\nsnippers.echoing_methods = Posts\nsnippers.interfaces_with_remarks = IOrders\nsnippers.interfaces_without_noun = IRule")]
     [InlineData("snippers.empty_types =")]
+    [InlineData("snippers.stored_types = Stale, Storage.Commits.Stale")]
     [InlineData("other.boundary_interface = IUseCase")]
     public void Rule_PassesOptionsThatOtherProjectsNeed(string editorConfig) =>
         Assert.Empty(
@@ -62,6 +65,22 @@ public sealed class UnusableOptionRuleTests
                     """,
                     "snippers.boundary_interfaces = IUseCase"
                 )
+            )
+        );
+
+    [Fact]
+    public void Rule_PassesABoundaryThatOnlyNamesItsInput() =>
+        Assert.Empty(
+            new ReportedIds(
+                new UnusableOptionRule(),
+                """
+                public interface IUseCase<TWish, TOutcome> { }
+                public sealed class Ordering : IUseCase<int, int> { }
+                """,
+                """
+                snippers.boundary_interfaces = IUseCase
+                snippers.input_name = Wish
+                """
             )
         );
 

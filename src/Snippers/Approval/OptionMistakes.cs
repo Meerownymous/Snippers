@@ -16,11 +16,19 @@ public sealed class OptionMistakes(string key, AnalyzerConfigOptions options, Co
         (
             IsKnown()
                 ? new ListedNames(options, key)
-                    .SelectMany(name => key.EndsWith("_namespaces", StringComparison.Ordinal) ? OfNamespace(name) : OfName(name))
+                    .SelectMany(Mistakes)
                 : new[] { $"No rule reads '{key}'." }
         ).GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    private IEnumerable<string> Mistakes(string name) =>
+        key switch
+        {
+            "snippers.stored_types" => OfFullName(name),
+            "snippers.stored_namespaces" or "snippers.inner_namespaces" => OfNamespace(name),
+            _ => OfName(name)
+        };
 
     private bool IsKnown() =>
         typeof(RuleEnvelope).Assembly
@@ -35,6 +43,15 @@ public sealed class OptionMistakes(string key, AnalyzerConfigOptions options, Co
         );
         return reader.ReadToEnd();
     }
+
+    private IEnumerable<string> OfFullName(string name) =>
+        name.Split('.')
+            .All(SyntaxFacts.IsValidIdentifier)
+                ? Misspelled(
+                    name,
+                    SimilarNames(name)
+                )
+                : new[] { $"'{name}' in '{key}' is no name. Leave out the brackets." };
 
     private IEnumerable<string> OfName(string name) =>
         SyntaxFacts.IsValidIdentifier(name)
@@ -60,7 +77,7 @@ public sealed class OptionMistakes(string key, AnalyzerConfigOptions options, Co
                 .Select(actual => $"'{name}' in '{key}' is spelled '{actual}' in the code.");
 
     private string[] SimilarNames(string name) =>
-        key is "snippers.boundary_interfaces" or "snippers.storing_types"
+        key is "snippers.boundary_interfaces" or "snippers.storing_types" or "snippers.stored_types"
             ? compilation.SourceModule
                 .ReferencedAssemblySymbols
                 .Append(compilation.Assembly)

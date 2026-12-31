@@ -30,6 +30,7 @@ The rule reports nothing until you name your boundary and your storage in the `.
 [*.cs]
 snippers.boundary_interfaces = IUseCase
 snippers.storing_types = EntityBlueprint
+snippers.stored_types = Stale
 snippers.inner_namespaces = Shop.Entities
 ```
 
@@ -37,8 +38,9 @@ snippers.inner_namespaces = Shop.Entities
 | --- | --- |
 | `snippers.boundary_interfaces` | generic interfaces, without namespace. No stored record may be in their arguments |
 | `snippers.storing_types` | generic classes, without namespace. If the code names an `EntityBlueprint<Order>`, `Order` is stored |
+| `snippers.stored_types` | names that are stored themselves, from your code or a package. If two have the same name, `Stale` means both, and the full name `Storage.Commits.Stale` only one |
 | `snippers.inner_namespaces` | full namespaces. Everything in them and below them is stored, and other projects can't name it |
-| `snippers.stored_namespaces` | the same, but other projects may name it. A namespace of a package works too, such as `Storage.Commits` |
+| `snippers.stored_namespaces` | the same, but other projects may name it. A namespace of a package works too, such as `Storage.Commits`. Choose a narrow one, because a very large one costs seconds in each build |
 
 You need the first key and one of the others. The rule looks for them in the whole project, so it doesn't matter which
 file they belong to. A record or a class that a stored record contains is stored as well, at any depth. The message
@@ -68,7 +70,7 @@ An id type of your own, such as `OrderId`, is stored too. Hand out its `Guid` in
 ## What passes
 
 - An enum, because it has no values that could leak
-- A class of a package or of the SDK, such as `Guid`, unless you list its namespace
+- A class of a package or of the SDK, such as `Guid`, unless you list it or its namespace
 - A generic decorator, such as `Retrying<TWish, TOutcome>`
 - A generic container of your own, such as a `Page<Line>` in a stored record. `Line` is stored, and `Page<View>` passes.
   The other values of the container pass too, such as a `Cursor`, unless you list the container itself as stored.
@@ -89,7 +91,7 @@ The rule only reports what is certain. Look for the rest in a review:
 | an extension method that turns an outcome into a stored record | It isn't part of the outcome. |
 | a property that gives a use case, if its class comes from a package | Only calls and creations are checked. |
 | a factory for an `EntityBlueprint<Order>` in another package than the class itself | Use `snippers.stored_namespaces`. |
-| an `EntityBlueprint<Order>` in a project that you reference | The compiler doesn't show it. List the namespace of the entities instead. |
+| an `EntityBlueprint<Order>` in any other project, also in the one that starts the app | The rule only sees the code of its own project. List the namespace of the entities instead. |
 | the generic arguments of a class that a stored class inherits from | They often only say what it works with. A stored record's do count. |
 | a property without a setter, in a stored record of a referenced project | It looks like a computed one. |
 

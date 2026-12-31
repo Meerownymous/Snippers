@@ -408,6 +408,33 @@ public sealed class StoredRecordRuleTests
             )
         );
 
+    [Theory]
+    [InlineData("Stamp", "record")]
+    [InlineData("Stamped", "record")]
+    [InlineData("Stamp", "class")]
+    [InlineData("Stamped", "class")]
+    public void Rule_KnowsTheBaseAboveAGenericBase(string outcome, string kind) =>
+        Assert.Equal(
+            ["SNIP1032_StoredRecord"],
+            new ReportedIds(
+                new StoredRecordRule(),
+                $$"""
+                public interface IUseCase<TWish, TOutcome> { }
+                public sealed class Blueprint<T> { }
+                public sealed record Stamp(string Text);
+                public abstract {{kind}} Stamped { public Stamp Stamp { get; set; } = new(""); }
+                public abstract {{kind}} Root<T> : Stamped { public T[] Ids { get; set; } = []; }
+                public sealed {{kind}} Bill : Root<System.Guid> { public int Total { get; set; } }
+                public sealed class Shop { public object Stored() => new Blueprint<Bill>(); }
+                public sealed class Ordering : IUseCase<int, {{outcome}}> { }
+                """,
+                """
+                snippers.boundary_interfaces = IUseCase
+                snippers.storing_types = Blueprint
+                """
+            )
+        );
+
     [Fact]
     public void Rule_KnowsWhatAGenericRecordOfAListedNamespaceKeeps() =>
         Assert.Equal(
@@ -608,6 +635,57 @@ public sealed class StoredRecordRuleTests
                                 """
                                 namespace Storage { public sealed class Key { } }
                                 namespace Storage.Commits { public enum Mood { Glad } public sealed class Stale { public Key Id { get; set; } = new(); } }
+                                """
+                            )
+                        ],
+                        new PlatformReferences(),
+                        new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+                    ).ToMetadataReference()
+                ).Select(diagnostic => diagnostic.GetMessage())
+            )
+        );
+
+    [Theory]
+    [InlineData("OneOf<Page, Storage.Commits.Stale>", "Stale", "Stale is stored")]
+    [InlineData("OneOf<Page, Storage.Commits.Stale>", "Storage.Commits.Stale", "Stale is stored")]
+    [InlineData("OneOf<Page, Storage.Commits.Stale>", "Storage.Other.Stale", "")]
+    [InlineData("OneOf<Page, Storage.Commits.Refused>", "Stale", "")]
+    [InlineData("Storage.Commits.Log.Entry", "Entry", "Entry is stored")]
+    [InlineData("Storage.Commits.Log.Entry", "Storage.Commits.Log.Entry", "Entry is stored")]
+    [InlineData("Page", "Page", "Page is stored")]
+    [InlineData("Page", "Address", "")]
+    [InlineData("Address", "Page", "Address is stored as Page.Home")]
+    public void Rule_ReportsAListedNameOfTheCodeOrOfAPackage(string outcome, string stored, string crossing) =>
+        Assert.Equal(
+            crossing.Length > 0 ? $"'Ordering' lets a stored record cross IUseCase: {crossing}. Copy the values that the caller needs into a record of its own." : "",
+            string.Join(
+                ',',
+                new ReportedDiagnostics(
+                    new StoredRecordRule(),
+                    [
+                        CSharpSyntaxTree.ParseText(
+                            $$"""
+                            public interface IUseCase<TWish, TOutcome> { }
+                            public sealed class OneOf<T0, T1> { }
+                            public sealed record Address(string City);
+                            {{(stored == "Address" ? "public sealed record Page(int Number);" : "public sealed record Page(Address Home);")}}
+                            public sealed class Ordering : IUseCase<int, {{outcome}}> { }
+                            """,
+                            path: "Ordering.cs"
+                        )
+                    ],
+                    $"snippers.boundary_interfaces = IUseCase\nsnippers.stored_types = {stored}",
+                    CSharpCompilation.Create(
+                        "Storage",
+                        [
+                            CSharpSyntaxTree.ParseText(
+                                """
+                                namespace Storage.Commits
+                                {
+                                    public sealed class Stale { }
+                                    public sealed class Refused { }
+                                    public static class Log { public sealed class Entry { } }
+                                }
                                 """
                             )
                         ],

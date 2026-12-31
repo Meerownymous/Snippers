@@ -89,6 +89,7 @@ snippers.interfaces_without_noun = IRule
 | `snippers.boundary_interfaces` | `SNIP1032_StoredRecord`, `SNIP1035_ForeignRecord` | interfaces of a use case, which no stored record may cross |
 | `snippers.input_name` | `SNIP1035_ForeignRecord`, `SNIP1036_ScatteredPart`, `SNIP1037_SurplusNesting` | the name of what a use case takes |
 | `snippers.storing_types` | `SNIP1032_StoredRecord` | generic classes whose arguments are stored |
+| `snippers.stored_types` | `SNIP1032_StoredRecord` | stored records and classes, with or without their namespace |
 | `snippers.stored_namespaces` | `SNIP1032_StoredRecord` | namespaces of stored records that other projects may name |
 | `snippers.inner_namespaces` | `SNIP1032_StoredRecord`, `SNIP1033_InnerNamespace` | namespaces that only their own project may name |
 
