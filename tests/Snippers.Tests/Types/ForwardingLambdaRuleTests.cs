@@ -1,3 +1,4 @@
+using Microsoft.CodeAnalysis.CSharp;
 using Snippers.Types;
 using Xunit;
 
@@ -14,6 +15,11 @@ public sealed class ForwardingLambdaRuleTests
     [InlineData("async id => await Trimmed(id)", "async Task<string> Trimmed(int id) { await Task.Yield(); return $\"{id}\"; }")]
     [InlineData("id => Remove(id)", "void Remove(int id) => Console.WriteLine(id);")]
     [InlineData("id => { Remove(id); }", "void Remove(int id) => Console.WriteLine(id);")]
+    [InlineData("id => Length(text)", "string Length(string text) => $\"{text.Length}\";")]
+    [InlineData("id => Trimmed(id)", "string Trimmed(int id) => Trimmed($\"{id}\"); private static string Trimmed(string text) => text.Trim();")]
+    [InlineData("async id => await Trimmed(id).ConfigureAwait(false)", "async Task<string> Trimmed(int id) { await Task.Yield(); return $\"{id}\"; }")]
+    [InlineData("Trimmed", "string Trimmed(int id) => $\"{id}\";")]
+    [InlineData("new Func<int, string>(Trimmed)", "string Trimmed(int id) => $\"{id}\";")]
     [InlineData("delegate(int id) { return Trimmed(id); }", "string Trimmed(int id) => $\"{id}\";")]
     public void Rule_ReportsALambdaThatOnlyCallsAPrivateMethod(string lambda, string method) =>
         Assert.Equal(
@@ -60,14 +66,17 @@ public sealed class ForwardingLambdaRuleTests
             )
         );
 
-    [Fact]
-    public void Rule_PassesALambdaForEachOfSeveralMembers() =>
+    [Theory]
+    [InlineData("id => Read(id), id => Remove(id)")]
+    [InlineData("id => Read(id), Remove")]
+    [InlineData("Read, Remove")]
+    public void Rule_PassesAFunctionForEachOfSeveralMembers(string functions) =>
         Assert.Empty(
             new ReportedIds(
                 new ForwardingLambdaRule(),
                 new PostsEnvelopeFiles(
-                    """
-                    public sealed class FilePosts() : PostsEnvelope(id => Read(id), id => Remove(id))
+                    $$"""
+                    public sealed class FilePosts() : PostsEnvelope({{functions}})
                     {
                         private static string Read(int id) => $"{id}";
                         private static void Remove(int id) => Console.WriteLine(id);
@@ -84,6 +93,10 @@ public sealed class ForwardingLambdaRuleTests
     [InlineData("id => Trimmed(text, id + 1)", "private static string Trimmed(string text, int id) => text + id;")]
     [InlineData("async id => { await Task.Yield(); return Trimmed(text); }", "private static string Trimmed(string text) => text.Trim();")]
     [InlineData("async id => (await Trimmed(text)).Trim()", "private static Task<string> Trimmed(string text) => Task.FromResult(text);")]
+    [InlineData("id => Trimmed(text[0])", "private static string Trimmed(char letter) => $\"{letter}\";")]
+    [InlineData("id => Trimmed((long)id)", "private static string Trimmed(long id) => $\"{id}\";")]
+    [InlineData("id => Trimmed(new[] { id })", "private static string Trimmed(int[] ids) => $\"{ids}\";")]
+    [InlineData("Shared", "public static string Shared(int id) => $\"{id}\";")]
     [InlineData("id => Shared(text)", "public static string Shared(string text) => text.Trim();")]
     [InlineData("id => string.Concat(text)", "")]
     [InlineData("id => text", "")]
@@ -103,6 +116,10 @@ public sealed class ForwardingLambdaRuleTests
     [InlineData("id => Trimmed(id)", "string Trimmed(int id) => id > 0 ? Trimmed(id - 1) : string.Empty;")]
     [InlineData("id => Trimmed(id)", "string Trimmed(int id) => $\"{id}\"; public string First() => Trimmed(1);")]
     [InlineData("id => Trimmed(id)", "string Trimmed<T>(T id) => $\"{id}\";")]
+    [InlineData("Trimmed", "string Trimmed(int id) => $\"{id}\"; public string First() => Trimmed(1);")]
+    [InlineData("id => Trimmed(id)", "string Trimmed(int id) => $\"{id}\"; private sealed class First { public string Text() => Trimmed(1); }")]
+    [InlineData("id => Trimmed(id)", "string Trimmed(int id) => $\"{id}\"; public string Name() => nameof(Trimmed);")]
+    [InlineData("Ids", "IEnumerable<int> Ids() { yield return 3; }")]
     [InlineData("() => Ids(3)", "IEnumerable<int> Ids(int count) { yield return count; }")]
     public void Rule_PassesAMethodThatALambdaCannotReplace(string lambda, string method) =>
         Assert.Empty(
@@ -113,6 +130,20 @@ public sealed class ForwardingLambdaRuleTests
                     public sealed class TrimmedPosts() : PostsEnvelope({{lambda}}) { private static {{method}} }
                     """
                 )
+            )
+        );
+
+    [Fact]
+    public void Rule_PassesAMethodThatAnotherPartOfTheClassCalls() =>
+        Assert.Empty(
+            new ReportedIds(
+                new ForwardingLambdaRule(),
+                [
+                    .. new PostsEnvelopeFiles(
+                        "public sealed partial class TrimmedPosts() : PostsEnvelope(id => Trimmed(id)) { private static string Trimmed(int id) => $\"{id}\"; }"
+                    ),
+                    CSharpSyntaxTree.ParseText("public sealed partial class TrimmedPosts { public string First() => Trimmed(1); }")
+                ]
             )
         );
 
@@ -142,7 +173,7 @@ public sealed class ForwardingLambdaRuleTests
     [Fact]
     public void Rule_NamesTheMethod() =>
         Assert.StartsWith(
-            "This lambda only calls 'Trimmed'.",
+            "The main logic is in 'Trimmed'.",
             new ReportedDiagnostics(
                 new ForwardingLambdaRule(),
                 new PostsEnvelopeFiles(

@@ -33,8 +33,13 @@ public sealed class TrimmedPosts(IPosts inner)
     );
 ```
 
-An `await` or a `return` in front of the call changes nothing. The rule reports `async id => await Trimmed(inner, id)`
-too.
+The rule also reports these forms:
+
+| Form | Example |
+| --- | --- |
+| an `await`, with or without `ConfigureAwait` | `async id => await Trimmed(inner, id).ConfigureAwait(false)` |
+| a block with one statement | `id => { return Trimmed(inner, id); }` |
+| the method itself | `PostsEnvelope(Trimmed)` |
 
 ## What passes
 
@@ -42,7 +47,9 @@ too.
 | --- | --- |
 | a private method for a part of the work | `id => Shortened(inner.Post(id))` |
 | a lambda that does something with the result | `id => Trimmed(inner, id).ToUpper()` |
-| several lambdas for one envelope | the names of the methods give an overview of a long constructor |
+| several functions of the class for one envelope | the names of the methods give an overview of a long constructor |
+| an argument that is more than a value the lambda already has | `id => Trimmed(texts[0], id)`, `Trimmed(new[] { id })`, `Trimmed((long)id)` |
+| a lambda inside another object | `PostsEnvelope(new AsPosts(id => Trimmed(inner, id)))` |
 | a method that the class names in more than one place, as a recursive one does | the lambda can't replace it |
 | an iterator | a lambda can't contain `yield` |
 | a generic method | a lambda has no type parameters |
