@@ -1,0 +1,36 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using Microsoft.CodeAnalysis;
+
+namespace Snippers.Types;
+
+/// <summary>Everything that the given origins lead to, each once with the shortest path to it, such as Order.Customer.</summary>
+public sealed class ReachedSymbols(
+    IEnumerable<ITypeSymbol> origins,
+    Func<INamedTypeSymbol, IEnumerable<(string Step, ITypeSymbol Next)>> symbolAsSteps
+) : IEnumerable<(INamedTypeSymbol Symbol, string Path)>
+{
+    public IEnumerator<(INamedTypeSymbol Symbol, string Path)> GetEnumerator()
+    {
+        var seen = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
+        var pending = new Queue<(INamedTypeSymbol Symbol, string Path)>(
+            origins.SelectMany(origin => new NamedParts(origin))
+                .Select(part => (part, part.Name))
+        );
+        while (pending.Count > 0)
+        {
+            var (symbol, path) = pending.Dequeue();
+            if (seen.Add(symbol.OriginalDefinition))
+            {
+                yield return (symbol.OriginalDefinition, path);
+                foreach (var (step, next) in symbolAsSteps(symbol.OriginalDefinition))
+                    foreach (var part in new NamedParts(next))
+                        pending.Enqueue((part, path + step));
+            }
+        }
+    }
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+}

@@ -86,6 +86,9 @@ snippers.interfaces_without_noun = IRule
 | `snippers.echoing_methods` | `SNIP4006_EchoingMethod` | methods that may be named after what they return |
 | `snippers.interfaces_with_remarks` | `SNIP4008_OneSentenceComment` | interfaces whose remarks may be longer |
 | `snippers.empty_types` | `SNIP1008_EmptyObject` | types that may be empty |
+| `snippers.boundary_interfaces` | `SNIP1032_StoredRecord` | interfaces that no stored record may cross |
+| `snippers.storing_types` | `SNIP1032_StoredRecord` | generic classes whose arguments are stored |
+| `snippers.inner_namespaces` | `SNIP1032_StoredRecord`, `SNIP1033_InnerNamespace` | namespaces that only their own project may name |
 
 ## The rules about tests know xunit
 
@@ -134,7 +137,7 @@ Each rule has a page with its reason, an example and its severities:
 
 | Ids | Group |
 | --- | --- |
-| `SNIP1001` to `SNIP1031` | types, null, casts, reflection and exceptions |
+| `SNIP1001` to `SNIP1033` | types, null, casts, reflection, exceptions and stored records |
 | `SNIP2001` to `SNIP2008` | layout |
 | `SNIP3001` to `SNIP3004` | flow |
 | `SNIP4001` to `SNIP4013` | names and doc comments |

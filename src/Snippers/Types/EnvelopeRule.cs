@@ -93,26 +93,13 @@ public sealed class EnvelopeRule() : RuleEnvelope(
     private sealed class AllProjectEnvelopes(Compilation compilation, AnalyzerOptions options) : IEnumerable<INamedTypeSymbol>
     {
         public IEnumerator<INamedTypeSymbol> GetEnumerator() =>
-            compilation.SourceModule
-                .ReferencedAssemblySymbols
-                .Append(compilation.Assembly)
-                .Where(assembly =>
-                    new IsOfTheCode(assembly, compilation, options)
-                        .Holds()
-                ).SelectMany(assembly => Envelopes(assembly.GlobalNamespace))
-                .GetEnumerator();
-
-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-
-        private static IEnumerable<INamedTypeSymbol> Envelopes(INamespaceSymbol space) =>
-            space.GetTypeMembers()
+            new CodeSymbols(compilation, options)
                 .Where(symbol =>
                     symbol.TypeKind == TypeKind.Class
                     && symbol.IsAbstract
                     && symbol.Name.EndsWith("Envelope", StringComparison.Ordinal)
-                ).Concat(
-                    space.GetNamespaceMembers()
-                        .SelectMany(Envelopes)
-                );
+                ).GetEnumerator();
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 }

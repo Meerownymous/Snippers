@@ -5,7 +5,8 @@
 # usage: scripts/package-check [VERSION]
 #
 # A rule is proven by two files: docs/rules/ID.md names its severities, and tests/Breaches/ID.cs breaks it. A third,
-# tests/Passes/ID.cs, may hold code that the rule has to pass, with the lines of its .editorconfig in ID.editorconfig.
+# tests/Passes/ID.cs, may hold code that the rule has to pass. The lines of the .editorconfig for either file are in
+# ID.editorconfig beside it.
 # SNIP1027_UnapprovedException is silent with Tolerant, so only Harsh proves it.
 set -euo pipefail
 
@@ -30,6 +31,13 @@ harsh_severity() {
     awk -F ' *[|] *' '$2 == "warning" || $2 == "silent" { print $3; exit }' "$repo/docs/rules/$1.md"
 }
 
+# The lines that the files of a folder need in an .editorconfig, a section for each file.
+options() {
+    for options in "$1"/*.editorconfig; do
+        [ ! -f "$options" ] || { echo "[$(basename "$options" .editorconfig).cs]"; cat "$options"; echo; }
+    done
+}
+
 # Sets up a project that breaks every rule and references the given packages, beside the stubs of the libraries.
 project() {
     local name="$1"
@@ -37,9 +45,8 @@ project() {
     mkdir -p "$work/$name/Passes"
     cp "$repo"/tests/Breaches/*.cs "$work/$name/"
     cp "$repo"/tests/Passes/*.cs "$work/$name/Passes/"
-    for options in "$repo"/tests/Passes/*.editorconfig; do
-        [ ! -f "$options" ] || { echo "[$(basename "$options" .editorconfig).cs]"; cat "$options"; echo; }
-    done > "$work/$name/Passes/.editorconfig"
+    options "$repo/tests/Breaches" > "$work/$name/.editorconfig"
+    options "$repo/tests/Passes" > "$work/$name/Passes/.editorconfig"
     printf 'SNIP1016_NullLiteral  Passes/%s.cs  approved for this check\n' SNIP1016_NullLiteral SNIP1027_UnapprovedException > "$work/$name/snippers.exceptions"
     {
         echo '<Project Sdk="Microsoft.NET.Sdk">'
@@ -60,12 +67,12 @@ editorconfig() {
         for rule in $rules; do
             echo "dotnet_diagnostic.$rule.severity = $2"
         done
-    } > "$work/$1/.editorconfig"
+    } >> "$work/$1/.editorconfig"
 }
 
 # Sets all rules by one key to the given severity in the .editorconfig of the project.
 bulk_editorconfig() {
-    printf '[*.cs]\n%s = %s\n' "$2" "$3" > "$work/$1/.editorconfig"
+    printf '[*.cs]\n%s = %s\n' "$2" "$3" >> "$work/$1/.editorconfig"
 }
 
 builds() {
@@ -147,7 +154,7 @@ done
 echo "Harsh turns down an .editorconfig that lowers a rule."
 
 project folder Snippers.Harsh
-printf '[Passes/**.cs]\ndotnet_diagnostic.SNIP1002_InterfaceCount.severity = none\ndotnet_diagnostic.SNIP1027_UnapprovedException.severity = none\n' > "$work/folder/.editorconfig"
+printf '[Passes/**.cs]\ndotnet_diagnostic.SNIP1002_InterfaceCount.severity = none\ndotnet_diagnostic.SNIP1027_UnapprovedException.severity = none\n' >> "$work/folder/.editorconfig"
 turns_down folder "An .editorconfig or a .globalconfig sets SNIP1002_InterfaceCount below error\."
 project global Snippers.Harsh
 printf 'is_global = true\ndotnet_diagnostic.SNIP1002_InterfaceCount.severity = none\n' > "$work/global/.globalconfig"

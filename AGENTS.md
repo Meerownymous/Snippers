@@ -61,12 +61,13 @@ To add a rule, you create four new files and change no existing one:
 - A library type in a breach, such as `Xunit.FactAttribute`, comes from `tests/LibraryStubs`. `package-check` packs it,
   so the breach gets the type from a package.
 
-If a rule needs them, add a fifth and a sixth file:
+If a rule needs them, add these files as well:
 
 | File | What it contains |
 | --- | --- |
 | `tests/Passes/<ID>.cs` | code that passes the rule in a real project, such as a class of a package |
 | `tests/Passes/<ID>.editorconfig` | the options for that file only, one per line |
+| `tests/Breaches/<ID>.editorconfig` | the options without which the rule wouldn't report its breach |
 
 ### What the rules share
 
@@ -77,6 +78,7 @@ If several folders use a part, it is in `src/Snippers` itself. If only one folde
 | `new AuthoredLocation(symbol, options)` | the place of a report, outside the generated files |
 | `new ListedNames(options, place, "snippers.empty_types")` | the names that a project lists under a key of its `.editorconfig` |
 | `new IsOfTheCode(assembly, compilation, options)` | whether it belongs to a project of the code; false for a package and the SDK |
+| `new CodeSymbols(compilation, options)` | everything that the projects of the code declare |
 | `new IsTest(member)`, `new HoldsTests(type)` | whether xunit runs it, or one of its members |
 | `new IsTestClass(type)` | whether the class has tests, inherits them or nests a class that has them |
 | `new IsPubliclyVisible(symbol)`, `new IsDocumented(symbol)` | whether a caller sees it, and whether it has a doc comment |

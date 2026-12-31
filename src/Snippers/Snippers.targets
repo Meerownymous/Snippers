@@ -33,6 +33,11 @@
         <CompilerVisibleProperty Include="SnippersProjects" />
     </ItemGroup>
 
+    <!-- Test projects may name what is in an inner namespace, and Microsoft.NET.Test.Sdk marks them with this property. -->
+    <ItemGroup>
+        <CompilerVisibleProperty Include="IsTestProject" />
+    </ItemGroup>
+
     <Target Name="NameSnippersProjects"
             BeforeTargets="GenerateMSBuildEditorConfigFileCore"
             DependsOnTargets="ResolveAssemblyReferences">
