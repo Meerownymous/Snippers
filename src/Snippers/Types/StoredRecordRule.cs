@@ -37,12 +37,18 @@ public sealed class StoredRecordRule() : RuleEnvelope(
         AnalyzerOptions options
     )
     {
+        var namespaces = new ProjectNames(compilation, options, "snippers.stored_namespaces")
+            .Concat(
+                new ProjectNames(compilation, options, "snippers.inner_namespaces")
+            ).ToArray();
         var known = new ConcurrentDictionary<Compilation, (HashSet<INamedTypeSymbol> Declared, Dictionary<INamedTypeSymbol, string> PathByStored)>();
         return (boundary, token) =>
             boundary.TypeArguments
                 .SelectMany(argument => new NamedParts(argument))
                 .Any(part =>
                     new IsOfTheCode(part.ContainingAssembly, compilation, options)
+                        .Holds()
+                    || new IsWithinNamespace(part, namespaces)
                         .Holds()
                 )
                     ? Crossings(boundary, token)
@@ -52,7 +58,7 @@ public sealed class StoredRecordRule() : RuleEnvelope(
         {
             lock (known)
             {
-                var (declared, pathByStored) = known.GetOrAdd(compilation, _ => Stored(compilation, options, token));
+                var (declared, pathByStored) = known.GetOrAdd(compilation, _ => Stored(compilation, namespaces, options, token));
                 return new StoredCrossings(boundary, pathByStored, declared, token);
             }
         }
@@ -60,6 +66,7 @@ public sealed class StoredRecordRule() : RuleEnvelope(
 
     private static (HashSet<INamedTypeSymbol> Declared, Dictionary<INamedTypeSymbol, string> PathByStored) Stored(
         Compilation compilation,
+        string[] namespaces,
         AnalyzerOptions options,
         CancellationToken token
     )
@@ -70,7 +77,7 @@ public sealed class StoredRecordRule() : RuleEnvelope(
         );
         return (
             declared,
-            new StoredSymbols(compilation, declared, options, token)
+            new StoredSymbols(compilation, declared, namespaces, options, token)
                 .ToDictionary<(INamedTypeSymbol Symbol, string Path), INamedTypeSymbol, string>(
                     stored => stored.Symbol,
                     stored => stored.Path,

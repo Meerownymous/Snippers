@@ -573,6 +573,51 @@ public sealed class StoredRecordRuleTests
             )
         );
 
+    [Theory]
+    [InlineData("OneOf<Page, Storage.Commits.Stale>", "snippers.stored_namespaces = Storage.Commits", "Stale is stored")]
+    [InlineData("OneOf<Page, Storage.Commits.Stale>", "snippers.inner_namespaces = Storage.Commits", "Stale is stored")]
+    [InlineData("OneOf<Page, Storage.Commits.Stale>", "snippers.stored_namespaces = Storage", "Stale is stored")]
+    [InlineData("Refused", "snippers.stored_namespaces = Storage.Commits", "Refused.Reason: Storage.Commits.Stale is stored")]
+    [InlineData("OneOf<Page, Storage.Commits.Stale>", "snippers.stored_namespaces = Storage.Other", "")]
+    [InlineData("OneOf<Page, Storage.Key>", "snippers.stored_namespaces = Storage.Commits", "")]
+    [InlineData("OneOf<Page, Storage.Commits.Mood>", "snippers.stored_namespaces = Storage.Commits", "")]
+    public void Rule_ReportsWhatAListedNamespaceOfAPackageHolds(string outcome, string editorConfig, string crossing) =>
+        Assert.Equal(
+            crossing.Length > 0 ? $"'Ordering' lets a stored record cross IUseCase: {crossing}. Copy the values that the caller needs into a record of its own." : "",
+            string.Join(
+                ',',
+                new ReportedDiagnostics(
+                    new StoredRecordRule(),
+                    [
+                        CSharpSyntaxTree.ParseText(
+                            $$"""
+                            public interface IUseCase<TWish, TOutcome> { }
+                            public sealed class OneOf<T0, T1> { }
+                            public sealed record Page(int Number);
+                            {{(outcome == "Refused" ? "public sealed record Stale(int Number); public sealed record Refused(Storage.Commits.Stale Reason);" : "")}}
+                            public sealed class Ordering : IUseCase<int, {{outcome}}> { }
+                            """,
+                            path: "Ordering.cs"
+                        )
+                    ],
+                    $"snippers.boundary_interfaces = IUseCase\n{editorConfig}",
+                    CSharpCompilation.Create(
+                        "Storage",
+                        [
+                            CSharpSyntaxTree.ParseText(
+                                """
+                                namespace Storage { public sealed class Key { } }
+                                namespace Storage.Commits { public enum Mood { Glad } public sealed class Stale { public Key Id { get; set; } = new(); } }
+                                """
+                            )
+                        ],
+                        new PlatformReferences(),
+                        new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+                    ).ToMetadataReference()
+                ).Select(diagnostic => diagnostic.GetMessage())
+            )
+        );
+
     [Fact]
     public void Rule_FailsWithHarsh() =>
         Assert.Equal(

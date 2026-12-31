@@ -30,7 +30,7 @@ public sealed class StoredCrossings(
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     private string Name(INamedTypeSymbol symbol) =>
-        declared.Count(other => other.Name == symbol.Name) > 1 ? symbol.ToDisplayString() : symbol.Name;
+        declared.Any(other => other.Name == symbol.Name && !SymbolEqualityComparer.Default.Equals(other, symbol)) ? symbol.ToDisplayString() : symbol.Name;
 
     private static string Place(string path, INamedTypeSymbol symbol) =>
         path == symbol.Name ? string.Empty : $"{path}: ";

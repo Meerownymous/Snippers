@@ -76,14 +76,8 @@ public sealed class UnusableOptionRule() : RuleEnvelope(
                 );
 
     private static bool IsListed(CompilationAnalysisContext context, string key) =>
-        context.Compilation
-            .SyntaxTrees
-            .Any(file =>
-                new ListedNames(
-                    context.Options.AnalyzerConfigOptionsProvider.GetOptions(file),
-                    key
-                ).Any()
-            );
+        new ProjectNames(context.Compilation, context.Options, key)
+            .Any();
 
     private static IEnumerable<SyntaxTree> AuthoredFiles(CompilationAnalysisContext context) =>
         context.Compilation

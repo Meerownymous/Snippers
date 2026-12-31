@@ -7,14 +7,6 @@ namespace Snippers.Types;
 public sealed class IsReferencedNamespace(string name, Compilation compilation) : FactEnvelope(() =>
     compilation.SourceModule
         .ReferencedAssemblySymbols
-        .Any(assembly =>
-            name.Split('.')
-                .Aggregate(
-                    new[] { assembly.GlobalNamespace },
-                    (spaces, part) =>
-                        spaces.SelectMany(space => space.GetNamespaceMembers())
-                            .Where(space => space.Name == part)
-                            .ToArray()
-                ).Length > 0
-        )
+        .SelectMany(assembly => new NamedNamespaces(assembly.GlobalNamespace, name))
+        .Any()
 );

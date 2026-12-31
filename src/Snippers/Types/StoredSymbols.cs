@@ -9,10 +9,11 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Types;
 
-/// <summary>Everything of your own projects that a storage keeps, without enums and generic containers, each with the path to it.</summary>
+/// <summary>Everything that a storage keeps or a listed namespace has, without enums and generic containers, each with the path to it.</summary>
 public sealed class StoredSymbols(
     Compilation compilation,
     IReadOnlyCollection<INamedTypeSymbol> declared,
+    IReadOnlyCollection<string> namespaces,
     AnalyzerOptions options,
     CancellationToken token
 ) : IEnumerable<(INamedTypeSymbol Symbol, string Path)>
@@ -40,7 +41,7 @@ public sealed class StoredSymbols(
     private IEnumerable<ITypeSymbol> StoredArguments()
     {
         var storing = new HashSet<string>(
-            Listed("snippers.storing_types")
+            new ProjectNames(compilation, options, "snippers.storing_types")
         );
         var writtenByName = compilation.SyntaxTrees
             .Where(_ => storing.Count > 0)
@@ -109,26 +110,9 @@ public sealed class StoredSymbols(
             );
     }
 
-    private IEnumerable<ITypeSymbol> SymbolsOfNamespaces()
-    {
-        var namespaces = Listed("snippers.inner_namespaces")
-            .Concat(
-                Listed("snippers.stored_namespaces")
-            ).ToArray();
-        return declared.Where(symbol =>
-            new IsWithinNamespace(symbol, namespaces)
-                .Holds()
-        );
-    }
-
-    private IEnumerable<string> Listed(string key) =>
-        compilation.SyntaxTrees
-            .SelectMany(file =>
-                new ListedNames(
-                    options.AnalyzerConfigOptionsProvider.GetOptions(file),
-                    key
-                )
-            ).Distinct();
+    private IEnumerable<ITypeSymbol> SymbolsOfNamespaces() =>
+        namespaces.SelectMany(name => new NamedNamespaces(compilation.GlobalNamespace, name))
+            .SelectMany(space => new DeclaredSymbols(space));
 
     private bool IsStored(INamedTypeSymbol symbol, HashSet<INamedTypeSymbol> named) =>
         IsOwnShape(symbol) && (!symbol.IsGenericType || named.Contains(symbol));
@@ -164,6 +148,10 @@ public sealed class StoredSymbols(
 
     private bool IsOwnShape(INamedTypeSymbol symbol) =>
         symbol.TypeKind != TypeKind.Enum
-        && new IsOfTheCode(symbol.ContainingAssembly, compilation, options)
-            .Holds();
+        && (
+            new IsOfTheCode(symbol.ContainingAssembly, compilation, options)
+                .Holds()
+            || new IsWithinNamespace(symbol, namespaces)
+                .Holds()
+        );
 }

@@ -25,9 +25,10 @@ public sealed class StoredSymbolsTests
                 [
                     ..new DeclaredSymbols(compilation.GlobalNamespace)
                 ],
+                ["Shop.Entities"],
                 new AnalyzerOptions(
                     [],
-                    new EditorConfigOptions("snippers.inner_namespaces = Shop.Entities")
+                    new EditorConfigOptions("")
                 ),
                 new CancellationToken(true)
             ).ToArray()
