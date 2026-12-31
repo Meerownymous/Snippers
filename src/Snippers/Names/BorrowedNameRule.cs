@@ -57,5 +57,7 @@ public sealed class BorrowedNameRule() : RuleEnvelope(
     }
 
     private static bool IsTopLevelInterface(INamedTypeSymbol symbol) =>
-        symbol is { TypeKind: TypeKind.Interface, ContainingType: not { } };
+        symbol is { TypeKind: TypeKind.Interface, ContainingType: not { } } &&
+        symbol.Name != new BareName(symbol)
+            .Value();
 }

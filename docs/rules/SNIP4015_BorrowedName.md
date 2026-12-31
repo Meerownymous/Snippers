@@ -30,7 +30,7 @@ The rule ignores type parameters: a `Payment` borrows the name of an `IPayment<T
 | The interface comes from | It counts |
 | --- | --- |
 | your own code, including the projects that you reference | always |
-| a package | if a `using` directive of your project names its namespace |
+| a package | if a `using` directive in any file of your project names its namespace |
 | a package or framework whose namespace begins with `System`, `Microsoft` or `Xunit` | never, because .NET itself has a `Timer` next to its `ITimer` |
 
 A package often brings other packages along. You never see their interfaces, so nobody mixes them up with your classes.
@@ -40,3 +40,5 @@ A package often brings other packages along. You never see their interfaces, so 
 - A class or record inside another class, because you read it with that class: `Order.Payment`
 - An interface inside a class, for the same reason
 - An enum
+- A class whose project uses the package without a `using` directive: it writes the full name, or its own namespace is
+  that of the package

@@ -8,13 +8,13 @@ namespace Snippers.Tests.Names;
 public sealed class BorrowedNameRuleTests
 {
     [Theory]
-    [InlineData("public interface ISeed { string Name(); }", "public sealed class Seed { }")]
-    [InlineData("public interface ISeed<T> { T Entity(); }", "public sealed class Seed<T> { }")]
-    [InlineData("public interface ISeed<T> { T Entity(); }", "public sealed class Seed { }")]
-    [InlineData("public interface ISeed { string Name(); }", "public sealed record Seed(string Name);")]
-    [InlineData("public interface ISeed { string Name(); }", "public readonly struct Seed { }")]
-    [InlineData("namespace Garden { public interface ISeed { string Name(); } }", "namespace Shop { public abstract class Seed { } }")]
-    [InlineData("public interface ISeed { string Name(); } public interface IPlant { string Name(); }", "public sealed class Seed : IPlant { public string Name() => \"\"; }")]
+    [InlineData("public interface IInvoice { string Name(); }", "public sealed class Invoice { }")]
+    [InlineData("public interface IInvoice<T> { T Content(); }", "public sealed class Invoice<T> { }")]
+    [InlineData("public interface IInvoice<T> { T Content(); }", "public sealed class Invoice { }")]
+    [InlineData("public interface IInvoice { string Name(); }", "public sealed record Invoice(string Name);")]
+    [InlineData("public interface IInvoice { string Name(); }", "public readonly struct Invoice { }")]
+    [InlineData("namespace Library { public interface IInvoice { string Name(); } }", "namespace Shop { public abstract class Invoice { } }")]
+    [InlineData("public interface IInvoice { string Name(); } public interface IReport { string Name(); }", "public sealed class Invoice : IReport { public string Name() => \"\"; }")]
     public void Rule_ReportsAClassNamedLikeAnInterfaceItDoesNotImplement(string contract, string snippet) =>
         Assert.Equal(
             ["SNIP4015_BorrowedName"],
@@ -22,17 +22,18 @@ public sealed class BorrowedNameRuleTests
         );
 
     [Theory]
-    [InlineData("public sealed class Seed : ISeed { public string Name() => \"\"; }")]
-    [InlineData("public abstract class SeedEnvelope : ISeed { public string Name() => \"\"; } public sealed class Seed : SeedEnvelope { }")]
-    [InlineData("public sealed class Seeds { }")]
-    [InlineData("public sealed class SeedRecord { }")]
-    [InlineData("public interface Seed { string Name(); }")]
-    [InlineData("public enum Seed { Bean }")]
-    [InlineData("public sealed class Garden { public sealed record Seed(string Name); }")]
-    [InlineData("public static class Garden { public interface ITree { string Name(); } } public sealed class Tree { }")]
+    [InlineData("public sealed class Invoice : IInvoice { public string Name() => \"\"; }")]
+    [InlineData("public abstract class InvoiceEnvelope : IInvoice { public string Name() => \"\"; } public sealed class Invoice : InvoiceEnvelope { }")]
+    [InlineData("public sealed class Invoices { }")]
+    [InlineData("public sealed class InvoiceRecord { }")]
+    [InlineData("public interface Item { string Name(); } public sealed class tem { }")]
+    [InlineData("public interface Invoice { string Name(); }")]
+    [InlineData("public enum Invoice { Paid }")]
+    [InlineData("public sealed class Library { public sealed record Invoice(string Name); }")]
+    [InlineData("public static class Library { public interface IReceipt { string Name(); } } public sealed class Receipt { }")]
     public void Rule_PassesAClassThatNobodyTakesForTheInterface(string snippet) =>
         Assert.Empty(
-            new ReportedIds(new BorrowedNameRule(), $"public interface ISeed {{ string Name(); }}\n{snippet}")
+            new ReportedIds(new BorrowedNameRule(), $"public interface IInvoice {{ string Name(); }}\n{snippet}")
         );
 
     [Theory]
@@ -44,15 +45,20 @@ public sealed class BorrowedNameRuleTests
         );
 
     [Theory]
-    [InlineData("public sealed class Seed { }", "build_property.SnippersProjects = Garden", "SNIP4015_BorrowedName")]
-    [InlineData("public sealed class Seed { }", "", "")]
-    [InlineData("using Garden.Plants; public sealed class Seed { }", "", "SNIP4015_BorrowedName")]
-    [InlineData("global using global::Garden.Plants; public sealed class Seed { }", "", "SNIP4015_BorrowedName")]
-    [InlineData("using Garden; public sealed class Seed { }", "", "")]
-    [InlineData("using Plants = Garden.Plants; public sealed class Seed { }", "", "")]
-    [InlineData("using static Garden.Plants.Tools; public sealed class Seed { }", "", "")]
-    [InlineData("using Garden.Plants; public sealed class Root { }", "", "")]
-    [InlineData("using Garden.Plants; public sealed class Seed : ISeed { public string Name() => \"\"; }", "", "")]
+    [InlineData("public sealed class Invoice { }", "build_property.SnippersProjects = Library", "SNIP4015_BorrowedName")]
+    [InlineData("public sealed class Invoice { }", "", "")]
+    [InlineData("using Library.Billing; public sealed class Invoice { }", "", "SNIP4015_BorrowedName")]
+    [InlineData("global using global::Library.Billing; public sealed class Invoice { }", "", "SNIP4015_BorrowedName")]
+    [InlineData("namespace Shop; using Library.Billing; public sealed class Invoice { }", "", "SNIP4015_BorrowedName")]
+    [InlineData("namespace Shop { using Library.Billing; public sealed class Invoice { } }", "", "SNIP4015_BorrowedName")]
+    [InlineData("namespace Library { using Billing; public sealed class Invoice { } }", "", "SNIP4015_BorrowedName")]
+    [InlineData("namespace Library.Billing { public sealed class Invoice { } }", "", "")]
+    [InlineData("public sealed class Invoice { public Library.Billing.IInvoice[] All() => []; }", "", "")]
+    [InlineData("using Library; public sealed class Invoice { }", "", "")]
+    [InlineData("using Billing = Library.Billing; public sealed class Invoice { }", "", "")]
+    [InlineData("using static Library.Billing.Tools; public sealed class Invoice { }", "", "")]
+    [InlineData("using Library.Billing; public sealed class Ledger { }", "", "")]
+    [InlineData("using Library.Billing; public sealed class Invoice : IInvoice { public string Name() => \"\"; }", "", "")]
     public void Rule_CountsAPackageOnceTheCodeImportsItsNamespace(string snippet, string editorConfig, string ids) =>
         Assert.Equal(
             ids,
@@ -65,14 +71,14 @@ public sealed class BorrowedNameRuleTests
                     ],
                     editorConfig,
                     CSharpCompilation.Create(
-                        "Garden",
+                        "Library",
                         [
                             CSharpSyntaxTree.ParseText(
                                 """
-                                namespace Garden.Plants;
-                                public interface ISeed { string Name(); }
+                                namespace Library.Billing;
+                                public interface IInvoice { string Name(); }
                                 public static class Tools { }
-                                internal interface IRoot { string Name(); }
+                                internal interface ILedger { string Name(); }
                                 """
                             )
                         ],
@@ -86,10 +92,10 @@ public sealed class BorrowedNameRuleTests
     [Fact]
     public void Rule_NamesTheInterface() =>
         Assert.StartsWith(
-            "'Seed' reads like an ISeed, and it doesn't implement Garden.ISeed<T>.",
+            "'Invoice' reads like an IInvoice, and it doesn't implement Library.IInvoice<T>.",
             new ReportedDiagnostics(
                 new BorrowedNameRule(),
-                "namespace Garden { public interface ISeed<T> { T Entity(); } } public sealed class Seed { }"
+                "namespace Library { public interface IInvoice<T> { T Content(); } } public sealed class Invoice { }"
             ).Single()
                 .GetMessage()
         );
