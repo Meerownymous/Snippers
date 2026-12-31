@@ -81,6 +81,7 @@ If several folders use a part, it is in `src/Snippers` itself. If only one folde
 | `new ProjectNames(compilation, options, "snippers.storing_types")` | the names listed under a key for any file of the project |
 | `new CodeSymbols(compilation, options)` | everything that the projects of the code declare |
 | `new DeclaredSymbols(namespace)` | everything declared in a namespace and below it |
+| `new NamedNamespaces(root, name)` | the namespace with that full name below a root, or nothing |
 | `new IsTest(member)`, `new HoldsTests(type)` | whether xunit runs it, or one of its members |
 | `new IsTestClass(type)` | whether the class has tests, inherits them or nests a class that has them |
 | `new IsPubliclyVisible(symbol)`, `new IsDocumented(symbol)` | whether a caller sees it, and whether it has a doc comment |

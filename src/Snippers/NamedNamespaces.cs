@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 
-namespace Snippers.Types;
+namespace Snippers;
 
 /// <summary>Namespace with the full name below a root, or nothing if there is none.</summary>
 public sealed class NamedNamespaces(INamespaceSymbol root, string name) : IEnumerable<INamespaceSymbol>
