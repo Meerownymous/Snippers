@@ -49,6 +49,9 @@ leave it out:
 
 A parameter, a constant, a static member, a method such as `posts.Post`, and a new object or an array of these.
 
+An element of the tuple that the method extends passes too, because a tuple only holds values side by side:
+`new JoinedPosts(posts.first, posts.second)`.
+
 The new object may be converted implicitly to what the method returns, such as a `OneOf`. The rule also checks the
 methods and properties of an `extension(…)` block of C# 14, and its operators pass.
 
