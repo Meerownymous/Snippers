@@ -46,10 +46,12 @@ both names, such as `Posts` of an `IPosts`. Even then, the noun stays in these c
 | The method turns the object into its interface. | `pages.AsPosts()` |
 | The method sets an option of a class and returns the same class. | `limit.IgnoringUserLimit()` |
 
-A function that only receives the noun is no such argument. The rule reports `posts.FilteredPosts(isShown)` with a
-`Func<IPosts, bool>`.
+## Further cases
 
-A method that returns another kind of object keeps its whole name, such as `post.PostLink()`. A `Task<IPosts>`, an
-`IPosts[]` and a type parameter count as another kind too.
-
-The rule also checks the methods of an `extension(…)` block of C# 14. It doesn't check the properties of such a block.
+| Case | Result |
+| --- | --- |
+| A function that only receives the noun, such as the `Func<IPosts, bool>` in `posts.FilteredPosts(isShown)` | reported |
+| A method that returns another kind of object, such as `post.PostLink()` | passes |
+| A method that returns a `Task<IPosts>`, an `IPosts[]` or a type parameter | passes |
+| A method of an `extension(…)` block of C# 14 | reported |
+| A property of an `extension(…)` block | passes |
