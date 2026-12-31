@@ -25,9 +25,8 @@ public sealed class MissingEnvelopeRule() : RuleEnvelope(
     })
 )
 {
-    private static SymbolDisplayFormat NameWithPlace => new(
-        typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypesAndNamespaces
-    );
+    private static SymbolDisplayFormat NameWithPlace =>
+        new(typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypesAndNamespaces);
 
     private static void Report(
         SymbolAnalysisContext context,
