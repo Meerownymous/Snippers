@@ -1,0 +1,72 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Snippers.Approval;
+using Xunit;
+
+namespace Snippers.Tests.Approval;
+
+public sealed class UnusableOptionRuleTests
+{
+    [Theory]
+    [InlineData("snippers.boundary_interface = IUseCase", "No rule reads 'snippers.boundary_interface'.")]
+    [InlineData("snippers.storing_types = Blueprint<>", "'Blueprint<>' in 'snippers.storing_types' is no simple name. Leave out the namespace and the brackets.")]
+    [InlineData("snippers.empty_types = Shop.Nothing", "'Shop.Nothing' in 'snippers.empty_types' is no simple name. Leave out the namespace and the brackets.")]
+    [InlineData("snippers.inner_namespaces = Shop.Entities.*", "'Shop.Entities.*' in 'snippers.inner_namespaces' is no namespace. Write its full name.")]
+    [InlineData("snippers.inner_namespaces = Shop.entities", "'Shop.entities' in 'snippers.inner_namespaces' is spelled 'Shop.Entities' in the code.")]
+    [InlineData("snippers.storing_types = Blueprint\nsnippers.boundary_interfaces = IUsecase", "'IUsecase' in 'snippers.boundary_interfaces' is spelled 'IUseCase' in the code.")]
+    [InlineData("snippers.storing_types = tuple", "'tuple' in 'snippers.storing_types' is spelled 'Tuple' in the code.")]
+    [InlineData("snippers.boundary_interfaces = IUseCase", "'snippers.boundary_interfaces' needs 'snippers.storing_types', 'snippers.inner_namespaces' or 'snippers.stored_namespaces' beside it.")]
+    public void Rule_ReportsAnOptionThatNothingCanUse(string editorConfig, string mistake) =>
+        Assert.Equal(
+            [$"{mistake} As long as the option is wrong, a rule may miss code that breaks it."],
+            new ReportedDiagnostics(
+                new UnusableOptionRule(),
+                """
+                namespace Shop.Entities { public sealed class Blueprint<T> { } }
+                namespace Shop
+                {
+                    public interface IUseCase<TWish, TOutcome> { }
+                    public sealed class Ordering : IUseCase<int, int> { }
+                    public sealed class Paying : IUseCase<int, int> { }
+                }
+                """,
+                editorConfig
+            ).Select(diagnostic => diagnostic.GetMessage())
+        );
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("snippers.boundary_interfaces = IUseCase")]
+    [InlineData("snippers.boundary_interfaces = IUseCase\nsnippers.storing_types = Blueprint\nsnippers.inner_namespaces = Shop.Entities\nsnippers.stored_namespaces = Shop.Data")]
+    [InlineData("snippers.empty_types = Nothing\nsnippers.echoing_methods = Posts\nsnippers.interfaces_with_remarks = IOrders\nsnippers.interfaces_without_noun = IRule")]
+    [InlineData("snippers.empty_types =")]
+    [InlineData("other.boundary_interface = IUseCase")]
+    public void Rule_PassesOptionsThatOtherProjectsNeed(string editorConfig) =>
+        Assert.Empty(
+            new ReportedIds(new UnusableOptionRule(), "public sealed class Page { }", editorConfig)
+        );
+
+    [Fact]
+    public void Rule_ReportsAnOptionOfSeveralFilesOnce() =>
+        Assert.Equal(
+            ["SNIP1034_UnusableOption"],
+            new ReportedIds(
+                new UnusableOptionRule(),
+                [
+                    CSharpSyntaxTree.ParseText("public sealed class Cart { }", path: "Cart.g.cs"),
+                    CSharpSyntaxTree.ParseText("public sealed class Page { }", path: "Page.cs"),
+                    CSharpSyntaxTree.ParseText("public sealed class Shop { }", path: "Shop.cs")
+                ],
+                "snippers.empty_type = Nothing"
+            )
+        );
+
+    [Fact]
+    public void Rule_FailsWithHarsh() =>
+        Assert.Equal(
+            DiagnosticSeverity.Error,
+            new UnusableOptionRule()
+                .SupportedDiagnostics[0]
+                .DefaultSeverity
+        );
+}

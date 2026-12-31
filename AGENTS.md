@@ -79,6 +79,7 @@ If several folders use a part, it is in `src/Snippers` itself. If only one folde
 | `new ListedNames(options, place, "snippers.empty_types")` | the names that a project lists under a key of its `.editorconfig` |
 | `new IsOfTheCode(assembly, compilation, options)` | whether it belongs to a project of the code; false for a package and the SDK |
 | `new CodeSymbols(compilation, options)` | everything that the projects of the code declare |
+| `new DeclaredSymbols(namespace)` | everything declared in a namespace and below it |
 | `new IsTest(member)`, `new HoldsTests(type)` | whether xunit runs it, or one of its members |
 | `new IsTestClass(type)` | whether the class has tests, inherits them or nests a class that has them |
 | `new IsPubliclyVisible(symbol)`, `new IsDocumented(symbol)` | whether a caller sees it, and whether it has a doc comment |
@@ -90,7 +91,8 @@ If several folders use a part, it is in `src/Snippers` itself. If only one folde
 
 - An answer is an object that derives from `FactEnvelope` or `ScalarEnvelope<T>`, such as `IsTest` or `LineNumber`. Code
   asks it directly: `new IsTest(member).Holds()`.
-- The key of an option begins with `snippers.` and is written in lowercase. The page of its rule explains it.
+- The key of an option begins with `snippers.` and is written in lowercase. The page of its rule explains it and has
+  a line `snippers.<key> = …`, by which `SNIP1034_UnusableOption` knows the key.
 - A test passes its options to `ReportedIds` or `ReportedDiagnostics` as the lines of an `.editorconfig`.
 - A project without a documentation file treats `///` as an ordinary comment. In a test, use `DocumentationMode.None`
   for this case.
