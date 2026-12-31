@@ -40,11 +40,16 @@ both names, such as `Posts` of an `IPosts`. Even then, the noun stays in these c
 
 | Case | Example |
 | --- | --- |
-| Another argument has the noun too. | `posts.JoinedPosts(otherPosts)` |
+| Another argument has the noun too, itself or as an element. | `posts.JoinedPosts(otherPosts)` |
+| The object already has a member with the short name. | `posts.AllPosts()` next to a method `All()` of `IPosts` |
 | A preposition or a conjunction needs it. | `posts.WithoutPosts(ids)` |
 | The method turns the object into its interface. | `pages.AsPosts()` |
 | The method sets an option of a class and returns the same class. | `limit.IgnoringUserLimit()` |
 
-A method that returns another kind of object keeps its whole name, such as `post.PostLink()`.
+A function that only receives the noun is no such argument. The rule reports `posts.FilteredPosts(isShown)` with a
+`Func<IPosts, bool>`.
+
+A method that returns another kind of object keeps its whole name, such as `post.PostLink()`. A `Task<IPosts>`, an
+`IPosts[]` and a type parameter count as another kind too.
 
 The rule also checks the methods of an `extension(…)` block of C# 14. It doesn't check the properties of such a block.

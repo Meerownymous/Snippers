@@ -9,5 +9,9 @@ public sealed class CachedPosts(IPosts inner) : IPosts
 
 public static class CachedPostsSmarts
 {
-    public static IPosts CachedPosts(this IPosts posts) => new CachedPosts(posts);
+    // The unit tests run on a compiler without extension blocks, so only this file proves them.
+    extension(IPosts posts)
+    {
+        public IPosts CachedPosts() => new CachedPosts(posts);
+    }
 }
