@@ -9,6 +9,8 @@ namespace Snippers.Tests;
 public sealed class ConfigOptions(IReadOnlyDictionary<string, string> valueByKey) : AnalyzerConfigOptions
 #pragma warning restore SNIP1003_InterfaceRequired
 {
+    public override IEnumerable<string> Keys => valueByKey.Keys;
+
     public override bool TryGetValue(string key, [NotNullWhen(true)] out string? value) =>
         valueByKey.TryGetValue(key, out value);
 }

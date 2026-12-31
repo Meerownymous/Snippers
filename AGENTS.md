@@ -61,12 +61,13 @@ To add a rule, you create four new files and change no existing one:
 - A library type in a breach, such as `Xunit.FactAttribute`, comes from `tests/LibraryStubs`. `package-check` packs it,
   so the breach gets the type from a package.
 
-If a rule needs them, add a fifth and a sixth file:
+If a rule needs them, add these files as well:
 
 | File | What it contains |
 | --- | --- |
 | `tests/Passes/<ID>.cs` | code that passes the rule in a real project, such as a class of a package |
 | `tests/Passes/<ID>.editorconfig` | the options for that file only, one per line |
+| `tests/Breaches/<ID>.editorconfig` | the options without which the rule wouldn't report its breach |
 
 ### What the rules share
 
@@ -77,6 +78,9 @@ If several folders use a part, it is in `src/Snippers` itself. If only one folde
 | `new AuthoredLocation(symbol, options)` | the place of a report, outside the generated files |
 | `new ListedNames(options, place, "snippers.empty_types")` | the names that a project lists under a key of its `.editorconfig` |
 | `new IsOfTheCode(assembly, compilation, options)` | whether it belongs to a project of the code; false for a package and the SDK |
+| `new ProjectNames(compilation, options, "snippers.storing_types")` | the names listed under a key for any file of the project |
+| `new CodeSymbols(compilation, options)` | everything that the projects of the code declare |
+| `new DeclaredSymbols(namespace)` | everything declared in a namespace and below it |
 | `new IsTest(member)`, `new HoldsTests(type)` | whether xunit runs it, or one of its members |
 | `new IsTestClass(type)` | whether the class has tests, inherits them or nests a class that has them |
 | `new IsPubliclyVisible(symbol)`, `new IsDocumented(symbol)` | whether a caller sees it, and whether it has a doc comment |
@@ -88,7 +92,8 @@ If several folders use a part, it is in `src/Snippers` itself. If only one folde
 
 - An answer is an object that derives from `FactEnvelope` or `ScalarEnvelope<T>`, such as `IsTest` or `LineNumber`. Code
   asks it directly: `new IsTest(member).Holds()`.
-- The key of an option begins with `snippers.` and is written in lowercase. The page of its rule explains it.
+- The key of an option begins with `snippers.` and is written in lowercase. The page of its rule explains it and has
+  a line `snippers.<key> = …`, by which `SNIP1034_UnusableOption` knows the key.
 - A test passes its options to `ReportedIds` or `ReportedDiagnostics` as the lines of an `.editorconfig`.
 - A project without a documentation file treats `///` as an ordinary comment. In a test, use `DocumentationMode.None`
   for this case.
