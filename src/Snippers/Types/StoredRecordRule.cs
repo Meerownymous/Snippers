@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
@@ -16,35 +18,58 @@ public sealed class StoredRecordRule() : RuleEnvelope(
     DiagnosticSeverity.Error,
     (context, descriptor) => context.RegisterCompilationStartAction(start =>
         {
-            var pathByStored = new Lazy<IReadOnlyDictionary<INamedTypeSymbol, string>>(() =>
-                new StoredSymbols(start.Compilation, start.Options)
-                    .ToDictionary<(INamedTypeSymbol Symbol, string Path), INamedTypeSymbol, string>(
-                        stored => stored.Symbol,
-                        stored => stored.Path,
-                        SymbolEqualityComparer.Default
-                    )
-            );
-            Func<IEnumerable<INamedTypeSymbol>, IEnumerable<string>> boundariesAsCrossings = boundaries =>
-                new StoredCrossings(
-                    boundaries,
-                    pathByStored,
-                    reached => IsOfTheCode(reached, start.Compilation, start.Options)
-                );
+            var boundaryAsCrossings = BoundaryAsCrossings(start.Compilation, start.Options);
             start.RegisterSymbolAction(
-                symbol => ReportDeclaration(symbol, boundariesAsCrossings, descriptor),
+                symbol => ReportDeclaration(symbol, boundaryAsCrossings, descriptor),
                 SymbolKind.NamedType
             );
             start.RegisterOperationAction(
-                creation => ReportGenericCreation(creation, boundariesAsCrossings, descriptor),
-                OperationKind.ObjectCreation
+                operation => ReportResult(operation, boundaryAsCrossings, descriptor),
+                OperationKind.ObjectCreation,
+                OperationKind.Invocation
             );
         }
     )
 )
 {
+    private static Func<INamedTypeSymbol, CancellationToken, IEnumerable<string>> BoundaryAsCrossings(
+        Compilation compilation,
+        AnalyzerOptions options
+    )
+    {
+        var known = new ConcurrentDictionary<Compilation, (INamedTypeSymbol[] Declared, Dictionary<INamedTypeSymbol, string> PathByStored)>();
+        return (boundary, token) =>
+        {
+            lock (known)
+            {
+                var (declared, pathByStored) = known.GetOrAdd(compilation, _ => Stored(compilation, options, token));
+                return new StoredCrossings(boundary, pathByStored, declared, token);
+            }
+        };
+    }
+
+    private static (INamedTypeSymbol[] Declared, Dictionary<INamedTypeSymbol, string> PathByStored) Stored(
+        Compilation compilation,
+        AnalyzerOptions options,
+        CancellationToken token
+    )
+    {
+        var declared = new CodeSymbols(compilation, options)
+            .ToArray();
+        return (
+            declared,
+            new StoredSymbols(compilation, declared, options, token)
+                .ToDictionary<(INamedTypeSymbol Symbol, string Path), INamedTypeSymbol, string>(
+                    stored => stored.Symbol,
+                    stored => stored.Path,
+                    SymbolEqualityComparer.Default
+                )
+        );
+    }
+
     private static void ReportDeclaration(
         SymbolAnalysisContext context,
-        Func<IEnumerable<INamedTypeSymbol>, IEnumerable<string>> boundariesAsCrossings,
+        Func<INamedTypeSymbol, CancellationToken, IEnumerable<string>> boundaryAsCrossings,
         DiagnosticDescriptor descriptor
     )
     {
@@ -52,66 +77,89 @@ public sealed class StoredRecordRule() : RuleEnvelope(
         {
             var place = new AuthoredLocation(symbol, context.Options)
                 .Value();
-            var boundaries = Boundaries(symbol, place, context.Options)
-                .Where(boundary => !IsReportedForParent(symbol, boundary))
-                .ToArray();
-            foreach (var crossing in boundariesAsCrossings(boundaries))
-                context.ReportDiagnostic(
-                    Diagnostic.Create(descriptor, place, symbol.Name, boundaries[0].Name, crossing)
-                );
+            foreach (var boundary in
+                Boundaries(symbol, place, context.Options)
+                    .Where(boundary => !IsReportedForParent(symbol, boundary))
+            )
+                foreach (var crossing in boundaryAsCrossings(boundary, context.CancellationToken))
+                    context.ReportDiagnostic(
+                        Diagnostic.Create(descriptor, place, symbol.Name, boundary.Name, crossing)
+                    );
         }
     }
 
-    private static void ReportGenericCreation(
+    private static void ReportResult(
         OperationAnalysisContext context,
-        Func<IEnumerable<INamedTypeSymbol>, IEnumerable<string>> boundariesAsCrossings,
+        Func<INamedTypeSymbol, CancellationToken, IEnumerable<string>> boundaryAsCrossings,
         DiagnosticDescriptor descriptor
     )
     {
-        if (context.Operation is IObjectCreationOperation { Type: INamedTypeSymbol { IsGenericType: true } symbol } creation)
+        if (context.Operation.Type is INamedTypeSymbol symbol)
         {
-            var place = creation.Syntax.GetLocation();
-            var boundaries = Boundaries(symbol, place, context.Options)
-                .Where(boundary => !Declares(symbol, boundary))
-                .ToArray();
-            var inner = creation.Arguments
-                .Select(argument => argument.Parameter?.Type)
-                .OfType<INamedTypeSymbol>()
-                .Where(contract => IsBoundary(contract, place, context.Options));
-            foreach (var crossing in
-                boundariesAsCrossings(boundaries)
-                    .Except(
-                        boundariesAsCrossings(inner)
-                    )
-            )
-                context.ReportDiagnostic(
-                    Diagnostic.Create(descriptor, place, symbol.Name, boundaries[0].Name, crossing)
-                );
+            var place = context.Operation
+                .Syntax
+                .GetLocation();
+            foreach (var boundary in Boundaries(symbol, place, context.Options))
+                foreach (var crossing in
+                    boundaryAsCrossings(boundary, context.CancellationToken)
+                        .Except(
+                            Sources(context.Operation, context.Compilation)
+                                .SelectMany(source => new NamedParts(source))
+                                .SelectMany(source => Boundaries(source, place, context.Options))
+                                .SelectMany(source => boundaryAsCrossings(source, context.CancellationToken))
+                        )
+                )
+                    context.ReportDiagnostic(
+                        Diagnostic.Create(
+                            descriptor,
+                            place,
+                            context.Operation is IInvocationOperation call ? call.TargetMethod.Name : symbol.Name,
+                            boundary.Name,
+                            crossing
+                        )
+                    );
         }
     }
 
-    private static IEnumerable<INamedTypeSymbol> Boundaries(INamedTypeSymbol symbol, Location place, AnalyzerOptions options) =>
-        symbol.AllInterfaces
-            .Where(contract => IsBoundary(contract, place, options));
+    private static IEnumerable<ITypeSymbol> Sources(IOperation operation, Compilation compilation) =>
+        operation switch
+        {
+            IObjectCreationOperation { Type: { } created } creation =>
+                creation.Arguments
+                    .Select(argument => argument.Parameter?.Type)
+                    .Append(created.OriginalDefinition)
+                    .OfType<ITypeSymbol>(),
+            IInvocationOperation call =>
+                call.Arguments
+                    .Select(argument => argument.Parameter?.Type)
+                    .Append(call.Instance?.Type)
+                    .Concat(
+                        new[] { call.TargetMethod.OriginalDefinition }
+                            .Where(method => SymbolEqualityComparer.Default.Equals(method.ContainingAssembly, compilation.Assembly))
+                            .Select(method => method.ReturnType)
+                    ).OfType<ITypeSymbol>(),
+            _ => Enumerable.Empty<ITypeSymbol>()
+        };
 
-    private static bool IsBoundary(INamedTypeSymbol contract, Location place, AnalyzerOptions options) =>
-        contract.IsGenericType
-        && new ListedNames(options, place, "snippers.boundary_interfaces")
-            .Contains(contract.Name);
+    private static IEnumerable<INamedTypeSymbol> Boundaries(INamedTypeSymbol symbol, Location place, AnalyzerOptions options)
+    {
+        var names = new ListedNames(options, place, "snippers.boundary_interfaces")
+            .ToArray();
+        return names.Length == 0
+            ? Enumerable.Empty<INamedTypeSymbol>()
+            : symbol.AllInterfaces
+                .Prepend(symbol)
+                .Where(contract => contract is { TypeKind: TypeKind.Interface, IsGenericType: true } && names.Contains(contract.Name));
+    }
 
     private static bool IsReportedForParent(INamedTypeSymbol symbol, INamedTypeSymbol boundary) =>
         new Lineage(symbol)
             .Skip(1)
             .Concat(symbol.AllInterfaces)
             .Where(parent => SymbolEqualityComparer.Default.Equals(parent.ContainingAssembly, symbol.ContainingAssembly))
-            .Any(parent => Declares(parent, boundary));
-
-    private static bool Declares(INamedTypeSymbol symbol, INamedTypeSymbol boundary) =>
-        symbol.OriginalDefinition
-            .AllInterfaces
-            .Contains(boundary, SymbolEqualityComparer.Default);
-
-    private static bool IsOfTheCode(INamedTypeSymbol symbol, Compilation compilation, AnalyzerOptions options) =>
-        new IsOfTheCode(symbol.ContainingAssembly, compilation, options)
-            .Holds();
+            .Any(parent =>
+                parent.OriginalDefinition
+                    .AllInterfaces
+                    .Contains(boundary, SymbolEqualityComparer.Default)
+            );
 }

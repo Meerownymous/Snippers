@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Microsoft.CodeAnalysis;
 
 namespace Snippers.Types;
@@ -9,7 +10,8 @@ namespace Snippers.Types;
 /// <summary>Everything that the given origins lead to, each once with the shortest path to it, such as Order.Customer.</summary>
 public sealed class ReachedSymbols(
     IEnumerable<ITypeSymbol> origins,
-    Func<INamedTypeSymbol, IEnumerable<(string Step, ITypeSymbol Next)>> symbolAsSteps
+    Func<INamedTypeSymbol, IEnumerable<(string Step, ITypeSymbol Next)>> symbolAsSteps,
+    CancellationToken token
 ) : IEnumerable<(INamedTypeSymbol Symbol, string Path)>
 {
     public IEnumerator<(INamedTypeSymbol Symbol, string Path)> GetEnumerator()
@@ -21,6 +23,7 @@ public sealed class ReachedSymbols(
         );
         while (pending.Count > 0)
         {
+            token.ThrowIfCancellationRequested();
             var (symbol, path) = pending.Dequeue();
             if (seen.Add(symbol.OriginalDefinition))
             {

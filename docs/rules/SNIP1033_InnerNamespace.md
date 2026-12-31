@@ -29,7 +29,8 @@ snippers.inner_namespaces = Shop.Entities
 ```
 
 The list is empty by default. If several projects share the entities, set the key only for the folders that may not see
-them, such as `[src/Shop.Web/**.cs]`.
+them. Then also set `snippers.stored_namespaces` for all files, because `SNIP1032_StoredRecord` would otherwise not know
+in the other folders what is stored.
 
 ## What the rule reports
 
@@ -47,6 +48,7 @@ them, such as `[src/Shop.Web/**.cs]`.
 
 - A lambda parameter without its type: `orders.Select(order => order.Title)`
 - A member of a value that no local holds: `useCase.Newest().Title`
+- Code that Razor generates from a `.razor` or a `.cshtml` file
 - Reflection
 
 A stored record has to come from somewhere first. If no use case hands one out, these ways are closed as well.

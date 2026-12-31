@@ -97,6 +97,7 @@ public sealed class EnvelopeRule() : RuleEnvelope(
                 .Where(symbol =>
                     symbol.TypeKind == TypeKind.Class
                     && symbol.IsAbstract
+                    && symbol.ContainingType is not { }
                     && symbol.Name.EndsWith("Envelope", StringComparison.Ordinal)
                 ).GetEnumerator();
 

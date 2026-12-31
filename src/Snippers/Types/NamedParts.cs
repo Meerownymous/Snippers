@@ -14,7 +14,7 @@ public sealed class NamedParts(ITypeSymbol symbol) : IEnumerable<INamedTypeSymbo
             {
                 IArrayTypeSymbol array => new NamedParts(array.ElementType),
                 INamedTypeSymbol { TypeKind: not TypeKind.Error } named =>
-                    named.TypeArguments
+                    Arguments(named)
                         .SelectMany(argument => new NamedParts(argument))
                         .Prepend(named),
                 _ => Enumerable.Empty<INamedTypeSymbol>()
@@ -22,4 +22,10 @@ public sealed class NamedParts(ITypeSymbol symbol) : IEnumerable<INamedTypeSymbo
         ).GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    private static IEnumerable<ITypeSymbol> Arguments(INamedTypeSymbol named) =>
+        named.ContainingType is { } outer
+            ? Arguments(outer)
+                .Concat(named.TypeArguments)
+            : named.TypeArguments;
 }

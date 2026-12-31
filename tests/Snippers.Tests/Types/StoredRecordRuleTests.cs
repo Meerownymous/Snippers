@@ -230,6 +230,277 @@ public sealed class StoredRecordRuleTests
             )
         );
 
+    [Theory]
+    [InlineData("public abstract record Page { public sealed record Found(Order Order) : Page; }", "Found.Order: Order is stored")]
+    [InlineData("public abstract record Page; public abstract record Shown : Page; public sealed record Found(Order Order) : Shown;", "Found.Order: Order is stored")]
+    [InlineData("public record Page(int Number); public sealed record Found(Order Order) : Page(1);", "Found.Order: Order is stored")]
+    [InlineData("public interface Page { } public sealed record Found(Order Order) : Page;", "Found.Order: Order is stored")]
+    [InlineData("public sealed record Page(IAnswer[] Answers); public interface IAnswer { } public sealed record Found(Order Order) : IAnswer;", "Page.Answers.Order: Order is stored")]
+    [InlineData("public sealed record Page(Answer<int> Answer); public abstract record Answer<T>; public sealed record Found(Order Order) : Answer<int>;", "Page.Answer.Order: Order is stored")]
+    [InlineData("public sealed record Page(Answer<int> Answer); public abstract record Answer<T>; public sealed record Found<T>(T Value, Order Order) : Answer<T>;", "Page.Answer.Order: Order is stored")]
+    [InlineData("public sealed class Page { public T Match<T>(System.Func<Order, T> found) => found(new(1)); }", "Page.Match: Order is stored")]
+    [InlineData("public sealed class Page { public void Each(System.Action<int, Order[]> show) => show(1, []); }", "Page.Each: Order is stored")]
+    [InlineData("public sealed class Page { public static explicit operator Order(Page page) => new(1); }", "Page.op_Explicit: Order is stored")]
+    [InlineData("public sealed record Page(Result<Order>.Found Result); public static class Result<T> { public sealed record Found(T Value); }", "Page.Result: Order is stored")]
+    public void Rule_ReportsAStoredRecordBehindAnOutcome(string outcome, string crossing) =>
+        Assert.Equal(
+            [$"'Ordering' lets a stored record cross IUseCase: {crossing}. Copy the values that the caller needs into a record of its own."],
+            new ReportedDiagnostics(
+                new StoredRecordRule(),
+                $$"""
+                public interface IUseCase<TWish, TOutcome> { }
+                public sealed class Blueprint<T> { }
+                public sealed record Order(int Id);
+                public sealed class Shop { public object Stored() => new Blueprint<Order>(); }
+                {{outcome}}
+                public sealed class Ordering : IUseCase<int, Page> { }
+                """,
+                """
+                snippers.boundary_interfaces = IUseCase
+                snippers.storing_types = Blueprint
+                """
+            ).Select(diagnostic => diagnostic.GetMessage())
+        );
+
+    [Theory]
+    [InlineData("public abstract record Answer; public sealed record Page(int Number) : Answer; public sealed record Found(Order Order) : Answer;")]
+    [InlineData("public interface IAnswer { } public sealed record Page(int Number) : IAnswer; public sealed record Found(Order Order) : IAnswer;")]
+    [InlineData("public interface Page { } namespace Other { public sealed record Found(Order Order) : Page; }")]
+    [InlineData("public interface Page { int Id { get; } } public sealed record Kept(int Id) : Page; public sealed class Kepts { public object Stored() => new Blueprint<Kept>(); } public sealed record Found(int Id, Order Order) : Page;")]
+    [InlineData("public interface Page { } public sealed class Found(Order order) : Page { public Order Order => order; }")]
+    [InlineData("public sealed record Page(Answer<int> Answer); public abstract record Answer<T>; public sealed record Found(Order Order) : Answer<string>;")]
+    [InlineData("public sealed class Page { public bool Holds(System.Func<int, Order> find) => find(1).Id > 0; }")]
+    public void Rule_PassesWhatOnlyLooksLikeAnOutcome(string outcome) =>
+        Assert.Empty(
+            new ReportedIds(
+                new StoredRecordRule(),
+                $$"""
+                public interface IUseCase<TWish, TOutcome> { }
+                public sealed class Blueprint<T> { }
+                public sealed record Order(int Id);
+                public sealed class Shop { public object Stored() => new Blueprint<Order>(); }
+                public sealed class Ordering : IUseCase<int, Page> { }
+                {{outcome}}
+                """,
+                """
+                snippers.boundary_interfaces = IUseCase
+                snippers.storing_types = Blueprint
+                """
+            )
+        );
+
+    [Theory]
+    [InlineData("public IUseCase<int, Order> UseCase(IRun<int, Order> run) => run.UseCase();", "SNIP1032_StoredRecord")]
+    [InlineData("public object UseCase() => new Views().Mapped(id => new Order(id));", "SNIP1032_StoredRecord")]
+    [InlineData("public object UseCase() => new Views().Retried(id => new Order(id));", "SNIP1032_StoredRecord")]
+    [InlineData("public object UseCase() => new Counting().Converted(id => new Order(id));", "SNIP1032_StoredRecord")]
+    [InlineData("public object UseCase(IUseCase<int, Order> inner) => inner.Retrying();", "")]
+    [InlineData("public object UseCase(IUseCase<int, Order>[] inner) => First(inner); private static T First<T>(T[] useCases) => useCases[0];", "")]
+    [InlineData("public object UseCase() => new Views().Mapped(id => $\"{id}\");", "")]
+    [InlineData("public object UseCase(IUseCase<int, Order> inner) => Same(inner).Retrying(); private static IUseCase<int, Order> Same(IUseCase<int, Order> inner) => inner;", "")]
+    public void Rule_ReportsACallThatGivesAUseCase(string member, string ids) =>
+        Assert.Equal(
+            ids,
+            string.Join(
+                ',',
+                new ReportedIds(
+                    new StoredRecordRule(),
+                    $$"""
+                    using System;
+                    public interface IUseCase<TWish, TOutcome> { }
+                    public interface IRun<TWish, TOutcome> { IUseCase<TWish, TOutcome> UseCase(); }
+                    public sealed class Counting : IUseCase<int, int> { }
+                    public sealed class AsUseCase<TWish, TOutcome>(object parts) : IUseCase<TWish, TOutcome> { public object Parts() => parts; }
+                    public sealed class Views
+                    {
+                        public IUseCase<int, T> Mapped<T>(Func<int, T> map) => new AsUseCase<int, T>(map);
+                        public AsUseCase<int, T> Retried<T>(Func<int, T> map) => new AsUseCase<int, T>(map);
+                    }
+                    public static class Smarts
+                    {
+                        public static IUseCase<TWish, TOutcome> Retrying<TWish, TOutcome>(this IUseCase<TWish, TOutcome> inner) => new AsUseCase<TWish, TOutcome>(inner);
+                        public static IUseCase<TWish, T> Converted<TWish, TOutcome, T>(this IUseCase<TWish, TOutcome> inner, Func<TOutcome, T> convert) => new AsUseCase<TWish, T>((inner, convert));
+                    }
+                    public sealed class Blueprint<T> { }
+                    public sealed record Order(int Id);
+                    public sealed class Shop { public object Stored() => new Blueprint<Order>(); }
+                    public sealed class Ordering { {{member}} }
+                    """,
+                    """
+                    snippers.boundary_interfaces = IUseCase
+                    snippers.storing_types = Blueprint
+                    """
+                )
+            )
+        );
+
+    [Theory]
+    [InlineData("Blueprints.Of<Order>(order => order.Id)")]
+    [InlineData("Blueprints.Of((Order order) => order.Id)")]
+    [InlineData("Blueprints.All((Order order) => order.Id)")]
+    [InlineData("new NumberedBlueprint<Order>()")]
+    [InlineData("new Order(1).Stored()")]
+    public void Rule_KnowsWhatACallStores(string stored) =>
+        Assert.Equal(
+            ["SNIP1032_StoredRecord"],
+            new ReportedIds(
+                new StoredRecordRule(),
+                $$"""
+                using System;
+                public interface IUseCase<TWish, TOutcome> { }
+                public class Blueprint<T> { }
+                public sealed class NumberedBlueprint<T> : Blueprint<T> { }
+                public static class Blueprints
+                {
+                    public static Blueprint<T> Of<T>(Func<T, int> id) => new();
+                    public static Blueprint<T>[] All<T>(Func<T, int> id) => [];
+                    public static Blueprint<T> Stored<T>(this T entity) => new();
+                }
+                public sealed record Order(int Id);
+                public sealed class Shop { public object Stored() => {{stored}}; }
+                public sealed class Ordering : IUseCase<int, Order> { }
+                """,
+                """
+                snippers.boundary_interfaces = IUseCase
+                snippers.storing_types = Blueprint
+                """
+            )
+        );
+
+    [Theory]
+    [InlineData("Box<Line>", "SNIP1032_StoredRecord")]
+    [InlineData("Line", "SNIP1032_StoredRecord")]
+    [InlineData("Box<View>", "")]
+    [InlineData("Seal", "SNIP1032_StoredRecord")]
+    [InlineData("Sealed<int>", "SNIP1032_StoredRecord")]
+    [InlineData("Money", "SNIP1032_StoredRecord")]
+    public void Rule_TellsAContainerFromWhatItHolds(string outcome, string ids) =>
+        Assert.Equal(
+            ids,
+            string.Join(
+                ',',
+                new ReportedIds(
+                    new StoredRecordRule(),
+                    $$"""
+                    public interface IUseCase<TWish, TOutcome> { }
+                    public sealed class Blueprint<T> { }
+                    public sealed record Seal(string Text);
+                    public sealed record Money(int Cents);
+                    public sealed record Box<T>(T[] Items);
+                    public sealed record Sealed<T>(T Content, Seal Seal);
+                    public abstract record Priced<T>(T Price);
+                    public sealed record Line(string Text);
+                    public sealed record View(string Text);
+                    public sealed record Order(int Id, Box<Line> Lines, Sealed<int> Mark, Money Total) : Priced<Money>(Total);
+                    public sealed class Shop { public object Stored() => new Blueprint<Order>(); }
+                    public sealed class Ordering : IUseCase<int, {{outcome}}> { }
+                    """,
+                    """
+                    snippers.boundary_interfaces = IUseCase
+                    snippers.storing_types = Blueprint
+                    """
+                )
+            )
+        );
+
+    [Theory]
+    [InlineData("NoSuchOrder", "")]
+    [InlineData("Shop.Entities.Order", "SNIP1032_StoredRecord")]
+    public void Rule_PassesWhatABehaviourIsMadeFor(string outcome, string ids) =>
+        Assert.Equal(
+            ids,
+            string.Join(
+                ',',
+                new ReportedIds(
+                    new StoredRecordRule(),
+                    $$"""
+                    namespace Shop
+                    {
+                        public interface IUseCase<TWish, TOutcome> { }
+                        public abstract class OrdersEnvelope<T>(T answer) { public object Answer() => answer; }
+                        public sealed record NoSuchOrder(int Id);
+                        public sealed class Ordering : IUseCase<int, {{outcome}}> { }
+                    }
+                    namespace Shop.Entities
+                    {
+                        public sealed record Order(int Id);
+                        public sealed class FileOrders() : OrdersEnvelope<(Order, NoSuchOrder)>((new(1), new(1)));
+                    }
+                    """,
+                    """
+                    snippers.boundary_interfaces = IUseCase
+                    snippers.inner_namespaces = Shop.Entities
+                    """
+                )
+            )
+        );
+
+    [Fact]
+    public void Message_TellsTwoRecordsOfOneNameApart() =>
+        Assert.Contains(
+            "IUseCase: Order.Kept: Shop.Entities.Order is stored.",
+            new ReportedDiagnostics(
+                new StoredRecordRule(),
+                """
+                namespace Shop.Entities { public sealed record Order(int Id); }
+                namespace Shop
+                {
+                    public interface IUseCase<TWish, TOutcome> { }
+                    public sealed record Order(Entities.Order Kept);
+                    public sealed class Ordering : IUseCase<int, Order> { }
+                }
+                """,
+                """
+                snippers.boundary_interfaces = IUseCase
+                snippers.inner_namespaces = Shop.Entities
+                """
+            ).Single()
+                .GetMessage()
+        );
+
+    [Fact]
+    public void Message_NamesTheInterfaceThatIsCrossed() =>
+        Assert.Contains(
+            "cross IQuestion:",
+            new ReportedDiagnostics(
+                new StoredRecordRule(),
+                """
+                public interface IUseCase<TWish, TOutcome> { }
+                public interface IQuestion<TAnswer> { }
+                public sealed class Blueprint<T> { }
+                public sealed record Order(int Id);
+                public sealed class Shop { public object Stored() => new Blueprint<Order>(); }
+                public sealed class Ordering : IUseCase<int, int>, IQuestion<Order> { }
+                """,
+                """
+                snippers.boundary_interfaces = IUseCase, IQuestion
+                snippers.storing_types = Blueprint
+                """
+            ).Single()
+                .GetMessage()
+        );
+
+    [Fact]
+    public void Rule_KnowsANamespaceThatOthersMayName() =>
+        Assert.Equal(
+            ["SNIP1032_StoredRecord"],
+            new ReportedIds(
+                new StoredRecordRule(),
+                """
+                namespace Shop.Entities { public sealed record Order(int Id); }
+                namespace Shop
+                {
+                    public interface IUseCase<TWish, TOutcome> { }
+                    public sealed class Ordering : IUseCase<int, Entities.Order> { }
+                }
+                """,
+                """
+                snippers.boundary_interfaces = IUseCase
+                snippers.stored_namespaces = Shop.Entities
+                """
+            )
+        );
+
     [Fact]
     public void Rule_FailsWithHarsh() =>
         Assert.Equal(

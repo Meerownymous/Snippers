@@ -1,31 +1,38 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Microsoft.CodeAnalysis;
 
 namespace Snippers.Types;
 
-/// <summary>Each stored record that a caller of the interfaces can reach, such as "Page.Order: Order is stored".</summary>
+/// <summary>Each stored record that a caller of the interface can reach, such as "Page.Order: Order is stored".</summary>
 public sealed class StoredCrossings(
-    IEnumerable<INamedTypeSymbol> boundaries,
-    Lazy<IReadOnlyDictionary<INamedTypeSymbol, string>> pathByStored,
-    Func<INamedTypeSymbol, bool> isOfTheCode
+    INamedTypeSymbol boundary,
+    IReadOnlyDictionary<INamedTypeSymbol, string> pathByStored,
+    IReadOnlyCollection<INamedTypeSymbol> declared,
+    CancellationToken token
 ) : IEnumerable<string>
 {
+    private readonly HashSet<INamedTypeSymbol> own = new(declared, SymbolEqualityComparer.Default);
+
     public IEnumerator<string> GetEnumerator() =>
         new ReachedSymbols(
-            boundaries.SelectMany(boundary => boundary.TypeArguments),
+            boundary.TypeArguments.SelectMany(WithCases),
             reached =>
-                isOfTheCode(reached) && !pathByStored.Value.ContainsKey(reached)
+                own.Contains(reached) && !pathByStored.ContainsKey(reached)
                     ? HandedOut(reached)
-                    : Enumerable.Empty<(string, ITypeSymbol)>()
-        ).Where(reached => pathByStored.Value.ContainsKey(reached.Symbol))
+                    : Enumerable.Empty<(string, ITypeSymbol)>(),
+            token
+        ).Where(reached => pathByStored.ContainsKey(reached.Symbol))
             .Select(reached =>
-                $"{Place(reached.Path, reached.Symbol)}{reached.Symbol.Name} is stored{Origin(pathByStored.Value[reached.Symbol], reached.Symbol)}"
+                $"{Place(reached.Path, reached.Symbol)}{Name(reached.Symbol)} is stored{Origin(pathByStored[reached.Symbol], reached.Symbol)}"
             ).GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    private string Name(INamedTypeSymbol symbol) =>
+        declared.Count(other => other.Name == symbol.Name) > 1 ? symbol.ToDisplayString() : symbol.Name;
 
     private static string Place(string path, INamedTypeSymbol symbol) =>
         path == symbol.Name ? string.Empty : $"{path}: ";
@@ -33,15 +40,16 @@ public sealed class StoredCrossings(
     private static string Origin(string path, INamedTypeSymbol symbol) =>
         path == symbol.Name ? string.Empty : $" as {path}";
 
-    private static IEnumerable<(string Step, ITypeSymbol Next)> HandedOut(INamedTypeSymbol symbol) =>
+    private IEnumerable<(string Step, ITypeSymbol Next)> HandedOut(INamedTypeSymbol symbol) =>
         symbol.GetMembers()
             .Where(member =>
-                !member.IsStatic
+                (!member.IsStatic || member is IMethodSymbol { MethodKind: MethodKind.Conversion })
                 && !new IsHidden(member)
                     .Holds()
             ).OrderBy(member => member.Kind == SymbolKind.Method)
             .SelectMany(member =>
                 Answers(member)
+                    .SelectMany(WithCases)
                     .Select(answer => ($".{member.Name}", answer))
             ).Concat(
                 symbol.AllInterfaces
@@ -50,17 +58,35 @@ public sealed class StoredCrossings(
                     .Select(parent => (string.Empty, parent))
             );
 
+    private IEnumerable<ITypeSymbol> WithCases(ITypeSymbol written) =>
+        new NamedParts(written)
+            .Where(part => own.Contains(part.OriginalDefinition))
+            .SelectMany(part => new DeclaredCases(part, declared, pathByStored.ContainsKey))
+            .Prepend(written);
+
     private static IEnumerable<ITypeSymbol> Answers(ISymbol member) =>
         member switch
         {
             IFieldSymbol field => new[] { field.Type },
             IPropertySymbol property => new[] { property.Type },
             IEventSymbol happening => new[] { happening.Type },
-            IMethodSymbol { MethodKind: MethodKind.Ordinary or MethodKind.DelegateInvoke } method =>
+            IMethodSymbol
+            {
+                Name: not "<Clone>$",
+                MethodKind: MethodKind.Ordinary or MethodKind.DelegateInvoke or MethodKind.Conversion
+            } method =>
                 method.Parameters
-                    .Where(parameter => parameter.RefKind == RefKind.Out)
-                    .Select(parameter => parameter.Type)
+                    .SelectMany(HandedBack)
                     .Prepend(method.ReturnType),
             _ => Enumerable.Empty<ITypeSymbol>()
         };
+
+    private static IEnumerable<ITypeSymbol> HandedBack(IParameterSymbol parameter) =>
+        parameter.RefKind == RefKind.Out
+            ? new[] { parameter.Type }
+            : new NamedParts(parameter.Type)
+                .Select(part => part.DelegateInvokeMethod)
+                .OfType<IMethodSymbol>()
+                .SelectMany(callback => callback.Parameters)
+                .Select(handed => handed.Type);
 }
