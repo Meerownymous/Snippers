@@ -23,6 +23,8 @@ public sealed class UnusableOptionRule() : RuleEnvelope(
             MistakesOfOptions(context)
                 .Concat(
                     BoundariesWithoutStorage(context)
+                ).Concat(
+                    InputNameWithoutBoundary(context)
                 )
         )
             context.ReportDiagnostic(
@@ -74,6 +76,13 @@ public sealed class UnusableOptionRule() : RuleEnvelope(
                 .Select(declared =>
                     ("'snippers.boundary_interfaces' does nothing alone. Say what is stored with 'snippers.storing_types', or name the input with 'snippers.input_name'.", declared.Place)
                 );
+
+    private static IEnumerable<(string Mistake, Location Place)> InputNameWithoutBoundary(CompilationAnalysisContext context) =>
+        IsListed(context, "snippers.input_name") && !IsListed(context, "snippers.boundary_interfaces")
+            ? AuthoredFiles(context)
+                .Take(1)
+                .Select(file => ("'snippers.input_name' does nothing alone. Name the interface of a use case with 'snippers.boundary_interfaces'.", Location.Create(file, new TextSpan(0, 0))))
+            : Enumerable.Empty<(string, Location)>();
 
     private static bool IsBoundaryUsed(CompilationAnalysisContext context) =>
         new[] { "snippers.input_name", "snippers.storing_types", "snippers.stored_types", "snippers.stored_namespaces", "snippers.inner_namespaces" }

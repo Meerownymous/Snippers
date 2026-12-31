@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Types;
 
-/// <summary>Boundaries that a class itself fills with arguments, if its project names the input and has no tests.</summary>
+/// <summary>Boundaries that a class or an interface itself fills with arguments, if its project names the input and has no tests.</summary>
 public sealed class ShapedBoundaries(INamedTypeSymbol symbol, Location place, AnalyzerOptions options) : IEnumerable<INamedTypeSymbol>
 {
     public IEnumerator<INamedTypeSymbol> GetEnumerator() =>
@@ -25,8 +25,7 @@ public sealed class ShapedBoundaries(INamedTypeSymbol symbol, Location place, An
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     private bool IsShaped() =>
-        symbol.TypeKind is TypeKind.Class or TypeKind.Struct
-        && new ListedNames(options, place, "snippers.input_name")
+        new ListedNames(options, place, "snippers.input_name")
             .Any()
         && !new IsTestProject(options)
             .Holds();

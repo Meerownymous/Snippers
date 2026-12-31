@@ -19,12 +19,16 @@ public sealed class SurplusNestingRule() : RuleEnvelope(
     {
         if (context.Symbol is INamedTypeSymbol symbol)
         {
-            var boundaries = new ShapedBoundaries(
+            var place = new AuthoredLocation(symbol, context.Options)
+                .Value();
+            var boundaries = new ShapedBoundaries(symbol, place, context.Options)
+                .ToImmutableArray();
+            var contracts = new NestedContracts(
                 symbol,
-                new AuthoredLocation(symbol, context.Options)
-                    .Value(),
-                context.Options
-            ).ToImmutableArray();
+                boundaries,
+                new ListedNames(context.Options, place, "snippers.union_types")
+                    .ToArray()
+            );
             foreach (var nested in
                 symbol.GetTypeMembers()
                     .Where(nested =>
@@ -32,7 +36,7 @@ public sealed class SurplusNestingRule() : RuleEnvelope(
                         && nested.TypeKind != TypeKind.Enum
                         && !new IsHidden(nested)
                             .Holds()
-                    ).Except<INamedTypeSymbol>(new NestedContracts(symbol, boundaries), SymbolEqualityComparer.Default)
+                    ).Except<INamedTypeSymbol>(contracts, SymbolEqualityComparer.Default)
             )
                 context.ReportDiagnostic(
                     Diagnostic.Create(

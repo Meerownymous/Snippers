@@ -25,17 +25,22 @@ public sealed class ForeignRecordRule() : RuleEnvelope(
                 ",",
                 new ListedNames(context.Options, place, "snippers.input_name")
             );
+            var unions = new ListedNames(context.Options, place, "snippers.union_types")
+                .ToArray();
             foreach (var (verb, record, mistake) in
                 new ShapedBoundaries(symbol, place, context.Options)
-                    .SelectMany(boundary =>
-                        Foreign(symbol, boundary, new BoundaryInputs(boundary), context.Options)
+                    .Where(boundary =>
+                        !new IsDecorator(symbol, boundary, unions, context.Options)
+                            .Holds()
+                    ).SelectMany(boundary =>
+                        Foreign(symbol, new BoundaryInputs(boundary, unions))
                             .Select(record => ("takes", record, $"is declared elsewhere. Nest a record '{inputName}' in '{symbol.Name}' for what it takes"))
                             .Concat(
-                                Misnamed(symbol, boundary, inputName)
+                                Misnamed(symbol, new BoundaryInputs(boundary, unions), inputName)
                                     .Select(record => ("takes", record, $"has another name than '{inputName}'. Rename it"))
                             ).Concat(
-                                Foreign(symbol, boundary, new BoundaryResults(boundary), context.Options)
-                                    .Select(record => ("returns", record, $"is declared elsewhere. Nest a record in '{symbol.Name}' for what it returns"))
+                                Foreign(symbol, new BoundaryResults(boundary, unions))
+                                    .Select(record => ("returns", record, $"is declared elsewhere. Nest a record in '{symbol.Name}' for what it returns{UnionHint(boundary)}"))
                             )
                     ).Distinct()
             )
@@ -45,43 +50,32 @@ public sealed class ForeignRecordRule() : RuleEnvelope(
         }
     }
 
-    private static IEnumerable<string> Foreign(
-        INamedTypeSymbol symbol,
-        INamedTypeSymbol boundary,
-        IEnumerable<ITypeSymbol> arguments,
-        AnalyzerOptions options
-    ) =>
-        arguments.SelectMany(argument => new NamedParts(argument))
-            .Where(part =>
-                new IsDataRecord(part, symbol.ContainingAssembly)
-                    .Holds()
-                && !SymbolEqualityComparer.Default.Equals(part.ContainingType?.OriginalDefinition, symbol)
-                && !IsOfDecorated(part, boundary, options)
-            ).Select(part => part.Name);
+    private static string UnionHint(INamedTypeSymbol boundary) =>
+        string.Concat(
+            boundary.TypeArguments
+                .Skip(boundary.Arity - 1)
+                .OfType<INamedTypeSymbol>()
+                .Where(result =>
+                    new IsUnion(result)
+                        .Holds()
+                ).Select(_ => ". In a union, the result is the first case")
+        );
 
-    private static IEnumerable<string> Misnamed(INamedTypeSymbol symbol, INamedTypeSymbol boundary, string inputName) =>
-        new BoundaryInputs(boundary)
-            .SelectMany(argument => new NamedParts(argument))
-            .Where(part =>
-                part.TypeKind != TypeKind.Enum
-                && part.Name != inputName
-                && SymbolEqualityComparer.Default.Equals(part.ContainingType?.OriginalDefinition, symbol)
-            ).Select(part => part.Name);
+    private static IEnumerable<string> Foreign(INamedTypeSymbol symbol, IEnumerable<INamedTypeSymbol> parts) =>
+        parts.Where(part =>
+            new IsDataRecord(part, symbol.ContainingAssembly)
+                .Holds()
+            && !IsNestedInLineage(part, symbol)
+        ).Select(part => part.Name);
 
-    private static bool IsOfDecorated(INamedTypeSymbol part, INamedTypeSymbol boundary, AnalyzerOptions options) =>
-        new[] { part.ContainingType }
-            .OfType<INamedTypeSymbol>()
-            .SelectMany(owner =>
-                new ListedBoundaries(
-                    owner,
-                    new AuthoredLocation(owner, options)
-                        .Value(),
-                    options
-                )
-            ).Any(other =>
-                new BoundaryInputs(other)
-                    .SequenceEqual(new BoundaryInputs(boundary), SymbolEqualityComparer.Default)
-                && new BoundaryResults(other)
-                    .SequenceEqual(new BoundaryResults(boundary), SymbolEqualityComparer.Default)
-            );
+    private static IEnumerable<string> Misnamed(INamedTypeSymbol symbol, IEnumerable<INamedTypeSymbol> parts, string inputName) =>
+        parts.Where(part =>
+            part.TypeKind != TypeKind.Enum
+            && part.Name != inputName
+            && SymbolEqualityComparer.Default.Equals(part.ContainingType?.OriginalDefinition, symbol)
+        ).Select(part => part.Name);
+
+    private static bool IsNestedInLineage(INamedTypeSymbol part, INamedTypeSymbol symbol) =>
+        new Lineage(symbol)
+            .Any(ancestor => SymbolEqualityComparer.Default.Equals(part.ContainingType?.OriginalDefinition, ancestor.OriginalDefinition));
 }

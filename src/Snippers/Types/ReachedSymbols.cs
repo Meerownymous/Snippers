@@ -10,6 +10,7 @@ namespace Snippers.Types;
 /// <summary>Everything that the given origins lead to, each once with the shortest path to it, such as Order.Customer.</summary>
 public sealed class ReachedSymbols(
     IEnumerable<ITypeSymbol> origins,
+    Func<ITypeSymbol, IEnumerable<INamedTypeSymbol>> symbolAsParts,
     Func<INamedTypeSymbol, IEnumerable<(string Step, ITypeSymbol Next)>> symbolAsSteps,
     CancellationToken token
 ) : IEnumerable<(INamedTypeSymbol Symbol, string Path)>
@@ -18,7 +19,7 @@ public sealed class ReachedSymbols(
     {
         var seen = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
         var pending = new Queue<(INamedTypeSymbol Symbol, string Path)>(
-            origins.SelectMany(origin => new NamedParts(origin))
+            origins.SelectMany(symbolAsParts)
                 .Select(part => (part, part.Name))
         );
         while (pending.Count > 0)
@@ -29,7 +30,7 @@ public sealed class ReachedSymbols(
             {
                 yield return (symbol.OriginalDefinition, path);
                 foreach (var (step, next) in symbolAsSteps(symbol.OriginalDefinition))
-                    foreach (var part in new NamedParts(next))
+                    foreach (var part in symbolAsParts(next))
                         pending.Enqueue((part, path + step));
             }
         }

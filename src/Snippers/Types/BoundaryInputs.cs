@@ -5,15 +5,16 @@ using Microsoft.CodeAnalysis;
 
 namespace Snippers.Types;
 
-/// <summary>What a boundary takes: every argument but the last, and the last one too if it is declared with <c>in</c>.</summary>
-public sealed class BoundaryInputs(INamedTypeSymbol boundary) : IEnumerable<ITypeSymbol>
+/// <summary>What a boundary takes: the argument before its result, or the last one if it has no result.</summary>
+public sealed class BoundaryInputs(INamedTypeSymbol boundary, IReadOnlyCollection<string> unions) : IEnumerable<INamedTypeSymbol>
 {
-    public IEnumerator<ITypeSymbol> GetEnumerator() =>
+    public IEnumerator<INamedTypeSymbol> GetEnumerator() =>
         boundary.TypeArguments
-            .Where((_, position) =>
-                position < boundary.Arity - 1
-                || boundary.TypeParameters[position].Variance == VarianceKind.In
-            ).GetEnumerator();
+            .Reverse()
+            .Skip(boundary.TypeParameters.Last().Variance == VarianceKind.In ? 0 : 1)
+            .Take(1)
+            .SelectMany(input => new CarriedParts(input, unions))
+            .GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }

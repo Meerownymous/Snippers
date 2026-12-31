@@ -17,6 +17,7 @@ public sealed class StoredCrossings(
     public IEnumerator<string> GetEnumerator() =>
         new ReachedSymbols(
             boundary.TypeArguments.SelectMany(WithCases),
+            written => new NamedParts(written),
             reached =>
                 declared.Contains(reached) && !pathByStored.ContainsKey(reached)
                     ? HandedOut(reached)

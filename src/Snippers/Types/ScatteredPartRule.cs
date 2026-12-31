@@ -20,18 +20,18 @@ public sealed class ScatteredPartRule() : RuleEnvelope(
     {
         if (context.Symbol is INamedTypeSymbol symbol)
         {
+            var place = new AuthoredLocation(symbol, context.Options)
+                .Value();
+            var unions = new ListedNames(context.Options, place, "snippers.union_types")
+                .ToArray();
             var contracts = new NestedContracts(
                 symbol,
-                new ShapedBoundaries(
-                    symbol,
-                    new AuthoredLocation(symbol, context.Options)
-                        .Value(),
-                    context.Options
-                )
+                new ShapedBoundaries(symbol, place, context.Options),
+                unions
             ).ToArray();
             foreach (var contract in contracts.Distinct<INamedTypeSymbol>(SymbolEqualityComparer.Default))
                 foreach (var (part, path) in
-                    Scattered(contract, context.CancellationToken)
+                    Scattered(contract, unions, context.CancellationToken)
                         .Where(scattered =>
                             !SymbolEqualityComparer.Default.Equals(scattered.Part.ContainingType, symbol)
                             || contracts.Contains(scattered.Part, SymbolEqualityComparer.Default)
@@ -50,10 +50,15 @@ public sealed class ScatteredPartRule() : RuleEnvelope(
         }
     }
 
-    private static IEnumerable<(INamedTypeSymbol Part, string Path)> Scattered(INamedTypeSymbol contract, CancellationToken token) =>
+    private static IEnumerable<(INamedTypeSymbol Part, string Path)> Scattered(
+        INamedTypeSymbol contract,
+        IReadOnlyCollection<string> unions,
+        CancellationToken token
+    ) =>
         new ReachedSymbols(
             new DeclaredSymbols(contract)
                 .Prepend(contract),
+            written => new CarriedParts(written, unions),
             reached =>
                 IsWithin(reached, contract)
                     ? new HandedOutValues(reached)

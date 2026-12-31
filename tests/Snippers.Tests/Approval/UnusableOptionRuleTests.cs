@@ -18,6 +18,8 @@ public sealed class UnusableOptionRuleTests
     [InlineData("snippers.boundary_interfaces = IUseCase", "'snippers.boundary_interfaces' does nothing alone. Say what is stored with 'snippers.storing_types', or name the input with 'snippers.input_name'.")]
     [InlineData("snippers.stored_types = Blueprint<>", "'Blueprint<>' in 'snippers.stored_types' is no name. Leave out the brackets.")]
     [InlineData("snippers.stored_types = blueprint", "'blueprint' in 'snippers.stored_types' is spelled 'Blueprint' in the code.")]
+    [InlineData("snippers.boundary_interfaces = IUseCase\nsnippers.input_name = Wish, Request", "'snippers.input_name' has more than one name. Keep one.")]
+    [InlineData("snippers.input_name = Wish", "'snippers.input_name' does nothing alone. Name the interface of a use case with 'snippers.boundary_interfaces'.")]
     public void Rule_ReportsAnOptionThatNothingCanUse(string editorConfig, string mistake) =>
         Assert.Equal(
             [$"{mistake} As long as the option is wrong, a rule may miss code that breaks it."],
@@ -42,6 +44,7 @@ public sealed class UnusableOptionRuleTests
     [InlineData("snippers.boundary_interfaces = IUseCase\nsnippers.storing_types = Blueprint\nsnippers.inner_namespaces = Shop.Entities\nsnippers.stored_namespaces = Shop.Data")]
     [InlineData("snippers.empty_types = Nothing\nsnippers.echoing_methods = Posts\nsnippers.interfaces_with_remarks = IOrders\nsnippers.interfaces_without_noun = IRule")]
     [InlineData("snippers.empty_types =")]
+    [InlineData("snippers.boundary_interfaces = IUseCase\nsnippers.input_name = Wish\nsnippers.union_types = Result")]
     [InlineData("snippers.stored_types = Stale, Storage.Commits.Stale")]
     [InlineData("other.boundary_interface = IUseCase")]
     public void Rule_PassesOptionsThatOtherProjectsNeed(string editorConfig) =>

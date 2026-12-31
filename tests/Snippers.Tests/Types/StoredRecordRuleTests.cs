@@ -696,6 +696,36 @@ public sealed class StoredRecordRuleTests
             )
         );
 
+    [Theory]
+    [InlineData("Host", "SNIP1032_StoredRecord")]
+    [InlineData("SensorFault", "")]
+    public void Rule_LooksIntoARefusal(string reason, string ids) =>
+        Assert.Equal(
+            ids,
+            string.Join(
+                ',',
+                new ReportedIds(
+                    new StoredRecordRule(),
+                    $$"""
+                    public interface IUseCase<TWish, TOutcome> { }
+                    public sealed class Blueprint<T> { }
+                    public sealed class OneOf<T0, T1, T2> { }
+                    public sealed record Success;
+                    public sealed record NotFound;
+                    public sealed record Refused<T>(T Reason);
+                    public sealed record SensorFault(string Text);
+                    public sealed record Host(string Name);
+                    public sealed class Shop { public object Stored() => new Blueprint<Host>(); }
+                    public sealed class Replacement : IUseCase<int, OneOf<Success, NotFound, Refused<{{reason}}>>> { }
+                    """,
+                    """
+                    snippers.boundary_interfaces = IUseCase
+                    snippers.storing_types = Blueprint
+                    """
+                )
+            )
+        );
+
     [Fact]
     public void Rule_FailsWithHarsh() =>
         Assert.Equal(

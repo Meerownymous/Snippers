@@ -30,6 +30,7 @@ public sealed class StoredSymbols(
         );
         return new ReachedSymbols(
             origins,
+            written => new NamedParts(written),
             symbol => IsStored(symbol, named) ? KeptValues(symbol) : Enumerable.Empty<(string, ITypeSymbol)>(),
             token
         ).Where(reached => IsStored(reached.Symbol, named))

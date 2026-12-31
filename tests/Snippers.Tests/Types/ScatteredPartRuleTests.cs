@@ -12,6 +12,7 @@ public sealed class ScatteredPartRuleTests
     [InlineData("""public sealed class Ordering : UseCaseEnvelope<Ordering.Wish, Ordering.Placed> { public sealed record Wish(int Id);public sealed record Placed(Placed.Line[] Lines) { public sealed record Line(Address Home); } }""", """'Placed' contains 'Address' in Line.Home, which is declared outside of it. Nest a record in 'Placed' with the values that this part needs.""")]
     [InlineData("""public sealed class Ordering : UseCaseEnvelope<Ordering.Wish, Ordering.Placed> { public sealed record Wish(int Id);public sealed record Placed(Wish Wish); }""", """'Placed' contains 'Wish' in Placed.Wish, which is declared outside of it. Nest a record in 'Placed' with the values that this part needs.""")]
     [InlineData("""public sealed class Ordering : UseCaseEnvelope<Ordering.Wish, int> { public sealed record Wish(Listed<Address> Homes); }""", """'Wish' contains 'Address' in Wish.Homes, which is declared outside of it. Nest a record in 'Wish' with the values that this part needs.""")]
+    [InlineData("""public sealed class Ordering : IUseCase<Ordering.Wish, Ordering.Placed> { public sealed record Wish(int Id); public sealed record Placed(OneOf<Address, SoldOut>[] Results); }public sealed record SoldOut(string Title); """, """'Placed' contains 'Address' in Placed.Results, which is declared outside of it. Nest a record in 'Placed' with the values that this part needs.""")]
     public void Rule_ReportsTheMistake(string snippet, string message) =>
         Assert.Equal(
             message,
@@ -27,6 +28,10 @@ public sealed class ScatteredPartRuleTests
                     public interface IUseCase<TWish, TOutcome> { }
                     public abstract class UseCaseEnvelope<TWish, TOutcome> : IUseCase<TWish, TOutcome> { }
                     public enum Mood { Glad }
+                    public interface ITelling<in TWish> { }
+                    public interface IActing<TActor, TWish, TOutcome> { }
+                    public sealed class Result<T0, T1> { }
+                    public sealed record Refused<T>(T Reason);
                     public sealed record NoSuchShop(string Name);
                     public sealed record Deleted;
                     public sealed record Listed<T>(T[] Items, Cursor Next);
@@ -35,8 +40,9 @@ public sealed class ScatteredPartRuleTests
                     {{snippet}}
                     """,
                     """
-                    snippers.boundary_interfaces = IUseCase
+                    snippers.boundary_interfaces = IUseCase, ITelling, IActing
                     snippers.input_name = Wish
+                    snippers.union_types = Result
                     """
                 ).Select(diagnostic => diagnostic.GetMessage())
             )
@@ -51,12 +57,27 @@ public sealed class ScatteredPartRuleTests
     [InlineData("""public sealed class Ordering : UseCaseEnvelope<Ordering.Wish, Deleted> { public sealed record Wish(int Id); }""")]
     [InlineData("""public sealed class Ordering : UseCaseEnvelope<Ordering.Wish, Listed<Ordering.Placed>> { public sealed record Wish(int Id);public sealed record Placed(int Id); }""")]
     [InlineData("""public sealed class Retrying<TWish, TOutcome> : IUseCase<TWish, TOutcome> { public sealed record Attempt(int Number); }""")]
-    [InlineData("""public sealed class Ordering : UseCaseEnvelope<Ordering.Wish, OneOf<Ordering.Placed, NoSuchShop>> { public sealed record Wish(int Id);public sealed record Placed(int Id); } public sealed class Audited : IUseCase<Ordering.Wish, OneOf<Ordering.Placed, Deleted>> { }""")]
+    [InlineData("""public sealed class Ordering : UseCaseEnvelope<Ordering.Wish, OneOf<Ordering.Placed, NoSuchShop>> { public sealed record Wish(int Id);public sealed record Placed(int Id); } public sealed class Audited(IUseCase<Ordering.Wish, OneOf<Ordering.Placed, NoSuchShop>> inner) : IUseCase<Ordering.Wish, OneOf<Ordering.Placed, Deleted>> { public object Inner() => inner; }""")]
     [InlineData("""public abstract class OrderingEnvelope : IUseCase<OrderingEnvelope.Wish, int> { public sealed record Wish(int Id); } public sealed class Ordering : OrderingEnvelope { }""")]
     [InlineData("""public sealed class Ordering<T> : IUseCase<Ordering<T>.Wish, Ordering<T>.Placed> { public sealed record Wish(T Id); public sealed record Placed(T Id); }""")]
     [InlineData("""public sealed class Ordering : UseCaseEnvelope<Ordering.Wish, Ordering.Placed> { public sealed record Wish(int Id);public sealed record Placed(Placed.Line[] Lines) { public sealed record Line(Line.Item Item1, Mood Mood) { public sealed record Item(int Id); } } }""")]
     [InlineData("""public sealed class Ordering : UseCaseEnvelope<Ordering.Wish, int> { public sealed record Wish(Listed<Mood> Moods, Guid Id, OneOf<int, string> Text, Deleted Mark); }""")]
     [InlineData("""public sealed class Ordering : UseCaseEnvelope<Ordering.Wish, int> { public sealed record Wish(int Id) { private Address Home { get; } = new(""); } }""")]
+    [InlineData("""public sealed class Ordering : IUseCase<Ordering.Wish, OneOf<Ordering.Placed, SoldOut>[]> { public sealed record Wish(int Id); public sealed record Placed(int Id); }public sealed record SoldOut(string Title); """)]
+    [InlineData("""public sealed class Ordering : IUseCase<Ordering.Wish, System.Collections.Generic.IAsyncEnumerable<OneOf<Ordering.Placed, SoldOut>>> { public sealed record Wish(int Id); public sealed record Placed(int Id); }public sealed record SoldOut(string Title); """)]
+    [InlineData("""public sealed class Ordering : IUseCase<Ordering.Wish, Ordering.Placed> { public sealed record Wish(int Id); public sealed record Placed(OneOf<Guid, SoldOut>[] Results); }public sealed record SoldOut(string Title); """)]
+    [InlineData("""public sealed class Ordering : IUseCase<Ordering.Wish, Result<Ordering.Placed, SoldOut>> { public sealed record Wish(int Id); public sealed record Placed(int Id); }public sealed record SoldOut(string Title); """)]
+    [InlineData("""public sealed class Ordering : IUseCase<Ordering.Wish, OneOf<Deleted, NoSuchShop, Refused<SensorFault>>> { public sealed record Wish(int Id); }public sealed record SensorFault(string Text);""")]
+    [InlineData("""public sealed class Ordering : IUseCase<Ordering.Speed, int> { public enum Speed { Fast } }""")]
+    [InlineData("""public sealed class Ordering : IUseCase<(Ordering.Speed, Ordering.Wish), int> { public sealed record Wish(int Id); public enum Speed { Fast } }""")]
+    [InlineData("""public abstract class Base<T> : IUseCase<Base<T>.Wish, T> { public sealed record Wish(int Id); } public sealed class Sub : Base<Sub.Row> { public sealed record Row(int Id); }""")]
+    [InlineData("""public abstract class Base<T> : IUseCase<Base<T>.Wish, T> { public sealed record Wish(int Id); } public sealed class Sub : Base<OneOf<Sub.Row, SoldOut>> { public sealed record Row(int Id); } public sealed record SoldOut(string Title); """)]
+    [InlineData("""public sealed class Ordering : IActing<Address, Ordering.Wish, Ordering.Placed> { public sealed record Wish(int Id); public sealed record Placed(int Id); }""")]
+    [InlineData("""public sealed class Ordering : ITelling<Ordering.Wish> { public sealed record Wish(int Id); }""")]
+    [InlineData("""public sealed class Ordering : IUseCase<Ordering.Wish, Ordering.Answer> { public sealed record Wish(int Id); public abstract record Answer { public sealed record Found(int Id) : Answer; } }""")]
+    [InlineData("""public sealed class Ordering : IUseCase<Ordering.Wish, Ordering.Placed> { public sealed record Wish(int Id); public sealed record Placed(int Id); } public sealed class Audited(Func<int, IUseCase<Ordering.Wish, Ordering.Placed>> inner) : IUseCase<Ordering.Wish, Ordering.Placed> { public object Inner() => inner; }""")]
+    [InlineData("""public sealed class Ordering : IUseCase<Ordering.Wish, OneOf<Ordering.Placed, NoSuchShop>> { public sealed record Wish(int Id); public sealed record Placed(int Id); } public sealed class Audited(Ordering inner) : IUseCase<Ordering.Wish, OneOf<Ordering.Placed, Deleted>> { public object Inner() => inner; }""")]
+    [InlineData("""public interface IPlacing : IUseCase<IPlacing.Wish, IPlacing.Placed> { public sealed record Wish(int Id); public sealed record Placed(int Id); } public sealed class Placing : IPlacing { }""")]
     public void Rule_PassesWhatFollowsTheForm(string snippet) =>
         Assert.Empty(
             new ReportedIds(
@@ -69,6 +90,10 @@ public sealed class ScatteredPartRuleTests
                 public interface IUseCase<TWish, TOutcome> { }
                 public abstract class UseCaseEnvelope<TWish, TOutcome> : IUseCase<TWish, TOutcome> { }
                 public enum Mood { Glad }
+                public interface ITelling<in TWish> { }
+                public interface IActing<TActor, TWish, TOutcome> { }
+                public sealed class Result<T0, T1> { }
+                public sealed record Refused<T>(T Reason);
                 public sealed record NoSuchShop(string Name);
                 public sealed record Deleted;
                 public sealed record Listed<T>(T[] Items, Cursor Next);
@@ -77,8 +102,9 @@ public sealed class ScatteredPartRuleTests
                 {{snippet}}
                 """,
                 """
-                snippers.boundary_interfaces = IUseCase
+                snippers.boundary_interfaces = IUseCase, ITelling, IActing
                 snippers.input_name = Wish
+                snippers.union_types = Result
                 """
             )
         );
@@ -100,6 +126,10 @@ public sealed class ScatteredPartRuleTests
                 public interface IUseCase<TWish, TOutcome> { }
                 public abstract class UseCaseEnvelope<TWish, TOutcome> : IUseCase<TWish, TOutcome> { }
                 public enum Mood { Glad }
+                public interface ITelling<in TWish> { }
+                public interface IActing<TActor, TWish, TOutcome> { }
+                public sealed class Result<T0, T1> { }
+                public sealed record Refused<T>(T Reason);
                 public sealed record NoSuchShop(string Name);
                 public sealed record Deleted;
                 public sealed record Listed<T>(T[] Items, Cursor Next);

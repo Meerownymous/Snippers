@@ -17,10 +17,20 @@ public sealed class OptionMistakes(string key, AnalyzerConfigOptions options, Co
             IsKnown()
                 ? new ListedNames(options, key)
                     .SelectMany(Mistakes)
+                    .Concat(
+                        Surplus()
+                    )
                 : new[] { $"No rule reads '{key}'." }
         ).GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    private IEnumerable<string> Surplus() =>
+        new ListedNames(options, key)
+            .Skip(1)
+            .Where(_ => key == "snippers.input_name")
+            .Take(1)
+            .Select(_ => $"'{key}' has more than one name. Keep one.");
 
     private IEnumerable<string> Mistakes(string name) =>
         key switch

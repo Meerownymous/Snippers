@@ -7,19 +7,22 @@ using Microsoft.CodeAnalysis;
 namespace Snippers.Types;
 
 /// <summary>The nested input and the nested result with which a class fills its boundaries, one each at most.</summary>
-public sealed class NestedContracts(INamedTypeSymbol symbol, IEnumerable<INamedTypeSymbol> boundaries) : IEnumerable<INamedTypeSymbol>
+public sealed class NestedContracts(
+    INamedTypeSymbol symbol,
+    IEnumerable<INamedTypeSymbol> boundaries,
+    IReadOnlyCollection<string> unions
+) : IEnumerable<INamedTypeSymbol>
 {
     public IEnumerator<INamedTypeSymbol> GetEnumerator() =>
-        First(boundary => new BoundaryInputs(boundary))
+        First(boundary => new BoundaryInputs(boundary, unions))
             .Concat(
-                First(boundary => new BoundaryResults(boundary))
+                First(boundary => new BoundaryResults(boundary, unions))
             ).GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    private IEnumerable<INamedTypeSymbol> First(Func<INamedTypeSymbol, IEnumerable<ITypeSymbol>> boundaryAsArguments) =>
-        boundaries.SelectMany(boundaryAsArguments)
-            .SelectMany(argument => new NamedParts(argument))
+    private IEnumerable<INamedTypeSymbol> First(Func<INamedTypeSymbol, IEnumerable<INamedTypeSymbol>> boundaryAsParts) =>
+        boundaries.SelectMany(boundaryAsParts)
             .Select(part => part.OriginalDefinition)
             .Where(part =>
                 part.TypeKind != TypeKind.Enum

@@ -44,3 +44,4 @@ compile. Name one of them more precisely, such as `DeliveryAddress`.
 
 - A class or an interface that isn't a record
 - What a record inherits from a base record
+- Every case of a union but the first
