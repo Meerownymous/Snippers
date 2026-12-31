@@ -13,6 +13,7 @@ public sealed class ScatteredPartRuleTests
     [InlineData("""public sealed class Ordering : UseCaseEnvelope<Ordering.Wish, Ordering.Placed> { public sealed record Wish(int Id);public sealed record Placed(Wish Wish); }""", """'Placed' contains 'Wish' in Placed.Wish, which is declared outside of it. Nest a record in 'Placed' with the values that this part needs.""")]
     [InlineData("""public sealed class Ordering : UseCaseEnvelope<Ordering.Wish, int> { public sealed record Wish(Listed<Address> Homes); }""", """'Wish' contains 'Address' in Wish.Homes, which is declared outside of it. Nest a record in 'Wish' with the values that this part needs.""")]
     [InlineData("""public sealed class Ordering : IUseCase<Ordering.Wish, Ordering.Placed> { public sealed record Wish(int Id); public sealed record Placed(OneOf<Address, SoldOut>[] Results); }public sealed record SoldOut(string Title); """, """'Placed' contains 'Address' in Placed.Results, which is declared outside of it. Nest a record in 'Placed' with the values that this part needs.""")]
+    [InlineData("""public sealed class Ordering : IUseCase<Ordering.Wish, Ordering.Wish> { public sealed record Wish(Address Home); }""", """'Wish' contains 'Address' in Wish.Home, which is declared outside of it. Nest a record in 'Wish' with the values that this part needs.""")]
     public void Rule_ReportsTheMistake(string snippet, string message) =>
         Assert.Equal(
             message,
