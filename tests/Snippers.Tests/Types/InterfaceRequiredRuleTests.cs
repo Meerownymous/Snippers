@@ -79,9 +79,7 @@ public sealed class InterfaceRequiredRuleTests
         """
     )]
     public void Rule_PassesAStructAndAClassOfOurBaseClassThatAreDisposableAlone(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new InterfaceRequiredRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new InterfaceRequiredRule(), snippet));
 
     [Fact]
     public void Rule_PassesADisposableClassWithInterface() =>
@@ -205,9 +203,7 @@ public sealed class InterfaceRequiredRuleTests
         """
     )]
     public void Rule_PassesAnAnalyzer(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new InterfaceRequiredRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new InterfaceRequiredRule(), snippet));
 
     [Fact]
     public void Rule_ReportsAClassWithAnotherBaseClassOfTheCompiler() =>
@@ -242,9 +238,7 @@ public sealed class InterfaceRequiredRuleTests
         """
     )]
     public void Rule_PassesAClassOfAnAbstractClassOfDotNet(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new InterfaceRequiredRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new InterfaceRequiredRule(), snippet));
 
     [Theory]
     [InlineData("Shop", "namespace Shop; public abstract class Converter { }", "Shop.Converter")]
@@ -344,9 +338,7 @@ public sealed class InterfaceRequiredRuleTests
     [InlineData("public readonly record struct Invoice(string Number, int Total);")]
     [InlineData("public sealed record Invoice { public required string Number { get; init; } }")]
     public void Rule_PassesARecordThatCarriesValues(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new InterfaceRequiredRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new InterfaceRequiredRule(), snippet));
 
     [Fact]
     public void Rule_PassesARecordWithGeneratedBehaviour() =>
@@ -394,9 +386,7 @@ public sealed class InterfaceRequiredRuleTests
     [InlineData("public sealed class InvoicesTests { public sealed class Paid { [Xunit.Fact] public void Invoice_IsNumbered() { } } }")]
     [InlineData("public sealed class InvoicesTests { public sealed class Paid { public sealed class Late { [Xunit.Fact] public void Invoice_IsNumbered() { } } } }")]
     public void Rule_PassesAClassThatNestsTestClasses(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new InterfaceRequiredRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new InterfaceRequiredRule(), snippet));
 
     [Theory]
     [InlineData("public sealed class InvoicedAttribute : System.Attribute { }")]
@@ -406,9 +396,7 @@ public sealed class InterfaceRequiredRuleTests
     [InlineData("public enum Payment { Open, Paid }")]
     [InlineData("public delegate int Total(int net);")]
     public void Rule_PassesWhatTheLanguageGivesNoInterface(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new InterfaceRequiredRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new InterfaceRequiredRule(), snippet));
 
     [Theory]
     [InlineData("System.Console.WriteLine();")]

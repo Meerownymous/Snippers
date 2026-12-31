@@ -37,9 +37,7 @@ public sealed class OneSentenceCommentRuleTests
     [InlineData("/// <remarks>A cart.<code>\n/// cart.Add(1); // One. Two. Three. a b c d e f g h i j k l m n o p q r s t u v w x y z\n/// </code></remarks>")]
     [InlineData("// A cart. It holds orders.")]
     public void Rule_PassesADocCommentOfOneShortSentence(string comment) =>
-        Assert.Empty(
-            new ReportedIds(new OneSentenceCommentRule(), $"{comment}\npublic class Cart {{ }}")
-        );
+        Assert.Empty(new ReportedIds(new OneSentenceCommentRule(), $"{comment}\npublic class Cart {{ }}"));
 
     [Theory]
     [InlineData("/// <summary>\n/// A cart.\n/// It holds orders.\n/// </summary>", 1)]

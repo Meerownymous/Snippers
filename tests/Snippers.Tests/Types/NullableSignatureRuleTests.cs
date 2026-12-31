@@ -44,9 +44,7 @@ public sealed class NullableSignatureRuleTests
     [InlineData("class Order : System.Collections.Generic.IComparer<string> { int System.Collections.Generic.IComparer<string>.Compare(string? x, string? y) => 0; }")]
     [InlineData("class Failure : System.Exception { public override string? StackTrace => \"\"; } class LateFailure : Failure { public override string? StackTrace => \"\"; }")]
     public void Rule_PassesWhatIsNoSignatureOfTheCode(string member) =>
-        Assert.Empty(
-            new ReportedIds(new NullableSignatureRule(), $"#nullable enable\npublic class Post {{ {member} }}")
-        );
+        Assert.Empty(new ReportedIds(new NullableSignatureRule(), $"#nullable enable\npublic class Post {{ {member} }}"));
 
     [Theory]
     [InlineData("record Draft(string? Title);")]
@@ -55,9 +53,7 @@ public sealed class NullableSignatureRuleTests
     [InlineData("record Draft { public string? Title { get; init; } }")]
     [InlineData("record Draft(string Title) { public Draft(string? title, int likes) : this($\"{title}{likes}\") { } }")]
     public void Rule_PassesTheValuesOfARecord(string declaration) =>
-        Assert.Empty(
-            new ReportedIds(new NullableSignatureRule(), $"#nullable enable\npublic {declaration}")
-        );
+        Assert.Empty(new ReportedIds(new NullableSignatureRule(), $"#nullable enable\npublic {declaration}"));
 
     [Fact]
     public void Rule_NamesWhatMayBeNull() =>

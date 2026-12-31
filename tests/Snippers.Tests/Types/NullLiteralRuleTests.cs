@@ -28,9 +28,7 @@ public sealed class NullLiteralRuleTests
     [InlineData("/// <summary>Never <see langword=\"null\"/>.</summary>\npublic class Post { }")]
     [InlineData("#nullable enable\npublic class Post { public string? Title(string? title) => title; }")]
     public void Rule_PassesWhatIsNoNullLiteral(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new NullLiteralRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new NullLiteralRule(), snippet));
 
     [Theory]
     [InlineData("bool Set(string name) => System.Environment.GetEnvironmentVariable(name) is not null;")]
@@ -50,9 +48,7 @@ public sealed class NullLiteralRuleTests
     [InlineData("[System.Obsolete(null)] void Clear() { }")]
     [InlineData("void Clear(System.Net.Http.HttpClient client) => client.BaseAddress = null;")]
     public void Rule_PassesTheNullThatMeetsAThirdPartyApiAtOnce(string member) =>
-        Assert.Empty(
-            new ReportedIds(new NullLiteralRule(), $"public class Post {{ {member} }}")
-        );
+        Assert.Empty(new ReportedIds(new NullLiteralRule(), $"public class Post {{ {member} }}"));
 
     [Theory]
     [InlineData("bool Unknown(string[] titles) => System.Linq.Enumerable.FirstOrDefault(titles) is null;")]

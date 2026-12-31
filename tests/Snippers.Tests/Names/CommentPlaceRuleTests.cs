@@ -33,9 +33,7 @@ public sealed class CommentPlaceRuleTests
     [InlineData("public enum Payment {\n/// <summary>Said.</summary>\nOpen }")]
     [InlineData("public class Orders {\n// Said.\nprivate int Count() => 1; }")]
     public void Rule_PassesTheRest(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new CommentPlaceRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new CommentPlaceRule(), snippet));
 
     [Fact]
     public void Rule_HasItsSeverityWithHarsh() =>

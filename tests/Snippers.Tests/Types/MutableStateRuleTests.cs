@@ -32,9 +32,7 @@ public sealed class MutableStateRuleTests
     [InlineData("public class Orders { private int Count { get; } }")]
     [InlineData("public enum Payment { Open }")]
     public void Rule_PassesTheRest(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new MutableStateRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new MutableStateRule(), snippet));
 
     [Fact]
     public void Rule_HasItsSeverityWithHarsh() =>

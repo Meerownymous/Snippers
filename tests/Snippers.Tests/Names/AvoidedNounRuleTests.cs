@@ -33,9 +33,7 @@ public sealed class AvoidedNounRuleTests
     [InlineData("public class Post { public void Handler() { } }")]
     [InlineData("public delegate void PostedEventHandler(object sender, int id);")]
     public void Rule_PassesWhatEndsInAnotherWord(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new AvoidedNounRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new AvoidedNounRule(), snippet));
 
     [Fact]
     public void Rule_FailsWithHarsh() =>

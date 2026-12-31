@@ -46,18 +46,14 @@ public sealed class UnapprovedExceptionRuleTests
     [InlineData("dotnet_analyzer_diagnostic.severity = error")]
     [InlineData("snippers.empty_types = Terms")]
     public void Rule_PassesAKeyThatLowersNothing(string line) =>
-        Assert.Empty(
-            new HarshReportedIds(new UnapprovedExceptionRule(), "public class Post { }", line)
-        );
+        Assert.Empty(new HarshReportedIds(new UnapprovedExceptionRule(), "public class Post { }", line));
 
     [Theory]
     [InlineData("#pragma warning disable CS0168\npublic class Post { }")]
     [InlineData("#pragma warning restore SNIP1016_NullLiteral\npublic class Post { }")]
     [InlineData("[System.Diagnostics.CodeAnalysis.SuppressMessage(\"Usage\", \"CA1801\")]\npublic class Post { }")]
     public void Rule_PassesWhatSwitchesOffNoRule(string snippet) =>
-        Assert.Empty(
-            new HarshReportedIds(new UnapprovedExceptionRule(), snippet)
-        );
+        Assert.Empty(new HarshReportedIds(new UnapprovedExceptionRule(), snippet));
 
     [Fact]
     public void Rule_IsSilentWithTolerant() =>

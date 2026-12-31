@@ -40,9 +40,7 @@ public sealed class InheritanceRuleTests
     [InlineData("public enum Letter { Lost }")]
     [InlineData("public delegate void Letter();")]
     public void Rule_PassesWhatHasNoBaseClassOfTheCode(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new InheritanceRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new InheritanceRule(), snippet));
 
     [Fact]
     public void Rule_LeavesAnEnvelopeWithABaseClassToTheEnvelopeNameRule() =>

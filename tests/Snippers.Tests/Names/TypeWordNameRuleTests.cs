@@ -40,9 +40,7 @@ public sealed class TypeWordNameRuleTests
     [InlineData("public interface IPlan { } public class Plan : System.Attribute { public override object TypeId => 1; }")]
     [InlineData("public class Plan { public System.Type Draw() => typeof(int).DeclaringType!; }")]
     public void Rule_PassesANameOfTheThing(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new TypeWordNameRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new TypeWordNameRule(), snippet));
 
     [Theory]
     [InlineData("public abstract class Plan { public abstract void Draw(string type); } public class FilePlan : Plan { public override void Draw(string type) { } }")]
@@ -53,9 +51,7 @@ public sealed class TypeWordNameRuleTests
     [InlineData("public partial class Plan { public partial void DrawType(); public partial void DrawType() { } }")]
     [InlineData("public partial class TypePlan { } public partial class TypePlan { }")]
     public void Rule_ReportsAnImposedNameOnlyWhereItWasChosen(string snippet) =>
-        Assert.Single(
-            new ReportedIds(new TypeWordNameRule(), snippet)
-        );
+        Assert.Single(new ReportedIds(new TypeWordNameRule(), snippet));
 
     [Fact]
     public void Rule_ReportsAnAuthoredPartBehindAGeneratedOne() =>

@@ -27,26 +27,20 @@ public sealed class ClassArgumentRuleTests
     [InlineData("public sealed class Posts { public System.Collections.Generic.List<string> All() => new(); }")]
     [InlineData("public sealed class Posts<T> where T : class { public System.Collections.Generic.List<T> All() => new(); }")]
     public void Rule_PassesWhatIsNoClassOfTheCode(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new ClassArgumentRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new ClassArgumentRule(), snippet));
 
     [Theory]
     [InlineData("public sealed class Price : System.IEquatable<Price> { public bool Equals(Price other) => true; }")]
     [InlineData("public sealed class Price : System.IEquatable<Price> { bool System.IEquatable<Price>.Equals(Price other) => true; }")]
     [InlineData("public sealed class Price<T> : System.IComparable<Price<T>> { public int CompareTo(Price<T> other) => 0; }")]
     public void Rule_PassesAClassThatNamesItselfInItsContract(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new ClassArgumentRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new ClassArgumentRule(), snippet));
 
     [Theory]
     [InlineData("public sealed class PaymentDeclinedException : System.Exception { } public sealed class Payments { public object All() => Xunit.Record.Exception(() => Xunit.Assert.Throws<PaymentDeclinedException>(() => { })); }")]
     [InlineData("public sealed class DraftAttribute : System.Attribute { } public sealed class Posts { public object Mark(System.Reflection.MemberInfo post) => System.Reflection.CustomAttributeExtensions.GetCustomAttribute<DraftAttribute>(post); }")]
     public void Rule_PassesAnExceptionAndAnAttribute(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new ClassArgumentRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new ClassArgumentRule(), snippet));
 
     [Theory]
     [InlineData("public sealed record NoTerms<TQuery>;", "NoTerms<RamPost>")]

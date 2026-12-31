@@ -23,11 +23,7 @@ public sealed class CartTests
 {
     [Fact]
     public void Total_AddsUpItsItems() =>
-        Assert.Equal(
-            7,
-            new GivenCart()
-                .Total()
-        );
+        Assert.Equal(7, new GivenCart().Total());
 }
 ```
 

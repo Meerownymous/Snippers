@@ -45,9 +45,7 @@ public sealed class UnusableOptionRuleTests
     [InlineData("snippers.stored_types = Stale, Storage.Commits.Stale")]
     [InlineData("other.boundary_interface = IUseCase")]
     public void Rule_PassesOptionsThatOtherProjectsNeed(string editorConfig) =>
-        Assert.Empty(
-            new ReportedIds(new UnusableOptionRule(), "public sealed class Page { }", editorConfig)
-        );
+        Assert.Empty(new ReportedIds(new UnusableOptionRule(), "public sealed class Page { }", editorConfig));
 
     [Theory]
     [InlineData("public abstract class UseCaseEnvelope<TWish, TOutcome>(IUseCase<TWish, TOutcome> inner) : IUseCase<TWish, TOutcome> { public object Inner() => inner; }", "")]

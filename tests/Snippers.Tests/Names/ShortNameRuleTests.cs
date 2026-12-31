@@ -37,9 +37,7 @@ public sealed class ShortNameRuleTests
     [InlineData("public class Shop { [Xunit.Fact] public void Draw_ReportsTheLatestOrders_OfEveryCustomer() { } }")]
     [InlineData("public class Shop { [Xunit.Theory, Xunit.InlineData(1)] public void Draw_ReportsTheLatestOrders_OfEveryCustomer(int orders) { } }")]
     public void Rule_PassesANameOfFourWordsAtMost(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new ShortNameRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new ShortNameRule(), snippet));
 
     [Theory]
     [InlineData("public abstract class Shop { public abstract void DrawLatestOrdersByCustomer(); } public class PostgresShop : Shop { public override void DrawLatestOrdersByCustomer() { } }")]
@@ -48,9 +46,7 @@ public sealed class ShortNameRuleTests
     [InlineData("public interface IShop { event System.Action OrderOfPayingCustomerDrawn; } public class PostgresShop : IShop { public event System.Action OrderOfPayingCustomerDrawn { add { } remove { } } }")]
     [InlineData("public partial class PostgresInvoicesByCustomerQuery { } public partial class PostgresInvoicesByCustomerQuery { }")]
     public void Rule_ReportsAnImposedNameOnlyWhereItWasChosen(string snippet) =>
-        Assert.Single(
-            new ReportedIds(new ShortNameRule(), snippet)
-        );
+        Assert.Single(new ReportedIds(new ShortNameRule(), snippet));
 
     [Fact]
     public void Rule_NamesTheKindAndTheNumberOfWords() =>

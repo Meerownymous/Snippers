@@ -26,9 +26,7 @@ public sealed class SingleAwaitRuleTests
     [InlineData("using System; using System.Threading.Tasks; public class Orders { private Task<int> Next(int number) => Task.FromResult(number); public async Task<int> Sum() => await Task.Run(async () => await Next(1)); }")]
     [InlineData("using System; using System.Threading.Tasks; public class Orders { private Task<int> Next(int number) => Task.FromResult(number); public async Task Sum() { int first = await Next(1), second = await Next(2); } }")]
     public void Rule_PassesTheRest(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new SingleAwaitRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new SingleAwaitRule(), snippet));
 
     [Fact]
     public void Rule_FailsWithHarsh() =>

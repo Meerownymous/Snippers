@@ -40,9 +40,7 @@ public sealed class SingleReturnRuleTests
     [InlineData("public class Discount { public void Show(int total) { if (total < 0) return; System.Console.Write(total); } }")]
     [InlineData("public class Discount { public int Rate { get { return 1; } set { return; } } }")]
     public void Rule_PassesOneReturnInEachFunction(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new SingleReturnRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new SingleReturnRule(), snippet));
 
     [Theory]
     [InlineData("if (args.Length > 0) return 1; return 0;", "SNIP3001_SingleReturn")]

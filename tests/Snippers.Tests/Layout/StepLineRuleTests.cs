@@ -180,6 +180,46 @@ public sealed class StepLineRuleTests
             )
         );
 
+    [Theory]
+    [InlineData("public string Text(object known) => new object().ToString();")]
+    [InlineData("public bool Same(object known) => known.Equals(new object().ToString());")]
+    [InlineData("public async Task Pause() => await new Pauses().Next();")]
+    public void Rule_PassesABareCallOnANewObjectWithoutArguments(string member) =>
+        Assert.Empty(
+            new ReportedIds(
+                new StepLineRule(),
+                $$"""
+                using System.Threading.Tasks;
+
+                public class Pauses
+                {
+                    public Task Next() => Task.CompletedTask;
+
+                    {{member}}
+                }
+                """
+            )
+        );
+
+    [Theory]
+    [InlineData("new object().ToString().Trim();")]
+    [InlineData("new object().ToString().Trim().Trim();")]
+    [InlineData("new string('a', 1).Trim();")]
+    [InlineData("new System.Text.StringBuilder().Append(1).ToString();")]
+    public void Rule_ReportsAFurtherCallOnTheLineOfANewObject(string body) =>
+        Assert.NotEmpty(
+            new ReportedIds(
+                new StepLineRule(),
+                $$"""
+                public class Labels
+                {
+                    public string Text() =>
+                        {{body}}
+                }
+                """
+            )
+        );
+
     [Fact]
     public void Rule_PassesOneCallBehindItsReceiver() =>
         Assert.Empty(

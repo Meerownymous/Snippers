@@ -153,9 +153,7 @@ public sealed class MemberDocumentationRuleTests
     [InlineData("public interface IPosts : System.IDisposable { void System.IDisposable.Dispose() { } }")]
     [InlineData("public sealed class PostTests { [Xunit.Fact] public void Counts() { } }")]
     public void Rule_PassesEveryOtherMember(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new MemberDocumentationRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new MemberDocumentationRule(), snippet));
 
     [Fact]
     public void Rule_FailsWithHarsh() =>

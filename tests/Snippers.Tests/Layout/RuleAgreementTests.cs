@@ -16,9 +16,38 @@ public sealed class RuleAgreementTests
         """
         public async Task<Order[]> Overdue() => await
             orders
+                .Matching(new IsOverdue(clock.Today()))
+                .ToListAsync();
+        """
+    )]
+    [InlineData(
+        """
+        public async Task<Order[]> Overdue() => await
+            orders
                 .Matching(
                     new IsOverdue(clock.Today())
                 ).ToListAsync();
+        """,
+        "SNIP2007_NeedlessBreak"
+    )]
+    [InlineData(
+        """
+        public async Task Pause() => await new Pauses().Next();
+        """
+    )]
+    [InlineData(
+        """
+        public async Task Pause() => await
+            new Pauses()
+                .Next();
+        """,
+        "SNIP2007_NeedlessBreak"
+    )]
+    [InlineData(
+        """
+        public string Label() =>
+            new Label().Text()
+                .Trim();
         """
     )]
     [InlineData(

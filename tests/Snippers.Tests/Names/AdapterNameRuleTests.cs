@@ -26,9 +26,7 @@ public sealed class AdapterNameRuleTests
     [InlineData("public static class AsReport { }")]
     [InlineData("public struct AsReport { }")]
     public void Rule_PassesTheRest(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new AdapterNameRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new AdapterNameRule(), snippet));
 
     [Fact]
     public void Rule_HasItsSeverityWithHarsh() =>

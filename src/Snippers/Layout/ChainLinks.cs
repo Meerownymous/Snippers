@@ -40,12 +40,18 @@ public sealed class ChainLinks(ExpressionSyntax end) : IEnumerable<ChainLink>
             {
                 yield return (sign, parts[0], called &&
                 new IsCalled(part)
-                    .Holds()
+                    .Holds() &&
+                !EndsBareCall(part)
                 );
                 called |= new IsCalled(part)
                     .Holds();
             }
     }
+
+    private static bool EndsBareCall(ExpressionSyntax part) =>
+        part.Parent is ExpressionSyntax call &&
+        new IsBareCall(call)
+            .Holds();
 
     private static IEnumerable<SyntaxToken> LeadingSigns(ExpressionSyntax part) =>
         part switch

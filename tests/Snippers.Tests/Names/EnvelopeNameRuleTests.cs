@@ -80,9 +80,7 @@ public sealed class EnvelopeNameRuleTests
     [InlineData("public interface IEnvelope { string Address(); }")]
     [InlineData("public abstract class OrderRows { }")]
     public void Rule_PassesWhatIsNoEnvelopeOfCode(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new EnvelopeNameRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new EnvelopeNameRule(), snippet));
 
     [Fact]
     public void Rule_LeavesAnInterfaceThatNobodyDeclaresToTheCompiler() =>

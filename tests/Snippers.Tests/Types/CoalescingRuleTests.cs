@@ -24,9 +24,7 @@ public sealed class CoalescingRuleTests
     [InlineData("int? Length(string post) => post?.Length;")]
     [InlineData("string Text() => \"??\";")]
     public void Rule_PassesCodeWithoutCoalescing(string member) =>
-        Assert.Empty(
-            new ReportedIds(new CoalescingRule(), $"class Posts {{ {member} }}")
-        );
+        Assert.Empty(new ReportedIds(new CoalescingRule(), $"class Posts {{ {member} }}"));
 
     [Fact]
     public void Rule_FailsWithHarsh() =>

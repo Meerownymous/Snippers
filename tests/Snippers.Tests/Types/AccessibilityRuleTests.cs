@@ -43,9 +43,7 @@ public sealed class AccessibilityRuleTests
     [InlineData("public abstract class Order(string number) { public string Number() => number; }")]
     [InlineData("public abstract record Order(string Number);")]
     public void Rule_PassesThePrimaryConstructorOfAnAbstractClass(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new AccessibilityRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new AccessibilityRule(), snippet));
 
     [Fact]
     public void Rule_PassesPublicAndPrivate() =>
@@ -91,9 +89,7 @@ public sealed class AccessibilityRuleTests
 
     [Fact]
     public void Rule_PassesAFinalizer() =>
-        Assert.Empty(
-            new ReportedIds(new AccessibilityRule(), "public sealed class OrderFile { ~OrderFile() { } }")
-        );
+        Assert.Empty(new ReportedIds(new AccessibilityRule(), "public sealed class OrderFile { ~OrderFile() { } }"));
 
     [Fact]
     public void Rule_PassesTheClassOfTopLevelStatements() =>

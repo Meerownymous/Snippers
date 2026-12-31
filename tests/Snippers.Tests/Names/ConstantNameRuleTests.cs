@@ -28,25 +28,19 @@ public sealed class ConstantNameRuleTests
     [InlineData("public int X => 4;")]
     [InlineData("private int _1 = 4;")]
     public void Rule_PassesAConstantInCapitals_AndAnotherMemberInSmallLetters(string member) =>
-        Assert.Empty(
-            new ReportedIds(new ConstantNameRule(), $$"""public class Log { {{member}} }""")
-        );
+        Assert.Empty(new ReportedIds(new ConstantNameRule(), $$"""public class Log { {{member}} }"""));
 
     [Theory]
     [InlineData("public enum Size { SMALL, Large }")]
     [InlineData("public record Point(int X, int Y);")]
     public void Rule_PassesAnEnumerationAndARecordOfSingleLetters(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new ConstantNameRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new ConstantNameRule(), snippet));
 
     [Theory]
     [InlineData("public abstract class Log { public abstract string SQL(); } public class FileLog : Log { public override string SQL() => \"\"; }")]
     [InlineData("public interface ILog { string SQL(); } public class FileLog : ILog { public string SQL() => \"\"; }")]
     public void Rule_ReportsAnImposedNameOnlyWhereItWasChosen(string snippet) =>
-        Assert.Single(
-            new ReportedIds(new ConstantNameRule(), snippet)
-        );
+        Assert.Single(new ReportedIds(new ConstantNameRule(), snippet));
 
     [Theory]
     [InlineData("private const int MaxBytes = 4;", "'MaxBytes' is a const. Write it in capitals, such as MAX_BODY_BYTES.")]

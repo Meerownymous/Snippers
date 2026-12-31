@@ -48,9 +48,7 @@ public sealed class TestClassRuleTests
     [InlineData("public sealed class PersonTests : System.IDisposable { [Xunit.Fact] public void Greets() { } void System.IDisposable.Dispose() { } }")]
     [InlineData("public sealed class Person { private const int AGE_YEARS = 36; private int age; private void Greet() { } private sealed record Wish(int Id); }")]
     public void Rule_PassesATestClassThatHoldsTests_AndAnyOtherClass(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new TestClassRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new TestClassRule(), snippet));
 
     [Fact]
     public void Rule_PassesTheGeneratedPartOfATestClass() =>

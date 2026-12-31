@@ -73,7 +73,46 @@ public sealed class NeedlessBreakRuleTests
         }
         """
     )]
-    public void Rule_ReportsOnePlainValueOnALineOfItsOwn(string member) =>
+    [InlineData(
+        """
+        public void Show() =>
+            posts.Concat(
+                new WrittenPosts([draft])
+            ).Concat(new OpenedPosts(draft));
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                new Invoice(order, 1)
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            posts.Any(
+                post => known.Contains(post)
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            new Order()
+                .Close();
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            new Cached(
+                new Posts(folder)
+            ).All();
+        """
+    )]
+    public void Rule_ReportsOneValueOnALineOfItsOwn(string member) =>
         Assert.Equal(
             ["SNIP2007_NeedlessBreak"],
             new ReportedIds(
@@ -136,6 +175,70 @@ public sealed class NeedlessBreakRuleTests
         public void Show() =>
             Print(
                 left && right
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                new Cached(new Posts(folder))
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                new Invoice(order) { Total = 1 }
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            posts.Select(
+                post => texts.Of(names.Of(post))
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            new Order(id)
+                .Close();
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            new Order()
+                .Close(id);
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            new Order() // the open one
+                .Close();
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                new Invoice(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb, cccccccccccccccccccccccccc)
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                new Invoice(
+                    order,
+                    payment
+                )
             );
         """
     )]

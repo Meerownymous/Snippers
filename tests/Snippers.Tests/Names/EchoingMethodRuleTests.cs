@@ -23,9 +23,7 @@ public sealed class EchoingMethodRuleTests
     [InlineData("public interface IInvoices { } public interface ICustomer { IInvoices Invoices(); }")]
     [InlineData("public interface IPosts { } public interface IArchive { IPosts Posts(string directory); }")]
     public void Rule_PassesAMethodThatNamesTheChangeOrWhatItHandsOut(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new EchoingMethodRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new EchoingMethodRule(), snippet));
 
     [Theory]
     [InlineData("snippers.echoing_methods = Posts, Orders", "")]
