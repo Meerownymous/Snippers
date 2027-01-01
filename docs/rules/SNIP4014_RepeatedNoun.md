@@ -16,14 +16,14 @@ public sealed class CachedPosts(IPosts inner) : IPosts
 }
 
 // Breaks the rule
-public static class CachedPostsSmarts
+public static partial class CachedPostsSmarts
 {
     public static IPosts CachedPosts(this IPosts posts) =>
         new CachedPosts(posts);
 }
 
 // Follows it
-public static class CachedPostsSmarts
+public static partial class CachedPostsSmarts
 {
     public static IPosts Cached(this IPosts posts) =>
         new CachedPosts(posts);
