@@ -49,8 +49,10 @@ Show(new Cached(new Posts(db)));
 ```
 
 [SNIP2007_NeedlessBreak](SNIP2007_NeedlessBreak.md) reports a break around it. The only item of a collection expression
-may stay too: `[Math.Abs(total)]`. If the step takes another call with
-arguments, or if another call follows it in its chain, the argument begins a new line:
+may stay too: `[Math.Abs(total)]`.
+
+If the step takes another call with arguments, or if another call follows it in its chain, the argument begins a new
+line:
 
 ```csharp
 Show(
