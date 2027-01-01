@@ -17,7 +17,8 @@ public sealed class InstantiatingSmartRule() : RuleEnvelope(
 {
     private static void Report(OperationBlockAnalysisContext context, DiagnosticDescriptor descriptor)
     {
-        var name = AuthoredName(context.OwningSymbol);
+        var name = new AuthoredName(context.OwningSymbol)
+            .Value();
         if (
             IsExtension(context.OwningSymbol) &&
             context.OperationBlocks
@@ -63,7 +64,4 @@ public sealed class InstantiatingSmartRule() : RuleEnvelope(
             .Holds() &&
         new IsNamesake(made.Name, name)
             .Holds();
-
-    private static string AuthoredName(ISymbol member) =>
-        member is IMethodSymbol { AssociatedSymbol: { } property } ? property.Name : member.Name;
 }

@@ -14,7 +14,7 @@ only makes a new object:
 
 ```csharp
 // Breaks the rule
-public static class PostSmarts
+public static partial class PostSmarts
 {
     public static IPosts Trimmed(this IPosts posts) =>
         new AsPosts(id => posts.Post(id).Trim());
@@ -28,7 +28,7 @@ public sealed class TrimmedPosts(IPosts inner) : IPosts
             .Trim();
 }
 
-public static class TrimmedPostSmarts
+public static partial class TrimmedPostSmarts
 {
     public static IPosts Trimmed(this IPosts posts) =>
         new TrimmedPosts(posts);
@@ -77,7 +77,7 @@ public sealed class AsStep(Func<string, string> textAsText) : IStep
     public string Taken(string text) => textAsText(text);
 }
 
-public static class StepSmarts
+public static partial class StepSmarts
 {
     public static IChain Step(
         this IChain chain, Func<string, string> textAsText
@@ -113,7 +113,7 @@ public sealed class GivenPosts(params string[] titles) : IPosts
     public string[] Titles() => titles;
 }
 
-public static class GivenPostsSmarts
+public static partial class GivenPostsSmarts
 {
     public static GivenPosts About(
         this GivenPosts posts, string topic
