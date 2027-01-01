@@ -108,6 +108,126 @@ public sealed class StepLineRuleTests
         );
 
     [Fact]
+    public void Rule_PassesATextOnTheLineOfItsCall() =>
+        Assert.Empty(
+            new ReportedIds(
+                new StepLineRule(),
+                """
+                using System;
+
+                public class Likes
+                {
+                    public string Text(int likes) =>
+                        string.Concat("likes: ",
+                            Math.Abs(likes)
+                        );
+                }
+                """
+            )
+        );
+
+    [Fact]
+    public void Rule_PassesThePathOfARouteBesideItsVerb() =>
+        Assert.Empty(
+            new ReportedIds(
+                new StepLineRule(),
+                """
+                public sealed record Value(string Name);
+                public sealed class Search(string[] todos) { public Search Taking(Value value) => this; }
+                public sealed class Get(string path, Search search);
+
+                public class Routes
+                {
+                    public Get Todos(string[] todos) =>
+                        new Get("/todos/{id}",
+                            new Search(todos)
+                                .Taking(new Value("id"))
+                        );
+                }
+                """
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsAnInterpolatedTextOnTheLineOfItsCall() =>
+        Assert.Equal(
+            ["SNIP2005_StepLine"],
+            new ReportedIds(
+                new StepLineRule(),
+                """
+                using System;
+
+                public class Likes
+                {
+                    public string Text(string label, int likes) =>
+                        string.Concat($"{label}: ",
+                            Math.Abs(likes)
+                        );
+                }
+                """
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsANameOnTheLineOfItsCall() =>
+        Assert.Equal(
+            ["SNIP2005_StepLine"],
+            new ReportedIds(
+                new StepLineRule(),
+                """
+                using System;
+
+                public class Likes
+                {
+                    public string Text(string label, int likes) =>
+                        string.Concat(label,
+                            Math.Abs(likes)
+                        );
+                }
+                """
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsAStepBesideATextOnTheLineOfItsCall() =>
+        Assert.Equal(
+            ["SNIP2005_StepLine"],
+            new ReportedIds(
+                new StepLineRule(),
+                """
+                using System;
+
+                public class Likes
+                {
+                    public string Text(int likes) =>
+                        string.Concat("likes: ", Math.Abs(likes));
+                }
+                """
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsATextBehindTheFirstArgument() =>
+        Assert.Equal(
+            ["SNIP2005_StepLine"],
+            new ReportedIds(
+                new StepLineRule(),
+                """
+                using System;
+
+                public class Likes
+                {
+                    public string Text(int likes) =>
+                        string.Concat(
+                            likes, " likes",
+                            Math.Abs(likes)
+                        );
+                }
+                """
+            )
+        );
+
+    [Fact]
     public void Rule_ReportsACrowdedBodyBesideItsArrow() =>
         Assert.Equal(
             ["SNIP2005_StepLine"],

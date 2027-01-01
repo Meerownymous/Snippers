@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
@@ -54,7 +55,7 @@ public sealed class StepLineRule() : RuleEnvelope(
         private static IEnumerable<SyntaxToken> LineStarts(SyntaxNode node) =>
             node switch
             {
-                ArgumentListSyntax list => ItemStarts(list.Arguments),
+                ArgumentListSyntax list => ArgumentStarts(list.Arguments),
                 CollectionExpressionSyntax collection => ItemStarts(collection.Elements),
                 LambdaExpressionSyntax { ExpressionBody: { } body } => BodyStarts(body),
                 ArrowExpressionClauseSyntax arrow => BodyStarts(arrow.Expression),
@@ -63,6 +64,17 @@ public sealed class StepLineRule() : RuleEnvelope(
                 ExpressionSyntax end => LaterCallSigns(end),
                 _ => []
             };
+
+        private static IEnumerable<SyntaxToken> ArgumentStarts(IReadOnlyList<ArgumentSyntax> arguments) =>
+            ItemStarts(arguments)
+                .Skip(
+                    BeginsWithText(arguments) ? 1 : 0
+                );
+
+        private static bool BeginsWithText(IReadOnlyList<ArgumentSyntax> arguments) =>
+            arguments.Count > 1 &&
+            arguments[0].Expression is LiteralExpressionSyntax text &&
+            text.Token.IsKind(SyntaxKind.StringLiteralToken);
 
         private static IEnumerable<SyntaxToken> ItemStarts(IReadOnlyList<SyntaxNode> items) =>
             items.Any(item =>

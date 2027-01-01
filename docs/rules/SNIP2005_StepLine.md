@@ -38,6 +38,19 @@ foreach (var post in
     Show(post);
 ```
 
+## A text at the start of a call
+
+A text that a call begins with may stay on the line of the call, if more arguments follow. We can then read the verb and
+the path of a route at one glance:
+
+```csharp
+new Post("/orders",
+    new OrderAnswer(orders.Placed(order))
+);
+```
+
+An interpolated or a raw string begins a new line, as any other argument does.
+
 ## One step as the only argument
 
 If there is only one argument, and it is one step on values, it stays on the line of its call:
