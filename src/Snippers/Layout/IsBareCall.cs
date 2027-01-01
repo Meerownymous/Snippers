@@ -9,7 +9,7 @@ public sealed class IsBareCall(ExpressionSyntax expression) : FactEnvelope(() =>
         ArgumentList.Arguments.Count: 0,
         Expression: MemberAccessExpressionSyntax
         {
-            Expression: ObjectCreationExpressionSyntax { ArgumentList.Arguments.Count: 0, Initializer: null }
+            Expression: BaseObjectCreationExpressionSyntax { ArgumentList.Arguments.Count: 0, Initializer: null }
         }
     }
 );

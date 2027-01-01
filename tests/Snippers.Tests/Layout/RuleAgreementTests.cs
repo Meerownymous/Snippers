@@ -52,6 +52,43 @@ public sealed class RuleAgreementTests
     )]
     [InlineData(
         """
+        public void Show() =>
+            new VerifiedRamMemory()
+                .NewBranch()
+                .Recall();
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            new VerifiedRamMemory().NewBranch()
+                .Recall();
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(new Invoice(order, 1)
+            );
+        """,
+        "SNIP2007_NeedlessBreak"
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(new(order, 1)
+            );
+        """,
+        "SNIP2007_NeedlessBreak"
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(new(order, 1));
+        """
+    )]
+    [InlineData(
+        """
         public IPosts Composed() =>
             new CachedPosts(                  // answers again with what it read before
                 new SpamCheckingPosts(        // throws at a post that reads as spam

@@ -46,7 +46,7 @@ public sealed class NeedlessBreakRule() : RuleEnvelope(
                 BrokenOpening(list.LessThanToken, names[0], list.GreaterThanToken),
             InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax access } call =>
                 BrokenCall(call, access.OperatorToken),
-            ArgumentListSyntax { Arguments: { Count: 1 } values } list when IsPlain(values[0].Expression) || IsShortValue(list, values[0]) =>
+            ArgumentListSyntax { Arguments: { Count: 1 } values } list when IsPlain(values[0].Expression) || IsOneStep(values[0]) =>
                 BrokenOpening(list.OpenParenToken, values[0], list.CloseParenToken),
             ParenthesizedExpressionSyntax group when IsPlain(group.Expression) =>
                 BrokenOpening(group.OpenParenToken, group.Expression, group.CloseParenToken),
@@ -58,8 +58,6 @@ public sealed class NeedlessBreakRule() : RuleEnvelope(
         };
 
     private static IEnumerable<SyntaxToken> BrokenOpening(SyntaxToken opening, SyntaxNode value, SyntaxToken closing) =>
-        new BeginsLine(value.GetFirstToken())
-            .Holds() &&
         new BeginsLine(closing)
             .Holds() &&
         !SpansLines(value) &&
@@ -69,28 +67,49 @@ public sealed class NeedlessBreakRule() : RuleEnvelope(
                 .Concat(value.GetTrailingTrivia())
                 .Concat(closing.LeadingTrivia)
         ) &&
-        !IsLongText(opening, value)
+        !IsLong(opening, value.Span.Length + closing.Span.Length + LengthBehind(closing))
             ? [opening]
             : [];
 
     private static IEnumerable<SyntaxToken> BrokenCall(InvocationExpressionSyntax call, SyntaxToken sign) =>
         new IsBareCall(call)
             .Holds() &&
+        !GoesOn(call) &&
         new BeginsLine(sign)
             .Holds() &&
         !HoldsRemark(
             sign.GetPreviousToken()
                 .TrailingTrivia
                 .Concat(sign.LeadingTrivia)
+        ) &&
+        !IsLong(
+            sign.GetPreviousToken(),
+            call.Span.End - sign.SpanStart + LengthBehind(call.GetLastToken())
         )
             ? [sign]
             : [];
 
-    private static bool IsShortValue(ArgumentListSyntax list, ArgumentSyntax value) =>
-        value.Expression is ObjectCreationExpressionSyntax { Initializer: null } or LambdaExpressionSyntax { ExpressionBody: { } } &&
+    private static bool IsOneStep(ArgumentSyntax value) =>
         new StepDepth(value)
             .Value() == 0 &&
-        !IsLong(list.OpenParenToken, value);
+        value.Expression switch
+        {
+            BaseObjectCreationExpressionSyntax { Initializer: null } creation => !HoldsConstruction(creation),
+            LambdaExpressionSyntax { ExpressionBody: { } } => true,
+            _ => false
+        };
+
+    private static bool HoldsConstruction(SyntaxNode creation) =>
+        creation.DescendantNodes()
+            .OfType<BaseObjectCreationExpressionSyntax>()
+            .Any(part => part.ArgumentList is { Arguments.Count: > 0 });
+
+    private static bool GoesOn(ExpressionSyntax call) =>
+        call.Parent is ExpressionSyntax whole &&
+        whole.SpanStart == call.SpanStart &&
+        new IsLink(whole)
+            .Holds() &&
+        (!whole.IsKind(SyntaxKind.SuppressNullableWarningExpression) || GoesOn(whole));
 
     private static bool SpansLines(SyntaxNode value) =>
         value.GetLocation()
@@ -108,16 +127,23 @@ public sealed class NeedlessBreakRule() : RuleEnvelope(
             _ => false
         };
 
-    private static bool IsLongText(SyntaxToken opening, SyntaxNode value) =>
-        value.DescendantNodesAndSelf()
-            .Any(node => node.IsKind(SyntaxKind.StringLiteralExpression)) &&
-        IsLong(opening, value);
-
-    private static bool IsLong(SyntaxToken opening, SyntaxNode value) =>
-        opening.GetLocation()
+    private static bool IsLong(SyntaxToken lineEnd, int joined) =>
+        lineEnd.GetLocation()
             .GetLineSpan()
             .EndLinePosition
-            .Character + value.Span.Length > LONGEST_LINE;
+            .Character + joined > LONGEST_LINE;
+
+    private static int LengthBehind(SyntaxToken sign) =>
+        sign.GetNextToken() is var next &&
+        StaysBehind(next) &&
+        !new BeginsLine(next)
+            .Holds()
+                ? next.Span.Length + LengthBehind(next)
+                : 0;
+
+    private static bool StaysBehind(SyntaxToken sign) =>
+        sign.Kind() is SyntaxKind.CloseParenToken or SyntaxKind.CloseBracketToken or SyntaxKind.OpenParenToken or
+            SyntaxKind.CommaToken or SyntaxKind.SemicolonToken or SyntaxKind.ExclamationToken;
 
     private static bool HoldsRemark(IEnumerable<SyntaxTrivia> between) =>
         between.Any(trivia =>

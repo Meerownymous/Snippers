@@ -112,6 +112,58 @@ public sealed class NeedlessBreakRuleTests
             ).All();
         """
     )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(new Invoice(order, 1)
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(order
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                new(order, 1)
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            new()
+                .Text();
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            posts.With(
+                new Invoice(order, 1)
+            ).Concat(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa);
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                new Invoice(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            new Order()
+                .aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa();
+        """
+    )]
     public void Rule_ReportsOneValueOnALineOfItsOwn(string member) =>
         Assert.Equal(
             ["SNIP2007_NeedlessBreak"],
@@ -239,6 +291,84 @@ public sealed class NeedlessBreakRuleTests
                     order,
                     payment
                 )
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                new Invoice(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(new Invoice(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            new Order()
+                .aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa();
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            new Order()
+                .Branch()
+                .Recall();
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            new Order()
+                .Branch()!
+                .Recall();
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            new Order()
+                .Branch()
+                .Length
+                ;
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                new(new Posts(folder))
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                new(order) { Total = 1 }
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(new Invoice(order, 1) // the open one
             );
         """
     )]

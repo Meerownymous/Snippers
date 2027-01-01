@@ -21,7 +21,7 @@ The rule checks the parentheses of a call, a group, an `if` and a `while`, and a
 These count as one value:
 
 - a name, a literal, or a call or construction without arguments, and any members may follow it
-- a construction of values, such as `new Invoice(order, 1)`, as the only argument of a call
+- a construction of values, such as `new Invoice(order, 1)` or `new(order, 1)`, as the only argument of a call
 - a lambda without a second step, as the only argument of a call
 
 ```csharp
@@ -37,9 +37,20 @@ var all = posts.Concat(new FilePosts(folder))
     .Concat(new RamPosts(drafts));
 ```
 
+The closing sign belongs to that line too:
+
+```csharp
+// Breaks the rule
+Print(new Invoice(order, 1)
+);
+
+// Follows it
+Print(new Invoice(order, 1));
+```
+
 ## A call on a new object
 
-If neither the construction nor the call after it has an argument, they stay on one line:
+If neither the construction nor the call after it has an argument, and the chain ends there, they stay on one line:
 
 ```csharp
 // Breaks the rule
@@ -50,6 +61,14 @@ var text = new Greeting()
 var text = new Greeting().Text();
 ```
 
+If the chain goes on, each call may have its own line:
+
+```csharp
+var recall = new RamMemory()
+    .NewBranch()
+    .Recall();
+```
+
 ## What passes
 
 | What | Why |
@@ -57,5 +76,5 @@ var text = new Greeting().Text();
 | a value that spans lines itself | each of its lines has a step |
 | a call with arguments, or a construction that takes another one with arguments | [SNIP2005_StepLine](SNIP2005_StepLine.md) says where it begins a line |
 | two arguments or more | one below the other, they read as a list |
-| a text, a construction or a lambda that makes its line longer than 120 characters | you would have to scroll to read it |
+| a value or a call that makes its line longer than 120 characters, with the closing signs behind it | you would have to scroll to read it |
 | a value next to a comment or a directive | the comment or directive needs its line |
