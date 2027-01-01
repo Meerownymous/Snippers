@@ -23,9 +23,8 @@ public sealed class InterfaceCountRule() : RuleEnvelope(
 {
     private static void Report(SymbolAnalysisContext context, INamedTypeSymbol symbol, DiagnosticDescriptor descriptor)
     {
-        var count = new RoleGivingInterfaces(
-            ProjectInterfaces(symbol)
-        ).Count();
+        var count = new RoleGivingInterfaces(ProjectInterfaces(symbol))
+            .Count();
         if (symbol.TypeKind is TypeKind.Class or TypeKind.Struct && count > 1)
             context.ReportDiagnostic(
                 Diagnostic.Create(

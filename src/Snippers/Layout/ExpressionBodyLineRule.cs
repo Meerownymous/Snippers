@@ -40,9 +40,7 @@ public sealed class ExpressionBodyLineRule() : RuleEnvelope(
     }
 
     private static void Report(SyntaxTreeAnalysisContext context, DiagnosticDescriptor descriptor, SyntaxToken token, string advice) =>
-        context.ReportDiagnostic(
-            Diagnostic.Create(descriptor, token.GetLocation(), advice)
-        );
+        context.ReportDiagnostic(Diagnostic.Create(descriptor, token.GetLocation(), advice));
 
     private static bool FitsOnLineAbove(SyntaxToken token) =>
         new BeginsLine(token)
@@ -52,18 +50,15 @@ public sealed class ExpressionBodyLineRule() : RuleEnvelope(
 
     private static bool IsBrokenBehindArrow(ExpressionSyntax body) =>
         IsBroken(body) &&
-        !new BeginsLine(
-            WithoutAwait(body)
-        ).Holds();
+        !new BeginsLine(WithoutAwait(body))
+            .Holds();
 
     private static bool IsBroken(ExpressionSyntax body) =>
         body is ConditionalExpressionSyntax conditional
             ? new SpansLines(conditional)
                 .Holds()
             : new AreBroken(
-                new ChainLinks(
-                    WithoutAwait(body)
-                )
+                new ChainLinks(WithoutAwait(body))
             ).Holds();
 
     private static ExpressionSyntax WithoutAwait(ExpressionSyntax body) =>

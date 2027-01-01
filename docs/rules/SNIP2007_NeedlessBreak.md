@@ -21,19 +21,21 @@ The rule checks the parentheses of a call, a group, an `if` and a `while`, and a
 These count as one value:
 
 - a name, a literal, or a call or construction without arguments, and any members may follow it
-- a construction of values, such as `new Invoice(order, 1)` or `new(order, 1)`, as the only argument of a call
+- a call on a value with values as arguments, such as `drafts.Of(order)`, as the only argument of a call
+- a construction of values, such as `new Invoice(order, 1)` or `new(order, 1)`, or of such constructions, as the only
+  argument of a call
 - a lambda without a second step, as the only argument of a call
 
 ```csharp
 // Breaks the rule
 var all = posts.Concat(
-    new FilePosts(folder)
+    drafts.Of(order)
 ).Concat(
     new RamPosts(drafts)
 );
 
 // Follows it
-var all = posts.Concat(new FilePosts(folder))
+var all = posts.Concat(drafts.Of(order))
     .Concat(new RamPosts(drafts));
 ```
 
@@ -74,7 +76,7 @@ var recall = new RamMemory()
 | What | Why |
 | --- | --- |
 | a value that spans lines itself | each of its lines has a step |
-| a call with arguments, or a construction that takes another one with arguments | [SNIP2005_StepLine](SNIP2005_StepLine.md) says where it begins a line |
+| an argument of two steps, such as `texts.Of(names.Of(order))` or a chain of two calls | [SNIP2005_StepLine](SNIP2005_StepLine.md) asks for the break |
 | two arguments or more | one below the other, they read as a list |
-| a value or a call that makes its line longer than 120 characters, with the closing signs behind it | you would have to scroll to read it |
+| a value or a call that makes its line longer than 120 characters, with everything that stays behind it | you would have to scroll to read it |
 | a value next to a comment or a directive | the comment or directive needs its line |

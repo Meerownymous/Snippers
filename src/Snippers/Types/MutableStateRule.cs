@@ -61,9 +61,7 @@ public sealed class MutableStateRule() : RuleEnvelope(
                 .OfType<IParameterReferenceOperation>()
                 .Where(target => IsHeldByObject(target.Parameter, context.ContainingSymbol))
         )
-            context.ReportDiagnostic(
-                Diagnostic.Create(descriptor, target.Syntax.GetLocation(), target.Parameter.Name)
-            );
+            context.ReportDiagnostic(Diagnostic.Create(descriptor, target.Syntax.GetLocation(), target.Parameter.Name));
     }
 
     private static IEnumerable<IOperation> Targets(IOperation write) =>

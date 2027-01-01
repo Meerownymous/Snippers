@@ -65,9 +65,7 @@ public sealed class TestAssertionRule() : RuleEnvelope(
         private bool ReachesAssertion(InvocationExpressionSyntax call)
         {
             var seen = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
-            var pending = new Queue<IMethodSymbol>(
-                InvokedMethods(call)
-            );
+            var pending = new Queue<IMethodSymbol>(InvokedMethods(call));
             var asserts = false;
             while (!asserts && pending.Count > 0)
             {

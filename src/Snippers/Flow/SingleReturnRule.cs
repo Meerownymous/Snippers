@@ -36,9 +36,7 @@ public sealed class SingleReturnRule() : RuleEnvelope(
     }
 
     private static bool IsFirst(ReturnStatementSyntax statement) =>
-        statement == FirstReturn(
-            EnclosingCallable(statement)
-        );
+        statement == FirstReturn(EnclosingCallable(statement));
 
     private static SyntaxNode EnclosingCallable(ReturnStatementSyntax statement) =>
         statement.Ancestors()

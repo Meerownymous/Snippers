@@ -46,7 +46,7 @@ public sealed class NeedlessBreakRule() : RuleEnvelope(
                 BrokenOpening(list.LessThanToken, names[0], list.GreaterThanToken),
             InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax access } call =>
                 BrokenCall(call, access.OperatorToken),
-            ArgumentListSyntax { Arguments: { Count: 1 } values } list when IsPlain(values[0].Expression) || IsOneStep(values[0]) =>
+            ArgumentListSyntax { Arguments: { Count: 1 } values } list when IsPlain(values[0].Expression) || IsStepOfValues(values[0].Expression) =>
                 BrokenOpening(list.OpenParenToken, values[0], list.CloseParenToken),
             ParenthesizedExpressionSyntax group when IsPlain(group.Expression) =>
                 BrokenOpening(group.OpenParenToken, group.Expression, group.CloseParenToken),
@@ -92,20 +92,17 @@ public sealed class NeedlessBreakRule() : RuleEnvelope(
             ? [sign]
             : [];
 
-    private static bool IsOneStep(ArgumentSyntax value) =>
-        new StepDepth(value)
-            .Value() == 0 &&
-        value.Expression switch
+    private static bool IsStepOfValues(ExpressionSyntax value) =>
+        value switch
         {
-            BaseObjectCreationExpressionSyntax { Initializer: null } creation => !HoldsConstruction(creation),
-            LambdaExpressionSyntax { ExpressionBody: { } } => true,
+            LambdaExpressionSyntax { ExpressionBody: { } } => new StepDepth(value)
+                .Value() == 0,
+            MemberAccessExpressionSyntax access => IsStepOfValues(access.Expression),
+            BaseObjectCreationExpressionSyntax { Initializer: null } or InvocationExpressionSyntax =>
+                new IsOneStep(value)
+                    .Holds(),
             _ => false
         };
-
-    private static bool HoldsConstruction(SyntaxNode creation) =>
-        creation.DescendantNodes()
-            .OfType<BaseObjectCreationExpressionSyntax>()
-            .Any(part => part.ArgumentList is { Arguments.Count: > 0 });
 
     private static bool GoesOn(ExpressionSyntax call) =>
         call.Parent is ExpressionSyntax whole &&
@@ -136,17 +133,42 @@ public sealed class NeedlessBreakRule() : RuleEnvelope(
             .EndLinePosition
             .Character + joined > LONGEST_LINE;
 
-    private static int LengthBehind(SyntaxToken sign) =>
-        sign.GetNextToken() is var next &&
-        StaysBehind(next) &&
-        !new BeginsLine(next)
-            .Holds()
-                ? next.Span.Length + LengthBehind(next)
-                : 0;
+    private static int LengthBehind(SyntaxToken sign)
+    {
+        var behind = TokensBehind(sign)
+            .ToList();
+        var closing = behind.TakeWhile(IsClosingSign)
+            .ToList();
+        return (behind.Skip(closing.Count)
+            .Take(1)
+            .Any(MayBeginLine)
+                ? closing
+                : behind
+        ).DefaultIfEmpty(sign)
+            .Last()
+            .Span.End - sign.Span.End;
+    }
 
-    private static bool StaysBehind(SyntaxToken sign) =>
-        sign.Kind() is SyntaxKind.CloseParenToken or SyntaxKind.CloseBracketToken or SyntaxKind.OpenParenToken or
-            SyntaxKind.CommaToken or SyntaxKind.SemicolonToken or SyntaxKind.ExclamationToken;
+    private static IEnumerable<SyntaxToken> TokensBehind(SyntaxToken sign)
+    {
+        for (var next = sign.GetNextToken();
+            next.Span.Length > 0 &&
+            !new BeginsLine(next)
+                .Holds();
+            next = next.GetNextToken()
+        )
+            yield return next;
+    }
+
+    private static bool IsClosingSign(SyntaxToken token) =>
+        token.Kind() is SyntaxKind.CloseParenToken or SyntaxKind.CloseBracketToken or SyntaxKind.ExclamationToken;
+
+    private static bool MayBeginLine(SyntaxToken token) =>
+        token.Parent is ConditionalAccessExpressionSyntax ||
+        token.IsKind(SyntaxKind.DotToken) &&
+        token.Parent is ExpressionSyntax access &&
+        new IsCalled(access)
+            .Holds();
 
     private static bool HoldsRemark(IEnumerable<SyntaxTrivia> between) =>
         between.Any(trivia =>

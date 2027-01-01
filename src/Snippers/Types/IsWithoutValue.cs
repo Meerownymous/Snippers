@@ -10,9 +10,8 @@ public sealed class IsWithoutValue(ITypeParameterSymbol parameter, INamedTypeSym
     !owner.GetMembers()
         .SelectMany(SignatureSymbols)
         .Concat(owner.AllInterfaces)
-        .Concat(
-            BaseSymbols(owner)
-        ).Any(symbol => HoldsParameter(symbol, parameter, owner))
+        .Concat(BaseSymbols(owner))
+        .Any(symbol => HoldsParameter(symbol, parameter, owner))
 )
 {
     private static bool IsConstrained(ITypeParameterSymbol parameter) =>

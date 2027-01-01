@@ -24,18 +24,14 @@ public sealed class InstantiatingSmartRuleTests
     [InlineData("static IPosts Joined(this (IPosts, IPosts) posts) => new JoinedPosts(posts.Item1, posts.Item2);")]
     [InlineData("static IPosts Joined(this (IPosts a, IPosts b, IPosts c, IPosts d, IPosts e, IPosts f, IPosts g, IPosts h) posts) => new JoinedPosts(posts.a, posts.h);")]
     public void Rule_PassesNewObjectOfNamesake(string method) =>
-        Assert.Empty(
-            new ReportedIds(new InstantiatingSmartRule(), new PostSmartsFile(method))
-        );
+        Assert.Empty(new ReportedIds(new InstantiatingSmartRule(), new PostSmartsFile(method)));
 
     [Theory]
     [InlineData("static IPosts Cached(this IPosts posts, IPosts others) => posts.With(new CachedPosts(others));")]
     [InlineData("static IPosts With(this IPosts posts, Func<int, string> post) => posts.With(new AsWith(post));")]
     [InlineData("static IPosts Given(this IPosts posts, string post) { return posts.With(new GivenPosts(post)); }")]
     public void Rule_PassesNewObjectHandedToTheExtendedOne(string method) =>
-        Assert.Empty(
-            new ReportedIds(new InstantiatingSmartRule(), new PostSmartsFile(method))
-        );
+        Assert.Empty(new ReportedIds(new InstantiatingSmartRule(), new PostSmartsFile(method)));
 
     [Theory]
     [InlineData("static JoinedPosts And(this JoinedPosts posts, string post) => new JoinedPosts(posts, new GivenPosts(post));")]
@@ -45,9 +41,7 @@ public sealed class InstantiatingSmartRuleTests
     [InlineData("static PostFeed And(this PostFeed feed, string post) => new PostFeed(feed, new GivenPosts(post));")]
     [InlineData("static PostFeed And(this PostFeed feed, string post, IPosts others) => new PostFeed(feed, others, new GivenPosts(post));")]
     public void Rule_PassesCopyOfTheExtendedOneWithNewPart(string method) =>
-        Assert.Empty(
-            new ReportedIds(new InstantiatingSmartRule(), new PostSmartsFile(method))
-        );
+        Assert.Empty(new ReportedIds(new InstantiatingSmartRule(), new PostSmartsFile(method)));
 
     [Theory]
     [InlineData("static JoinedPosts Same(this JoinedPosts posts) => new JoinedPosts(posts);")]

@@ -69,9 +69,7 @@ public sealed class InterfaceNounRule() : RuleEnvelope(
         symbol.Name != new BareName(contract)
             .Value()
         && new NameWords(symbol.Name)
-            .Contains(
-                Noun(contract)
-            );
+            .Contains(Noun(contract));
 
     private static bool IsBroughtByPackage(
         INamedTypeSymbol symbol,

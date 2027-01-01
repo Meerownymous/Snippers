@@ -9,12 +9,15 @@ construction. The length of a line doesn't matter.
 
 ```csharp
 // Breaks the rule
-var sum = Math.Round(Math.Max(order.Total, invoice.Total));
+var sum = Math.Round(Math.Max(order.Total, Math.Abs(invoice.Total)));
 var drafts = posts.Where(post => post.IsDraft).Count();
 
 // Follows it
 var sum = Math.Round(
-    Math.Max(order.Total, invoice.Total)
+    Math.Max(
+        order.Total,
+        Math.Abs(invoice.Total)
+    )
 );
 var drafts = posts.Where(post => post.IsDraft)
     .Count();
@@ -35,6 +38,28 @@ foreach (var post in
     Show(post);
 ```
 
+## One step as the only argument
+
+If there is only one argument, and it is one step on values, it stays on the line of its call:
+
+```csharp
+// Follows it
+var total = Math.Round(Math.Max(order.Total, invoice.Total));
+Show(new Cached(new Posts(db)));
+```
+
+[SNIP2007_NeedlessBreak](SNIP2007_NeedlessBreak.md) reports a break around it. The only item of a collection expression
+may stay too: `[Math.Abs(total)]`.
+
+If the step takes another call with arguments, or if another call follows it in its chain, the argument begins a new
+line:
+
+```csharp
+Show(
+    texts.Of(names.Of(order))
+);
+```
+
 ## What passes
 
 These count as values, and any number of them may share a line:
@@ -50,4 +75,5 @@ These count as values, and any number of them may share a line:
 | a chain that starts at a value written out in the code | `"draft,paid".Split(',').Count()` |
 
 A construction of values only takes names, literals and the values above. If it takes another construction with
-arguments, it is a step, just like a call with arguments: `new Cached(new Posts(db))`.
+arguments, it is a step, just like a call with arguments: `new Cached(new Posts(db))`. A target-typed construction
+counts the same way.

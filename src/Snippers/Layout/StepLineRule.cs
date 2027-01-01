@@ -20,9 +20,7 @@ public sealed class StepLineRule() : RuleEnvelope(
     private static void Report(SyntaxTreeAnalysisContext context, DiagnosticDescriptor descriptor)
     {
         foreach (var token in
-            new CrowdedTokens(
-                context.Tree.GetRoot(context.CancellationToken)
-            )
+            new CrowdedTokens(context.Tree.GetRoot(context.CancellationToken))
         )
             context.ReportDiagnostic(
                 Diagnostic.Create(
@@ -70,17 +68,21 @@ public sealed class StepLineRule() : RuleEnvelope(
             items.Any(item =>
                 new StepDepth(item)
                     .Value() > 0
-            ) && !IsLoneLambda(items)
+            ) && !MayShareLine(items)
                     ? items.Select(item => item.GetFirstToken())
                     : [];
 
-        private static bool IsLoneLambda(IReadOnlyList<SyntaxNode> items) =>
-            items.Count == 1 && items[0] is ArgumentSyntax { Expression: AnonymousFunctionExpressionSyntax };
+        private static bool MayShareLine(IReadOnlyList<SyntaxNode> items) =>
+            items.Count == 1 &&
+            (
+                items[0] is ArgumentSyntax { Expression: AnonymousFunctionExpressionSyntax } ||
+                new IsOneStep(items[0])
+                    .Holds()
+            );
 
         private static IEnumerable<SyntaxToken> BodyStarts(ExpressionSyntax body) =>
             HoldsSeveralSteps(body)
-                ? [
-                    Start(body)]
+                ? [Start(body)]
                 : [];
 
         private static bool HoldsSeveralSteps(ExpressionSyntax body) =>

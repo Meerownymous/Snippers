@@ -10,9 +10,8 @@ public sealed class OriginalMembers(ISymbol member) : IEnumerable<ISymbol>
 {
     public IEnumerator<ISymbol> GetEnumerator() =>
         StatedOriginals(member)
-            .Concat(
-                ImplicitOriginals(member)
-            ).GetEnumerator();
+            .Concat(ImplicitOriginals(member))
+            .GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 

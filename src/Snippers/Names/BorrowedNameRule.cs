@@ -36,9 +36,8 @@ public sealed class BorrowedNameRule() : RuleEnvelope(
         if (context.Symbol is INamedTypeSymbol { TypeKind: TypeKind.Class or TypeKind.Struct, ContainingType: not { } } symbol)
             foreach (var contract in
                 contracts[$"I{symbol.Name}"]
-                    .Concat(
-                        importedSpaces.SelectMany(space => space.GetTypeMembers($"I{symbol.Name}"))
-                    ).Where(contract =>
+                    .Concat(importedSpaces.SelectMany(space => space.GetTypeMembers($"I{symbol.Name}")))
+                    .Where(contract =>
                         IsTopLevelInterface(contract)
                         && context.Compilation.IsSymbolAccessibleWithin(contract, context.Compilation.Assembly)
                         && symbol.AllInterfaces.All(implemented => implemented.Name != contract.Name)

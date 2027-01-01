@@ -22,13 +22,9 @@ public sealed class BehaviourBoolRule() : RuleEnvelope(
     private static void Report(OperationAnalysisContext context, IConditionalOperation choice, DiagnosticDescriptor descriptor)
     {
         foreach (var name in
-            HeldNames(
-                Affirmed(choice.Condition)
-            )
+            HeldNames(Affirmed(choice.Condition))
         )
-            context.ReportDiagnostic(
-                Diagnostic.Create(descriptor, choice.Condition.Syntax.GetLocation(), name)
-            );
+            context.ReportDiagnostic(Diagnostic.Create(descriptor, choice.Condition.Syntax.GetLocation(), name));
     }
 
     private static IOperation Affirmed(IOperation condition) =>

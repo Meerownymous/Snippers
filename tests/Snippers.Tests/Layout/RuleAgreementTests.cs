@@ -197,6 +197,132 @@ public sealed class RuleAgreementTests
                 ?.Trim();
         """
     )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(texts.Of(order));
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                texts.Of(order)
+            );
+        """,
+        "SNIP2007_NeedlessBreak"
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(new Cached(new Posts(folder)));
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                new Cached(new Posts(folder))
+            );
+        """,
+        "SNIP2007_NeedlessBreak"
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            posts.Concat(drafts.Of(order))
+                .Concat(posts.Where(post => post.IsDraft));
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            posts.Concat(
+                drafts.Of(order)
+            ).Concat(posts.Where(post => post.IsDraft));
+        """,
+        "SNIP2007_NeedlessBreak"
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                texts.Of(names.Of(order))
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                texts.Of(
+                    names.Of(order)
+                )
+            );
+        """,
+        "SNIP2007_NeedlessBreak"
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(texts.Of(names.Of(order)));
+        """,
+        "SNIP2005_StepLine"
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                new Cached(texts.Of(order))
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                new(texts.Of(order))
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(new(new Posts(folder)));
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                order,
+                texts.Of(order)
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(order, texts.Of(order));
+        """,
+        "SNIP2005_StepLine", "SNIP2005_StepLine"
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                posts.Where(post => post.IsDraft)
+                    .Count()
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print((texts.Of(order) + 1).Trim(order));
+        """,
+        "SNIP2005_StepLine", "SNIP2005_StepLine"
+    )]
     public void Rules_AgreeOnWhatTheyReport(string member, params string[] ids) =>
         Assert.Equal(
             ids,
