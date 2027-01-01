@@ -40,9 +40,7 @@ public sealed class BorrowedNameRuleTests
     [InlineData("public sealed class Timer { }")]
     [InlineData("using System.Threading; public sealed class Timer { }")]
     public void Rule_PassesTheNameOfAnInterfaceOfDotNet(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new BorrowedNameRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new BorrowedNameRule(), snippet));
 
     [Theory]
     [InlineData("public sealed class Invoice { }", "build_property.SnippersProjects = Library", "SNIP4015_BorrowedName")]

@@ -67,7 +67,10 @@ public sealed class NeedlessBreakRule() : RuleEnvelope(
                 .Concat(value.GetTrailingTrivia())
                 .Concat(closing.LeadingTrivia)
         ) &&
-        !IsLong(opening, value.Span.Length + closing.Span.Length + LengthBehind(closing))
+        !IsLong(
+            opening,
+            value.Span.Length + closing.Span.Length + LengthBehind(closing)
+        )
             ? [opening]
             : [];
 
