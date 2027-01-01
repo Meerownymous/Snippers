@@ -31,3 +31,6 @@ The rule reports a method, an operator and a property with a body. An `override`
 - Values in the parentheses of the record or as properties without a body
 - A constructor
 - What a source generator adds to a `partial` record
+- A member that implements an interface from .NET or a package, such as `Validate` of `IValidatableObject`. The platform
+  calls it on the record itself, so it can't move into another class. A member of an interface from your own code is still
+  reported.

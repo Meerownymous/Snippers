@@ -37,6 +37,75 @@ public sealed class RecordBehaviourRuleTests
         );
 
     [Theory]
+    [InlineData("public string ToString(string? format, System.IFormatProvider? culture) => Number;")]
+    [InlineData("string System.IFormattable.ToString(string? format, System.IFormatProvider? culture) => Number;")]
+    public void Rule_PassesAMemberOfAPlatformInterface(string member) =>
+        Assert.Empty(
+            new ReportedIds(
+                new RecordBehaviourRule(),
+                $$"""public sealed record Invoice(string Number) : System.IFormattable { {{member}} }"""
+            )
+        );
+
+    [Fact]
+    public void Rule_PassesAPropertyOfAPlatformInterface() =>
+        Assert.Empty(
+            new ReportedIds(
+                new RecordBehaviourRule(),
+                """
+                public sealed record Countdown(int Left) : System.Collections.IEnumerator
+                {
+                    public object Current => Left;
+                    bool System.Collections.IEnumerator.MoveNext() => false;
+                    void System.Collections.IEnumerator.Reset() { }
+                }
+                """
+            )
+        );
+
+    [Fact]
+    public void Rule_ReportsOwnBehaviourBesideAPlatformMember() =>
+        Assert.Equal(
+            ["SNIP1009_RecordBehaviour"],
+            new ReportedIds(
+                new RecordBehaviourRule(),
+                """
+                public sealed record Invoice(string Number) : System.IFormattable
+                {
+                    public string ToString(string? format, System.IFormatProvider? culture) => Number;
+                    public string Label() => Number;
+                }
+                """
+            )
+        );
+
+    [Theory]
+    [InlineData("build_property.SnippersProjects = Shop", "SNIP1009_RecordBehaviour")]
+    [InlineData("", "")]
+    public void Rule_TellsAProjectOfTheCodeFromAPackage(string editorConfig, string ids) =>
+        Assert.Equal(
+            ids,
+            string.Join(
+                ",",
+                new ReportedIds(
+                    new RecordBehaviourRule(),
+                    [
+                        CSharpSyntaxTree.ParseText("public sealed record Invoice(string Number) : ILabel { public string Label() => Number; }")
+                    ],
+                    editorConfig,
+                    CSharpCompilation.Create(
+                        "Shop",
+                        [
+                            CSharpSyntaxTree.ParseText("public interface ILabel { string Label(); }")
+                        ],
+                        new PlatformReferences(),
+                        new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+                    ).ToMetadataReference()
+                )
+            )
+        );
+
+    [Theory]
     [InlineData("public sealed record Invoice(string Number);")]
     [InlineData("public readonly record struct Invoice(string Number);")]
     [InlineData("public sealed record Invoice(string Number) { public int Total { get; init; } = 7; }")]
