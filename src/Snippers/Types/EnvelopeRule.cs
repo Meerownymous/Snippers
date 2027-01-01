@@ -34,13 +34,19 @@ public sealed class EnvelopeRule() : RuleEnvelope(
         DiagnosticDescriptor descriptor
     )
     {
-        if (context.Symbol is INamedTypeSymbol { TypeKind: TypeKind.Class or TypeKind.Struct } symbol)
+        if (
+            context.Symbol is INamedTypeSymbol
+            {
+                TypeKind: TypeKind.Class or TypeKind.Struct,
+                BaseType.SpecialType: SpecialType.System_Object or SpecialType.System_ValueType
+            } symbol
+        )
             foreach (var contract in symbol.Interfaces.Select(implemented => implemented.OriginalDefinition))
                 foreach (var envelope in
                     envelopes.Where(candidate => IsUsableEnvelope(candidate, contract, context.Compilation))
                         .Take(1)
                 )
-                    if (!WearsEnvelope(symbol, contract) && !AnswersGenericMember(symbol, contract, envelope))
+                    if (!IsEnvelope(symbol, contract) && !AnswersGenericMember(symbol, contract, envelope))
                         context.ReportDiagnostic(
                             Diagnostic.Create(
                                 descriptor,
@@ -58,12 +64,9 @@ public sealed class EnvelopeRule() : RuleEnvelope(
             .Holds() &&
         compilation.IsSymbolAccessibleWithin(candidate, compilation.Assembly);
 
-    private static bool WearsEnvelope(INamedTypeSymbol symbol, INamedTypeSymbol contract) =>
-        new Lineage(symbol)
-            .Any(ancestor =>
-                new IsEnvelopeOf(ancestor, contract)
-                    .Holds()
-            );
+    private static bool IsEnvelope(INamedTypeSymbol symbol, INamedTypeSymbol contract) =>
+        new IsEnvelopeOf(symbol, contract)
+            .Holds();
 
     private static bool AnswersGenericMember(INamedTypeSymbol symbol, INamedTypeSymbol contract, INamedTypeSymbol envelope) =>
         contract.GetMembers()
