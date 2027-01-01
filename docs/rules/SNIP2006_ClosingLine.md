@@ -9,15 +9,17 @@ closing line only has closing signs, and the next call goes right after them.
 
 ```csharp
 // Breaks the rule
-var open = orders.Where(
-    order => order.IsOpen && order.Total > 100
+var total = orders.Aggregate(
+    0,
+    (sum, order) => sum + order.Total
 )
-    .Count();
+    .ToString();
 
 // Follows it
-var open = orders.Where(
-    order => order.IsOpen && order.Total > 100
-).Count();
+var total = orders.Aggregate(
+    0,
+    (sum, order) => sum + order.Total
+).ToString();
 ```
 
 The rule treats `)`, `]` and `}` the same, and a `?.` like a `.`.

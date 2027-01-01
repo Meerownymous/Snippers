@@ -35,8 +35,7 @@ public sealed class PackagedRulesTests
             ).SelectMany(page => new FollowingExamples(page))
                 .SelectMany(example =>
                     new ReportedDiagnostics(
-                        new PackagedRules()
-                            .ToImmutableArray(),
+                        new PackagedRules().ToImmutableArray(),
                         [example]
                     )
                 ).Where(diagnostic => diagnostic.Id.StartsWith("SNIP"))

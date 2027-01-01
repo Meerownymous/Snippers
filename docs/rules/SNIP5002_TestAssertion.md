@@ -19,19 +19,11 @@ public void Cart_IsFilled()
 // Follows it
 [Fact]
 public void Count_IsThatOfItsItems() =>
-    Assert.Equal(
-        2,
-        new GivenCart()
-            .Count()
-    );
+    Assert.Equal(2, new GivenCart().Count());
 
 [Fact]
 public void Total_AddsUpItsItems() =>
-    Assert.Equal(
-        7,
-        new GivenCart()
-            .Total()
-    );
+    Assert.Equal(7, new GivenCart().Total());
 ```
 
 ## What counts

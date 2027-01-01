@@ -66,9 +66,7 @@ public sealed class PublicMemberRuleTests
     [InlineData("public interface INumber { string Number(); } public abstract class Invoice : INumber { public abstract string Number(); }")]
     [InlineData("public interface INumber<T> { T Number(T first); } public sealed class Invoice<T> : INumber<T> { public T Number(T first) => first; }")]
     public void Rule_PassesWhatAnInterfaceDefines(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new PublicMemberRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new PublicMemberRule(), snippet));
 
     [Fact]
     public void Rule_PassesAPropertyThatAnInterfaceOfDotNetDefines() =>
@@ -94,25 +92,19 @@ public sealed class PublicMemberRuleTests
     [InlineData("public sealed class Invoice { private int total = 7; private int Total() => total; }")]
     [InlineData("public enum Payment { Open, Paid }")]
     public void Rule_PassesAnOverrideAndWhatIsPrivate(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new PublicMemberRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new PublicMemberRule(), snippet));
 
     [Theory]
     [InlineData("public sealed record Invoice(string Number);")]
     [InlineData("public sealed record Invoice { public required string Number { get; init; } }")]
     public void Rule_PassesTheValuesOfARecord(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new PublicMemberRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new PublicMemberRule(), snippet));
 
     [Theory]
     [InlineData("public sealed class InvoiceTests { [Xunit.Fact] public void Invoice_IsDue() { } }")]
     [InlineData("public sealed class InvoiceTests { [Xunit.Theory] [Xunit.InlineData(1)] public void Invoice_IsDue(int day) { } }")]
     public void Rule_PassesATest(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new PublicMemberRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new PublicMemberRule(), snippet));
 
     [Fact]
     public void Rule_PassesAnExtensionMethod() =>
@@ -125,9 +117,7 @@ public sealed class PublicMemberRuleTests
     [InlineData("public ref struct Digits { public int Length() => 0; }")]
     [InlineData("public static class Program { public static void Main() { } }")]
     public void Rule_PassesWhatTheLanguageAsksFor(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new PublicMemberRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new PublicMemberRule(), snippet));
 
     [Fact]
     public void Rule_FailsWithHarsh() =>

@@ -42,6 +42,7 @@ These count as values, and any number of them may share a line:
 | What | Example |
 | --- | --- |
 | a call without arguments | `Show(order.Invoice())` |
+| a call without arguments on a construction without arguments | `Show(new Greeting().Text())` |
 | a target-typed construction | `Show(new(order))` |
 | a construction of values | `Show(new Invoice(order, 1))` |
 | a lambda with one call | `posts.Any(post => known.Contains(post))` |

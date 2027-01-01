@@ -13,6 +13,8 @@ public sealed class Steps(ExpressionSyntax end) : ScalarEnvelope<int>(() =>
         PostfixUnaryExpressionSyntax postfix => new Steps(postfix.Operand)
             .Value(),
         BaseObjectCreationExpressionSyntax => 1,
+        InvocationExpressionSyntax when new IsBareCall(end)
+            .Holds() => 1,
         InvocationExpressionSyntax call when new IsNameOf(call)
             .Holds() => 0,
         InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax or MemberBindingExpressionSyntax } call =>

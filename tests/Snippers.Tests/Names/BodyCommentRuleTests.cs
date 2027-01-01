@@ -28,9 +28,7 @@ public sealed class BodyCommentRuleTests
     [InlineData("public class Orders {\n/// <summary>Said.</summary>\nprivate int Count() => 1; }")]
     [InlineData("public class Orders { }\n// Said.")]
     public void Rule_PassesTheRest(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new BodyCommentRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new BodyCommentRule(), snippet));
 
     [Fact]
     public void Rule_HasItsSeverityWithHarsh() =>

@@ -30,9 +30,7 @@ public sealed class UnusableOptionRuleTests
     [InlineData("snippers.inner_namespaces = Shop.Entities")]
     [InlineData("other.empty_type = Nothing")]
     public void Rule_PassesOptionsThatOtherProjectsNeed(string editorConfig) =>
-        Assert.Empty(
-            new ReportedIds(new UnusableOptionRule(), "public sealed class Page { }", editorConfig)
-        );
+        Assert.Empty(new ReportedIds(new UnusableOptionRule(), "public sealed class Page { }", editorConfig));
 
     [Fact]
     public void Rule_ReportsAnOptionOfSeveralFilesOnce() =>

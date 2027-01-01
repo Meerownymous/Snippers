@@ -42,9 +42,7 @@ public sealed class RecordBehaviourRuleTests
     [InlineData("public sealed record Invoice(string Number) { public int Total { get; init; } = 7; }")]
     [InlineData("public sealed record Invoice(string Number, int Total) { public Invoice(string number) : this(number, 0) { } }")]
     public void Rule_PassesARecordOfValues(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new RecordBehaviourRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new RecordBehaviourRule(), snippet));
 
     [Fact]
     public void Rule_PassesAClassWithBehaviour() =>

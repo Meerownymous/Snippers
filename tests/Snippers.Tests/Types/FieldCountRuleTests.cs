@@ -24,9 +24,7 @@ public sealed class FieldCountRuleTests
     [InlineData("public class Report { private readonly int a = 1; private readonly int b = 1; private readonly int c = 1; private readonly int d = 1; private int Size { get; } }")]
     [InlineData("public class ReportTests { private readonly int a = 1; private readonly int b = 1; private readonly int c = 1; private readonly int d = 1; private readonly int e = 1; [Xunit.Fact] public void Holds() { } }")]
     public void Rule_PassesTheRest(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new FieldCountRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new FieldCountRule(), snippet));
 
     [Fact]
     public void Rule_PassesFieldsOfAGeneratedFile() =>

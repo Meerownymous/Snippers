@@ -63,9 +63,7 @@ public sealed class SingleUseLocalRuleTests
     [InlineData("public class Invoice { public int Total(int net) { var old = net; System.Console.WriteLine(); Add(ref net); return old; } private static void Add(ref int net) => ++net; }")]
     [InlineData("public class Invoice { public int Total(System.Collections.Generic.List<int> parts) { var old = parts.Count; parts.Clear(); return old; } }")]
     public void Rule_PassesALocalThatOtherCodeCouldChange(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new SingleUseLocalRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new SingleUseLocalRule(), snippet));
 
     [Theory]
     [InlineData("public class Invoice { public int Total() { var net = 36; return net + net; } }")]
@@ -81,9 +79,7 @@ public sealed class SingleUseLocalRuleTests
     [InlineData("public class Invoice { public object Total() { object net = 36; return Shown(net); } private static object Shown<T>(T value) => value!; }")]
     [InlineData("public class Invoice { public System.Func<int> Total() { System.Func<int> net = () => 36; return net; } }")]
     public void Rule_PassesALocalThatCannotBeWrittenWhereItIsRead(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new SingleUseLocalRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new SingleUseLocalRule(), snippet));
 
     [Theory]
     [InlineData("public class Invoice { public string Total() { var net = 36; return nameof(net); } }")]
@@ -94,9 +90,7 @@ public sealed class SingleUseLocalRuleTests
     [InlineData("public class Invoice { public int Total(string text) { var valid = int.TryParse(text, out var net); return valid ? net : 0; } }")]
     [InlineData("public class Invoice { public int Total(int kind) { switch (kind) { case 1: var net = Sum(1); return Sum(net); default: net = 2; return net; } } private static int Sum(params int[] parts) => parts.Length; }")]
     public void Rule_PassesALocalWhosePlaceNeedsAVariable(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new SingleUseLocalRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new SingleUseLocalRule(), snippet));
 
     [Theory]
     [InlineData("public class Invoice { public (int, System.TimeSpan) Total() { var watch = System.Diagnostics.Stopwatch.StartNew(); var net = Sum(1); return (net + net, watch.Elapsed); } private static int Sum(params int[] parts) => parts.Length; }")]
@@ -116,9 +110,7 @@ public sealed class SingleUseLocalRuleTests
     [InlineData("public class Invoice { public (bool, System.IO.Stream) Total(string path) { var stream = new System.IO.FileStream(path, System.IO.FileMode.Create); return (System.IO.File.Exists(path), stream); } }")]
     [InlineData("public class Invoice { public (bool, System.IO.FileStream) Total(string path) { System.IO.FileStream stream = new(path, System.IO.FileMode.Create); return (System.IO.File.Exists(path), stream); } }")]
     public void Rule_PassesALocalWhoseValueWouldChangeElsewhere(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new SingleUseLocalRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new SingleUseLocalRule(), snippet));
 
     [Theory]
     [InlineData("public sealed record Wish(int First, int Last); public class Plan { public async System.Threading.Tasks.Task<(bool, int)> Total(Wish wish) { var valid = HasDays(wish) && HasEnd(wish); var peak = await Peak(wish); return (valid, peak + peak); } private static System.Threading.Tasks.Task<int> Peak(Wish wish) => System.Threading.Tasks.Task.FromResult(wish.Last); private static bool HasDays(Wish wish) => wish.First <= wish.Last; private static bool HasEnd(Wish wish) => wish.Last is > 0 and <= 9; }")]
@@ -146,9 +138,7 @@ public sealed class SingleUseLocalRuleTests
     [InlineData("public class Net { public int Sum => System.Environment.TickCount; } public class Plan { public (int, int) Total(Net net) { var sum = net.Sum; return (Next(), sum); } private static int Next() => System.Environment.TickCount; }")]
     [InlineData("public class Plan { public async System.Threading.Tasks.Task<(int, int)> Total(int net) { var old = net; var peak = await Peak(++net); return (old, peak + peak); } private static System.Threading.Tasks.Task<int> Peak(int net) => System.Threading.Tasks.Task.FromResult(net); }")]
     public void Rule_PassesALocalWhoseValueCouldDiffer(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new SingleUseLocalRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new SingleUseLocalRule(), snippet));
 
     [Fact]
     public void Rule_PassesALocalThatAnotherBuildReadsToo() =>

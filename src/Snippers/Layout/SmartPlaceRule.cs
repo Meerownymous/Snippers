@@ -37,8 +37,12 @@ public sealed class SmartPlaceRule() : RuleEnvelope(
             .SelectMany(smart =>
                 context.OperationBlocks
                     .OfType<IBlockOperation>()
-                    .SelectMany(body => new MadeClass(body, Name(smart)))
-                    .Select(made => (smart, Holder(smart.ContainingType), made))
+                    .SelectMany(body =>
+                        new MadeClass(
+                            body,
+                            Name(smart)
+                        )
+                    ).Select(made => (smart, Holder(smart.ContainingType), made))
             );
 
     private static bool IsExtension(IMethodSymbol method) =>

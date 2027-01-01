@@ -21,9 +21,7 @@ public sealed class NullForgivingRuleTests
     [InlineData("bool Inverted(bool read) => !read;")]
     [InlineData("string? Text(string? post) => post;")]
     public void Rule_PassesAnInequalityAndALogicalNot(string member) =>
-        Assert.Empty(
-            new ReportedIds(new NullForgivingRule(), $"#nullable enable\nclass Posts {{ {member} }}")
-        );
+        Assert.Empty(new ReportedIds(new NullForgivingRule(), $"#nullable enable\nclass Posts {{ {member} }}"));
 
     [Fact]
     public void Rule_FailsWithHarsh() =>

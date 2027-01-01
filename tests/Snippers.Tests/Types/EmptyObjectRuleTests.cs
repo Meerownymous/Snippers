@@ -23,17 +23,13 @@ public sealed class EmptyObjectRuleTests
     [InlineData("public sealed record Paid(string InvoiceId);")]
     [InlineData("public sealed class Order { private int total = 1; public override string ToString() => $\"{total}\"; }")]
     public void Rule_PassesAClassWithData(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new EmptyObjectRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new EmptyObjectRule(), snippet));
 
     [Theory]
     [InlineData("public sealed class Order { public string Number() => \"7\"; }")]
     [InlineData("public sealed class Order : System.IDisposable { void System.IDisposable.Dispose() { } }")]
     public void Rule_PassesAClassWithBehaviour(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new EmptyObjectRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new EmptyObjectRule(), snippet));
 
     [Fact]
     public void Rule_PassesAClassThatInheritsFromABase() =>
@@ -75,9 +71,7 @@ public sealed class EmptyObjectRuleTests
     [InlineData("public sealed class OrderTests { public sealed class Paid { [Xunit.Fact] public void Total_IsZero() { } } }")]
     [InlineData("public sealed class OrderTests { public sealed class Paid { public sealed class Late { [Xunit.Fact] public void Total_IsZero() { } } } }")]
     public void Rule_PassesAClassThatNestsTestClasses(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new EmptyObjectRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new EmptyObjectRule(), snippet));
 
     [Fact]
     public void Rule_PassesAClassThatAGeneratedFileFills() =>

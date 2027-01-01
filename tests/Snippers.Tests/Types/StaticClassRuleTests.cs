@@ -27,9 +27,7 @@ public sealed class StaticClassRuleTests
     [InlineData("public static class Program { private static void Main(string[] args) { } }")]
     [InlineData("public static class Program { public static async System.Threading.Tasks.Task<int> Main() => await System.Threading.Tasks.Task.FromResult(0); }")]
     public void Rule_PassesTheClassThatStartsTheProgram(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new StaticClassRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new StaticClassRule(), snippet));
 
     [Fact]
     public void Rule_PassesATestClass() =>
@@ -42,7 +40,5 @@ public sealed class StaticClassRuleTests
 
     [Fact]
     public void Rule_PassesAClassThatIsNotStatic() =>
-        Assert.Empty(
-            new ReportedIds(new StaticClassRule(), "public sealed class Invoice { }")
-        );
+        Assert.Empty(new ReportedIds(new StaticClassRule(), "public sealed class Invoice { }"));
 }

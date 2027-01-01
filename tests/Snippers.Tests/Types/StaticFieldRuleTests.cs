@@ -37,9 +37,7 @@ public sealed class StaticFieldRuleTests
     [InlineData("public class Orders { private static int Bytes => 4; }")]
     [InlineData("public enum Payment { Open, Paid }")]
     public void Rule_PassesConstantsAndWhatOneInstanceHolds(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new StaticFieldRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new StaticFieldRule(), snippet));
 
     [Fact]
     public void Rule_PassesWhatAGeneratedFileAddsToAClass() =>

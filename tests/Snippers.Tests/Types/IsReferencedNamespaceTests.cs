@@ -22,8 +22,7 @@ public sealed class IsReferencedNamespaceTests
                         CSharpSyntaxTree.ParseText("namespace Web.Entities { public sealed class Page { } }")
                     ],
                     [
-                        new ShopReferenceScalar()
-                            .Value()
+                        new ShopReferenceScalar().Value()
                     ]
                 )
             ).Holds()

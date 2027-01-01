@@ -6,7 +6,7 @@
 
 We want to read a chain as a list of its steps. If one call of it begins a line, each further call begins one too, one
 level deeper than the line where the chain starts. The first line keeps one step: a name with its first call, or just a
-construction.
+construction. A construction without arguments may also keep a call without arguments: `new Greeting().Text()`.
 
 ```csharp
 // Breaks the rule: two steps share the first line

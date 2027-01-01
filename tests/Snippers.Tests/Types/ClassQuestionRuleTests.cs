@@ -51,9 +51,7 @@ public sealed class ClassQuestionRuleTests
     [InlineData("bool Is((int, int) likes) => likes is (1, _);")]
     [InlineData("string Named(System.DayOfWeek day) => day switch { System.DayOfWeek.Monday => \"first\", _ => \"other\" };")]
     public void Rule_PassesAPatternOnAValue(string member) =>
-        Assert.Empty(
-            new ReportedIds(new ClassQuestionRule(), $"class Posts {{ {member} }}")
-        );
+        Assert.Empty(new ReportedIds(new ClassQuestionRule(), $"class Posts {{ {member} }}"));
 
     [Fact]
     public void Rule_PassesAnExtendedPropertyPatternOnAValue() =>
@@ -81,9 +79,7 @@ public sealed class ClassQuestionRuleTests
     [InlineData("bool Same(object post) => post.Equals(this);")]
     [InlineData("string GetType(int likes) => \"own\"; string Named() => GetType(3);")]
     public void Rule_PassesWhatTheCompilerKnows(string member) =>
-        Assert.Empty(
-            new ReportedIds(new ClassQuestionRule(), $"class Posts {{ {member} }}")
-        );
+        Assert.Empty(new ReportedIds(new ClassQuestionRule(), $"class Posts {{ {member} }}"));
 
     [Theory]
     [InlineData("bool Stale(OneOf.OneOf<string, int> outcome) => outcome is { Value: string };")]
@@ -99,9 +95,7 @@ public sealed class ClassQuestionRuleTests
     [InlineData("OneOf.OneOf<string, int> Outcome => \"\"; bool Stale(Posts posts) => posts is { Outcome.Value: string };")]
     [InlineData("public interface IPayment { } bool Is(OneOf.OneOf<IPayment, string> outcome) => outcome.Value is IPayment;")]
     public void Rule_PassesAClassPatternOnTheValueOfAOneOf(string member) =>
-        Assert.Empty(
-            new UnionReadIds(new ClassQuestionRule(), $"class Posts {{ {member} }}")
-        );
+        Assert.Empty(new UnionReadIds(new ClassQuestionRule(), $"class Posts {{ {member} }}"));
 
     [Fact]
     public void Rule_PassesAClassPatternOnTheValueOfAClassOfOneOfBase() =>
@@ -178,9 +172,7 @@ public sealed class ClassQuestionRuleTests
     [InlineData("class Late : System.Exception { } bool Is(System.Exception fault) => fault is Late;")]
     [InlineData("bool Is(Xunit.Abstractions.IMessageSinkMessage message) => message is Xunit.Abstractions.IDiagnosticMessage;")]
     public void Rule_PassesAQuestionToAThirdPartyApi(string member) =>
-        Assert.Empty(
-            new ReportedIds(new ClassQuestionRule(), $"class Posts {{ {member} }}")
-        );
+        Assert.Empty(new ReportedIds(new ClassQuestionRule(), $"class Posts {{ {member} }}"));
 
     [Theory]
     [InlineData("bool Is(object fault) => fault is System.IO.IOException;")]

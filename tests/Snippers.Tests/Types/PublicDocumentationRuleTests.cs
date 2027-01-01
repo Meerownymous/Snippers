@@ -44,9 +44,7 @@ public sealed class PublicDocumentationRuleTests
     [InlineData("sealed class RamPosts { }")]
     [InlineData("file class RamPosts { }")]
     public void Rule_PassesADocumentedClassAndAHiddenOne(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new PublicDocumentationRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new PublicDocumentationRule(), snippet));
 
     [Fact]
     public void Rule_PassesADocCommentInAProjectWithoutDocumentationFile() =>
@@ -66,9 +64,7 @@ public sealed class PublicDocumentationRuleTests
     [InlineData("public sealed class PostTests { [Xunit.Fact] public void Counts() { } }")]
     [InlineData("public sealed class PostTests { public class WhenEmpty { [Xunit.Fact] public void Counts() { } } }")]
     public void Rule_PassesATestClass(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new PublicDocumentationRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new PublicDocumentationRule(), snippet));
 
     [Fact]
     public void Rule_PassesATestClassThatInheritsItsTests() =>

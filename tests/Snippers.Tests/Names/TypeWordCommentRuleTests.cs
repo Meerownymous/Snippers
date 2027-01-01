@@ -34,9 +34,7 @@ public sealed class TypeWordCommentRuleTests
     [InlineData("// The compiler infers the type.")]
     [InlineData("//// The type of the invoice.")]
     public void Rule_PassesADocCommentThatSpeaksOfTheThing(string comment) =>
-        Assert.Empty(
-            new ReportedIds(new TypeWordCommentRule(), $"{comment}\npublic class Plan {{ }}")
-        );
+        Assert.Empty(new ReportedIds(new TypeWordCommentRule(), $"{comment}\npublic class Plan {{ }}"));
 
     [Theory]
     [InlineData("/// <summary>\n/// The invoices of type T.\n/// </summary>\npublic class Plan { }", 1)]

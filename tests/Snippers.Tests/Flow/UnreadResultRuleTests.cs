@@ -33,9 +33,7 @@ public sealed class UnreadResultRuleTests
     [InlineData("using System.Threading.Tasks; public class Orders { public void Pay() { Paid(); } public int Paid() => 1; }")]
     [InlineData("using System.Threading.Tasks; public class Orders { public class Nested { public int Pay() => Paid(); } public void Pay() { Paid(); } private static int Paid() => 1; }")]
     public void Rule_PassesTheRest(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new UnreadResultRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new UnreadResultRule(), snippet));
 
     [Fact]
     public void Rule_HasItsSeverityWithHarsh() =>

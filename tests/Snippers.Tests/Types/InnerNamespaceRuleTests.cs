@@ -27,8 +27,7 @@ public sealed class InnerNamespaceRuleTests
                     CSharpSyntaxTree.ParseText(snippet, path: "Page.cs")
                 ],
                 "snippers.inner_namespaces = Shop.Entities",
-                new ShopReferenceScalar()
-                    .Value()
+                new ShopReferenceScalar().Value()
             )
         );
 
@@ -47,8 +46,7 @@ public sealed class InnerNamespaceRuleTests
                     CSharpSyntaxTree.ParseText(snippet, path: "Page.cs")
                 ],
                 "snippers.inner_namespaces = Shop.Entities",
-                new ShopReferenceScalar()
-                    .Value()
+                new ShopReferenceScalar().Value()
             )
         );
 
@@ -70,8 +68,7 @@ public sealed class InnerNamespaceRuleTests
                         CSharpSyntaxTree.ParseText("public sealed class Page { public string Name() => nameof(Shop.Entities.Order); }", path: path)
                     ],
                     editorConfig,
-                    new ShopReferenceScalar()
-                        .Value()
+                    new ShopReferenceScalar().Value()
                 )
             )
         );

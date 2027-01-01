@@ -38,9 +38,7 @@ public sealed class CastRuleTests
     [InlineData("object All() => (int[])[1, 2];")]
     [InlineData("void Each(object[] posts) { foreach (var post in posts) { } }")]
     public void Rule_PassesTheConversionOfAValue(string member) =>
-        Assert.Empty(
-            new ReportedIds(new CastRule(), $"class Posts {{ {member} }}")
-        );
+        Assert.Empty(new ReportedIds(new CastRule(), $"class Posts {{ {member} }}"));
 
     [Theory]
     [InlineData("System.Func<int> Counted() => (System.Func<int>)(() => 42);")]
@@ -48,9 +46,7 @@ public sealed class CastRuleTests
     [InlineData("object Text() => \"text\"; System.Func<object> Texted() => (System.Func<object>)Text;")]
     [InlineData("object Counted() => (System.Linq.Expressions.Expression<System.Func<int>>)(() => 42);")]
     public void Rule_PassesACastThatTurnsALambdaIntoADelegate(string member) =>
-        Assert.Empty(
-            new ReportedIds(new CastRule(), $"class Posts {{ {member} }}")
-        );
+        Assert.Empty(new ReportedIds(new CastRule(), $"class Posts {{ {member} }}"));
 
     [Fact]
     public void Rule_NamesTheTargetOfTheCast() =>

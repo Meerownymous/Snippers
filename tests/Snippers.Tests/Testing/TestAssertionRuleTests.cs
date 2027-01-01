@@ -41,9 +41,7 @@ public sealed class TestAssertionRuleTests
     [InlineData("namespace Xunit { public static class Assert { public static void SkipWhen(bool condition, string reason) { } } } public sealed class PersonTests { [Xunit.Fact] public void Greets() { Xunit.Assert.SkipWhen(true, \"Late\"); Xunit.Assert.SkipWhen(false, \"Early\"); } }")]
     [InlineData("public sealed class Person { public void Greet() { Xunit.Assert.True(true); Xunit.Assert.False(false); } }")]
     public void Rule_PassesATestThatAssertsOnce(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new TestAssertionRule(), snippet)
-        );
+        Assert.Empty(new ReportedIds(new TestAssertionRule(), snippet));
 
     [Fact]
     public void Rule_PassesATestThatCallsAnotherProjectOpenInTheEditor() =>

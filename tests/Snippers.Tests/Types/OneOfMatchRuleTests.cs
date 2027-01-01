@@ -23,9 +23,7 @@ public sealed class OneOfMatchRuleTests
     [InlineData("public class Order { public object Read(OneOf.OneOf<int, string> invoice) => invoice.Value; }")]
     [InlineData("public class Pair { public bool IsT0 => true; } public class Order { public bool Is(Pair pair) => pair.IsT0; }")]
     public void Rule_PassesEveryOtherRead(string snippet) =>
-        Assert.Empty(
-            new UnionReadIds(new OneOfMatchRule(), snippet)
-        );
+        Assert.Empty(new UnionReadIds(new OneOfMatchRule(), snippet));
 
     [Fact]
     public void Rule_FailsWithHarsh() =>
