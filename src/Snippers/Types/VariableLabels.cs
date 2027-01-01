@@ -30,14 +30,16 @@ public sealed class VariableLabels(IEnumerable<ISymbol> symbols) : IEnumerable<K
     private static IEnumerable<KeyValuePair<ISymbol, string>> ParameterLabels(IEnumerable<ISymbol> used) =>
         used.Where(symbol => !IsLocal(symbol))
             .OfType<IParameterSymbol>()
-            .OrderBy(parameter => parameter.ContainingSymbol is IMethodSymbol { MethodKind: MethodKind.Constructor } ? 0 : 1)
-            .ThenBy(parameter => parameter.Ordinal)
-            .GroupBy(parameter => $"{parameter.RefKind} {new SymbolText(parameter.Type).Value()}")
+            .OrderBy(parameter => parameter.Ordinal)
+            .GroupBy(parameter => $"{Owner(parameter)} {parameter.RefKind} {new SymbolText(parameter.Type).Value()}")
             .SelectMany(twins =>
                 twins.Select((parameter, order) =>
                     new KeyValuePair<ISymbol, string>(parameter, $"{twins.Key}#{order}")
                 )
             );
+
+    private static string Owner(IParameterSymbol parameter) =>
+        parameter.ContainingSymbol is IMethodSymbol { MethodKind: MethodKind.Constructor } ? "class" : "method";
 
     private static bool IsLocal(ISymbol symbol) =>
         new IsLocalSymbol(symbol)

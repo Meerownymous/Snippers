@@ -52,7 +52,12 @@ public sealed class CopiedBodyRule() : RuleEnvelope(
     private static string Outline(IEnumerable<SyntaxToken> tokens) =>
         string.Join(
             " ",
-            tokens.Select(token => token.IsKind(SyntaxKind.IdentifierToken) ? "name" : token.Text)
+            tokens.Select(token =>
+                token.IsKind(SyntaxKind.IdentifierToken)
+                    ? "name"
+                    : new TokenText(token)
+                        .Value()
+            )
         );
 
     private static void Report(

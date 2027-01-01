@@ -35,6 +35,7 @@ public sealed class BodyShape(IMethodSymbol method, MethodDeclarationSyntax decl
         symbol switch
         {
             IParameterSymbol parameter when IsArgumentName(name) => $"argument#{parameter.Ordinal}",
+            IFieldSymbol { CorrespondingTupleField: { } element } => FullName(element),
             _ when labelByVariable.TryGetValue(symbol.OriginalDefinition, out var label) =>
                 IsPropertyName(name) ? $"{label} {name.Text}" : label,
             _ when SymbolEqualityComparer.Default.Equals(symbol.OriginalDefinition, method) => "this method",
@@ -47,7 +48,7 @@ public sealed class BodyShape(IMethodSymbol method, MethodDeclarationSyntax decl
 
     private static string OwnShape(ISymbol member) =>
         member is IFieldSymbol { HasConstantValue: true } constant
-            ? $"{NameInClass(member)} = {constant.ConstantValue}"
+            ? $"{NameInClass(member)} = {SymbolDisplay.FormatPrimitive(constant.ConstantValue, quoteStrings: true, useHexadecimalNumbers: false)}"
             : NameInClass(member);
 
     private static string NameInClass(ISymbol member) =>
@@ -55,9 +56,15 @@ public sealed class BodyShape(IMethodSymbol method, MethodDeclarationSyntax decl
             .Value();
 
     private static string TokenShape(SyntaxToken token, IMethodSymbol method) =>
-        token.IsKind(SyntaxKind.ThisKeyword) && token.Parent?.Parent is not MemberAccessExpressionSyntax
-            ? FullName(method.ContainingType)
-            : token.Text;
+        token.Kind() switch
+        {
+            SyntaxKind.ThisKeyword when !IsBeforeDot(token) => FullName(method.ContainingType),
+            SyntaxKind.BaseKeyword when !IsBeforeDot(token) && method.ContainingType.BaseType is { } parent => $"base {FullName(parent)}",
+            _ => new TokenText(token)
+                .Value()
+        };
+
+    private static bool IsBeforeDot(SyntaxToken token) => token.Parent?.Parent is MemberAccessExpressionSyntax;
 
     private static string FullName(ISymbol symbol) =>
         new SymbolText(symbol)
@@ -65,5 +72,6 @@ public sealed class BodyShape(IMethodSymbol method, MethodDeclarationSyntax decl
 
     private static bool IsArgumentName(SyntaxToken name) => name.Parent?.Parent is NameColonSyntax;
 
-    private static bool IsPropertyName(SyntaxToken name) => name.Parent?.Parent is AnonymousObjectMemberDeclaratorSyntax;
+    private static bool IsPropertyName(SyntaxToken name) =>
+        name.Parent?.Parent is AnonymousObjectMemberDeclaratorSyntax { NameEquals: null };
 }

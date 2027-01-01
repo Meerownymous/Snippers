@@ -209,8 +209,12 @@ public sealed class CopiedBodyRuleTests
     [InlineData("T[] Due<T>(T net) => new T[][] { new T[] { net, net, net, net, net, net, net, net, net } }[0];", "TAny[] Due<TAny>(TAny net) => new TAny[][] { new TAny[] { net, net, net, net, net, net, net, net, net } }[0];")]
     [InlineData("int Due(int net) => net > 1 ? Due(net - 1) + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 : 0;", "int Rest(int tax) => tax > 1 ? Rest(tax - 1) + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 : 0;")]
     [InlineData("int Due(int net) => Abs(given: net) + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15; private static int Abs(int given) => given;", "int Due(int net) => Abs(number: net) + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15; private static int Abs(int number) => number;")]
-    [InlineData("int Due(int net) => Math.Abs(value: net) + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15;", "int Due(int unused, int net) => Math.Abs(value: net) + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15;")]
+    [InlineData("int Due(int net) => Math.Max(val2: net, val1: 3) + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15;", "int Due(int unused, int net) => Math.Max(val2: net, val1: 3) + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15;")]
     [InlineData("int Due(int net) => Array.ConvertAll(new[] { net }, price => price + net)[0] + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15;", "int Due(int unused, int net) => Array.ConvertAll(new[] { net }, amount => amount + net)[0] + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15;")]
+    [InlineData("object Due(int net) => new { Price = net, Sum = 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15 };", "object Due(int tax) => new { Price = tax, Sum = 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15 };")]
+    [InlineData("int Due(int net, int tax) { var pair = (net, tax); return pair.net - pair.tax + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15; }", "int Due(int first, int second) { var both = (first, second); return both.first - both.second + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15; }")]
+    [InlineData("int Due((int net, int tax) pair) => pair.net - pair.tax + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15;", "int Due((int first, int second) both) => both.first - both.second + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15;")]
+    [InlineData("string Due(int net) => \"\"\"\n  first\n    second\n  \"\"\" + net + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15;", "string Due(int net) => \"\"\"\n      first\n        second\n      \"\"\" + net + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15;")]
     public void Rule_ReportsACopyInAnotherForm(string method, string copy) =>
         Assert.Equal(
             ["SNIP1040_CopiedBody", "SNIP1040_CopiedBody"],
@@ -267,11 +271,34 @@ public sealed class CopiedBodyRuleTests
     [InlineData("public sealed class CardPayment { private async System.Threading.Tasks.Task Due(int net) => throw new System.Exception($\"{net + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15}\"); } public sealed class GiftPayment { private System.Threading.Tasks.Task Due(int net) => throw new System.Exception($\"{net + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15}\"); }")]
     [InlineData("namespace Front { public static class Cuts { public static string Cut(this string text) => text; } } namespace Back { public static class Cuts { public static string Cut(this string text) => text; } } namespace Cards { using Front; public sealed class CardPayment { private string Due(string net) => net.Cut() + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15; } } namespace Gifts { using Back; public sealed class GiftPayment { private string Due(string net) => net.Cut() + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15; } }")]
     [InlineData("public sealed class CardPayment { private string Due<T>(T net) { string Name<TAny>(TAny given) => typeof(T).Name; return Name(1) + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15; } } public sealed class GiftPayment { private string Due<T>(T net) { string Name<TAny>(TAny given) => typeof(TAny).Name; return Name(1) + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15; } }")]
+    [InlineData("public sealed class CardPayment { private string Due(int net) => $\"{new { net }}\" + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15; } public sealed class GiftPayment { private string Due(int tax) => $\"{new { tax }}\" + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15; }")]
+    [InlineData("public sealed class CardPayment { private int Due(int net, int tax) { var pair = (net, tax); return pair.net - pair.tax + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15; } } public sealed class GiftPayment { private int Due(int net, int tax) { var pair = (net, tax); return pair.tax - pair.net + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15; } }")]
+    [InlineData("public sealed class CardPayment(int count) { private int Due() { count++; return count + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15; } } public sealed class GiftPayment { private int Due(int count) { count++; return count + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15; } }")]
+    [InlineData("public sealed class CardPayment { private const string NAME = null; private string Due(int net) => NAME + net + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15; } public sealed class GiftPayment { private const string NAME = \"\"; private string Due(int net) => NAME + net + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15; }")]
+    [InlineData("public class Prices { public int this[int net] => net; } public class Taxes { public int this[int net] => net; } public sealed class CardPayment : Prices { private int Due(int net) => base[net] + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15; } public sealed class GiftPayment : Taxes { private int Due(int net) => base[net] + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15; }")]
     public void Rule_PassesWhatIsNoCopyOfAnotherClass(string classes) =>
         Assert.Empty(
             new ReportedIds(
                 new CopiedBodyRule(),
                 classes.Replace("{0}", "=> net + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15;")
+            )
+        );
+
+    [Fact]
+    public void Rule_PassesCallsOfTwoFileLocalClasses() =>
+        Assert.Empty(
+            new ReportedIds(
+                new CopiedBodyRule(),
+                [
+                    CSharpSyntaxTree.ParseText(
+                        "file static class Tax { public static int Of(int net) => net + 1; } public sealed class CardPayment { private int Due(int net) => Tax.Of(net) + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15; }",
+                        path: "CardPayment.cs"
+                    ),
+                    CSharpSyntaxTree.ParseText(
+                        "file static class Tax { public static int Of(int net) => net - 1; } public sealed class GiftPayment { private int Due(int net) => Tax.Of(net) + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12 + 13 + 14 + 15; }",
+                        path: "GiftPayment.cs"
+                    )
+                ]
             )
         );
 

@@ -18,7 +18,9 @@ public sealed class SymbolText(ISymbol symbol, SymbolDisplayMemberOptions place)
         ).Select(part =>
             part.Symbol is ITypeParameterSymbol parameter
                 ? $"{parameter.TypeParameterKind}{parameter.Ordinal}"
-                : $"{part}"
+                : part.Symbol is INamedTypeSymbol { IsFileLocal: true } hidden
+                    ? $"{part} in {hidden.Locations[0].SourceTree?.FilePath}"
+                    : $"{part}"
         )
     )
 )

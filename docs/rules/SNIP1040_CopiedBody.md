@@ -72,8 +72,9 @@ These differences don't hide a copy:
 - another layout or other comments
 - an expression after `=>` in place of a block that returns it
 
-The rule only reports two bodies that do the same. If one calls another method, takes another value or returns another
-type, both pass. A field or a method of the class counts as the same if its name and its type are the same.
+If one body calls a method of another class, takes another value or returns another type, both pass. A field or a method
+of the class itself counts as the same if its name and its type are the same. If it does something else in each class,
+hand it to the shared class.
 
 ## What passes
 
@@ -81,6 +82,8 @@ type, both pass. A field or a method of the class counts as the same if its name
 | --- | --- |
 | a body of fewer than 30 tokens, which are names, signs and values | a class of its own would be longer than the copy |
 | two methods of the same class | both copies are in one place |
+| two parameters of the same type in another order | the rule can't tell it from `tax - net` in place of `net - tax` |
+| `this.total` beside `total`, `var` beside `int` | the rule compares the code as you wrote it |
 | a test method | each test shows its whole case |
 | a constructor, a property, an operator and a lambda | the rule only compares methods |
 | generated code, and a method that only generated code repeats | you can't change the other copy |
