@@ -137,10 +137,10 @@ Each rule has a page with its reason, an example and its severities:
 
 | Ids | Group |
 | --- | --- |
-| `SNIP1001` to `SNIP1035` | types, null, casts, reflection, exceptions, namespaces and options |
-| `SNIP2001` to `SNIP2008` | layout |
+| `SNIP1001` to `SNIP1039` | types, null, casts, reflection, exceptions, namespaces and options |
+| `SNIP2001` to `SNIP2009` | layout |
 | `SNIP3001` to `SNIP3004` | flow |
-| `SNIP4001` to `SNIP4013` | names and doc comments |
+| `SNIP4001` to `SNIP4015` | names and doc comments |
 | `SNIP5001_TestClass`, `SNIP5002_TestAssertion` | tests |
 
 ## Requirements
