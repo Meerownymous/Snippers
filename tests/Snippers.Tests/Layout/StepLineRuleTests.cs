@@ -208,6 +208,8 @@ public sealed class StepLineRuleTests
     [InlineData("Show(Math.Abs(like) + 1)")]
     [InlineData("Show(new(new Like(1)))")]
     [InlineData("Show([Math.Abs(like)])")]
+    [InlineData("Show(likes.Select(like => new Func<int>(() => Math.Abs(like))))")]
+    [InlineData("Show(\n    likes.Select(like => new Func<int>(() => Math.Abs(like)))\n)")]
     public void Rule_PassesOneStepInTheOnlyArgument(string call) =>
         Assert.Empty(
             new ReportedIds(

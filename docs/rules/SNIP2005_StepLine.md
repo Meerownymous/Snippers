@@ -71,6 +71,7 @@ These count as values, and any number of them may share a line:
 | a target-typed construction | `Show(new(order))` |
 | a construction of values | `Show(new Invoice(order, 1))` |
 | a lambda with one call | `posts.Any(post => known.Contains(post))` |
+| a lambda inside such a lambda, on one line or with a break around the argument | `Task.WhenAll(posts.Select(post => Task.Run(() => post.Text())))` |
 | everything inside an interpolated string or an attribute | `$"{posts.Distinct().Count()}"` |
 | a chain that starts at a value written out in the code | `"draft,paid".Split(',').Count()` |
 

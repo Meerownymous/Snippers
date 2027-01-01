@@ -61,6 +61,7 @@ public sealed class NeedlessBreakRule() : RuleEnvelope(
         new BeginsLine(closing)
             .Holds() &&
         !SpansLines(value) &&
+        !IsBrokenNest(value) &&
         !HoldsRemark(
             opening.TrailingTrivia
                 .Concat(value.GetLeadingTrivia())
@@ -103,6 +104,18 @@ public sealed class NeedlessBreakRule() : RuleEnvelope(
                     .Holds(),
             _ => false
         };
+
+    private static bool IsBrokenNest(SyntaxNode value) =>
+        new BeginsLine(value.GetFirstToken())
+            .Holds() &&
+        value.DescendantNodesAndSelf()
+            .OfType<AnonymousFunctionExpressionSyntax>()
+            .Any(outer =>
+                outer.Body
+                    .DescendantNodesAndSelf()
+                    .OfType<AnonymousFunctionExpressionSyntax>()
+                    .Any()
+            );
 
     private static bool GoesOn(ExpressionSyntax call) =>
         call.Parent is ExpressionSyntax whole &&

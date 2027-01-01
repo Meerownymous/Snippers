@@ -323,6 +323,56 @@ public sealed class RuleAgreementTests
         """,
         "SNIP2005_StepLine", "SNIP2005_StepLine"
     )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                posts.Select(post => tasks.Run(() => drafts.Of(post)))
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            posts.Concat(
+                removed.Select(id => (Id: id, Queue: (Action)(() => session.Delete<Order>(id))))
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            posts.Select(
+                post => tasks.Run(() => drafts.Of(post))
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(posts.Select(post => tasks.Run(() => drafts.Of(post))));
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            posts.Concat(removed.Select(id => (Id: id, Queue: (Action)(() => session.Delete<Order>(id)))));
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            posts.Select(post => tasks.Run(() => drafts.Of(post)));
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(posts.Select(post => tasks.Run(() => drafts.Of(post)))
+            );
+        """,
+        "SNIP2007_NeedlessBreak"
+    )]
     public void Rules_AgreeOnWhatTheyReport(string member, params string[] ids) =>
         Assert.Equal(
             ids,
