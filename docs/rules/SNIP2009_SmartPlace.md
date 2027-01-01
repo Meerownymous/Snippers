@@ -49,5 +49,6 @@ may be in files of their own. If two overloads make two classes, each one belong
 | The extension method | Why |
 | --- | --- |
 | makes a class of another project or of a package | you can't add to its file |
+| makes a class nested in the class of the extension methods | the two already stand together |
 | makes a class in another namespace | its file has another namespace, so the parts would be two classes |
 | makes no object, such as one that runs what it builds | it belongs to no class |

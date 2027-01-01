@@ -37,7 +37,7 @@ public sealed class SmartPlaceRule() : RuleEnvelope(
             .SelectMany(smart =>
                 context.OperationBlocks
                     .OfType<IBlockOperation>()
-                    .SelectMany(body => new MadeClass(body, smart.Name))
+                    .SelectMany(body => new MadeClass(body, Name(smart)))
                     .Select(made => (smart, Holder(smart.ContainingType), made))
             );
 
@@ -62,7 +62,7 @@ public sealed class SmartPlaceRule() : RuleEnvelope(
     {
         foreach (var overloads in
             smarts.Where(smart => MayStandTogether(smart.Owner, smart.Made, context.Options))
-                .GroupBy(smart => (smart.Owner.ToDisplayString(), smart.Smart.Name, smart.Made.ToDisplayString()))
+                .GroupBy(smart => (smart.Owner.ToDisplayString(), Name(smart.Smart), smart.Made.ToDisplayString()))
         )
         {
             var (first, owner, made) = overloads.OrderBy(smart => Place(smart.Smart), StringComparer.Ordinal)
@@ -74,7 +74,7 @@ public sealed class SmartPlaceRule() : RuleEnvelope(
                         descriptor,
                         new AuthoredLocation(first, context.Options)
                             .Value(),
-                        first.Name,
+                        Name(first),
                         made.Name,
                         isHome
                             ? $"Make '{owner.Name}' partial, so the file of each other class can add to it"
@@ -86,12 +86,21 @@ public sealed class SmartPlaceRule() : RuleEnvelope(
 
     private static bool MayStandTogether(INamedTypeSymbol owner, INamedTypeSymbol made, AnalyzerOptions options) =>
         SymbolEqualityComparer.Default.Equals(owner.ContainingNamespace, made.ContainingNamespace)
+        && !IsNestedIn(made, owner)
         && made.Locations
             .Any(location =>
                 location.SourceTree is { } file
                 && !new IsGenerated(file, options)
                     .Holds()
             );
+
+    private static bool IsNestedIn(INamedTypeSymbol made, INamedTypeSymbol owner) =>
+        made.ContainingType is { } surrounding &&
+        (SymbolEqualityComparer.Default.Equals(surrounding, owner) || IsNestedIn(surrounding, owner));
+
+    private static string Name(ISymbol smart) =>
+        new AuthoredName(smart)
+            .Value();
 
     private static bool SharesFile(ISymbol smart, INamedTypeSymbol made) =>
         smart.Locations

@@ -40,6 +40,7 @@ public sealed class SmartPlaceRuleTests
     [InlineData("namespace Shop; public static partial class PostSmarts { public static IPosts Trimmed(IPosts posts) => new TrimmedPosts(posts); }")]
     [InlineData("namespace Shop.Pages; public static class PostSmarts { public static IPosts Trimmed(this IPosts posts) => new TrimmedPosts(posts); }")]
     [InlineData("namespace Shop; public static partial class PostSmarts { public static IPosts Joined(this IPosts posts, IPosts more) => new JoinedPosts(posts, more); } public sealed class JoinedPosts(IPosts first, IPosts second) : IPosts { public string Post(int id) => first.Post(id); public IPosts With(IPosts more) => second; }")]
+    [InlineData("namespace Shop; public static class PostSmarts { public static IPosts Kept(this IPosts posts) => new KeptPosts(posts); private sealed class KeptPosts(IPosts inner) : IPosts { public string Post(int id) => inner.Post(id); public IPosts With(IPosts more) => more; } }")]
     public void Rule_PassesASmartThatHasNoOtherPlace(string smarts) =>
         Assert.Empty(
             new ReportedIds(

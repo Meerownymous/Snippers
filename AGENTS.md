@@ -76,6 +76,7 @@ If several folders use a part, it is in `src/Snippers` itself. If only one folde
 | Part | What it returns |
 | --- | --- |
 | `new AuthoredLocation(symbol, options)` | the place of a report, outside the generated files |
+| `new AuthoredName(symbol)` | the name in the code, for a getter the name of its property |
 | `new ListedNames(options, place, "snippers.empty_types")` | the names that a project lists under a key of its `.editorconfig` |
 | `new IsOfTheCode(assembly, compilation, options)` | whether it belongs to a project of the code; false for a package and the SDK |
 | `new ProjectNames(compilation, options, "snippers.storing_types")` | the names listed under a key for any file of the project |
