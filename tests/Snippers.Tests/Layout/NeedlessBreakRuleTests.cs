@@ -235,6 +235,14 @@ public sealed class NeedlessBreakRuleTests
             );
         """
     )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                texts.Of(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)
+            ).Author(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa);
+        """
+    )]
     public void Rule_ReportsOneValueOnALineOfItsOwn(string member) =>
         Assert.Equal(
             ["SNIP2007_NeedlessBreak"],
@@ -511,6 +519,22 @@ public sealed class NeedlessBreakRuleTests
                 texts.Of(order)
             #endif
             );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                texts.Of(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)
+            ).Author.Nameeeeeeeeeeeeeeeeeeeeeeeeeeeeeee;
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(texts.Of(
+                new Invoice(order, 1)
+            ), post => posts.Contains(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbb));
         """
     )]
     public void Rule_PassesABreakThatSeparatesSomething(string member) =>

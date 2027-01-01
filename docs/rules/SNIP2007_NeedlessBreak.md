@@ -78,5 +78,5 @@ var recall = new RamMemory()
 | a value that spans lines itself | each of its lines has a step |
 | an argument of two steps, such as `texts.Of(names.Of(order))` or a chain of two calls | [SNIP2005_StepLine](SNIP2005_StepLine.md) asks for the break |
 | two arguments or more | one below the other, they read as a list |
-| a value or a call that makes its line longer than 120 characters, with the closing signs behind it | you would have to scroll to read it |
+| a value or a call that makes its line longer than 120 characters, with everything that stays behind it | you would have to scroll to read it |
 | a value next to a comment or a directive | the comment or directive needs its line |
