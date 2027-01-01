@@ -4,12 +4,14 @@
 | --- | --- |
 | warning | error |
 
-`FirstOrDefault()` returns null if it finds nothing, or `0` for a number. A missing price then looks like a price of 0.
-So we decide in the query itself what a missing element means.
+`FirstOrDefault()` returns null if it finds nothing, or `0` for a number, so a missing price looks like a price of 0.
+We model the code so that null never occurs and no `if` has to check for it.
 
-## Nobody needs to know
+The code below only shows examples of how to do that. Any other form without null and without a check is just as good.
 
-If it doesn't matter whether there is an element, we loop over at most one:
+## Example: nobody needs to know
+
+If it doesn't matter whether there is an element, a loop over at most one is enough:
 
 ```csharp
 // Breaks the rule
@@ -28,9 +30,9 @@ public void Remind(IEnumerable<Invoice> overdue)
 }
 ```
 
-## The caller has to know
+## Example: the caller has to know
 
-If the caller has to handle the missing case, the query returns it as a type of its own. Each element becomes a `OneOf`
+If the caller has to handle the missing case, the query can return it as a type of its own. Each element becomes a `OneOf`
 of the NuGet package `OneOf`, and the missing case is the default:
 
 ```csharp
@@ -54,10 +56,10 @@ public OneOf<Invoice, NoInvoice> Invoice(Guid orderId) =>
 The caller then handles both cases with `Match`, as [SNIP1017_OneOfMatch](SNIP1017_OneOfMatch.md) shows. If the elements
 are interfaces, write `OneOf<IInvoice, NoInvoice>.FromT0(invoice)`, because C# doesn't convert an interface implicitly.
 
-### A database
+## Example: a database
 
-Entity Framework can't translate a `OneOf` to SQL, and its `FirstOrDefaultAsync` takes no default. We load at most one
-row and name the missing case afterwards:
+Entity Framework can't translate a `OneOf` to SQL, and its `FirstOrDefaultAsync` takes no default. You can load at
+most one row and name the missing case afterwards:
 
 ```csharp
 // Follows it
@@ -70,7 +72,9 @@ public async Task<OneOf<Invoice, NoInvoice>> Invoice(Guid orderId) =>
         .FirstOrDefault(new NoInvoice(orderId));
 ```
 
-### A dictionary
+## Example: a dictionary
+
+`TryGetValue` tells you whether the key is there, so no null occurs:
 
 ```csharp
 // Follows it
@@ -90,12 +94,12 @@ It checks every method of a library or the SDK whose name ends in `OrDefault` or
 | `GetValueOrDefault(key)` of a dictionary | yes |
 | `FirstOrDefault() is { } invoice`, where a check follows at once | yes |
 | `FirstOrDefault(defaultValue: default)` | yes |
-| `FirstOrDefault()` inside a query that becomes SQL | yes, use `Take(1)` there |
+| `FirstOrDefault()` inside a query that becomes SQL | yes, `Take(1)` works there |
 | `FirstOrDefault(new NoInvoice(orderId))`, `FirstOrDefault("Untitled")` | no |
 | `GetValueOrDefault()` of a value such as `int?` | no |
 | a method of your own code | no, but [SNIP1026_NullableSignature](SNIP1026_NullableSignature.md) reports the `?` in its signature |
 
-`ElementAtOrDefault` has no overload for the missing case. Use `Skip(2)` and `FirstOrDefault` with a default instead.
+`ElementAtOrDefault` has no overload for the missing case. `Skip(2)` and `FirstOrDefault` with a default do the same.
 
 The rule can't see other methods that return null for a missing element, such as `List.Find`, `MinBy` and `FindAsync` of
 Entity Framework.
