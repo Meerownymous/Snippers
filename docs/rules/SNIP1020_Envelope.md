@@ -41,6 +41,11 @@ An envelope in a project that you reference counts too. One from a package doesn
 
 A record and a struct can't derive from an envelope, so the rule asks you to make them a class.
 
+### A class with another base class
+
+A class can't have a second base class. So the rule accepts a class that already derives from another one, such as a
+`NoStockException : Exception, IRefusal`.
+
 ## An interface with a generic member
 
 A lambda can't implement a generic member such as `T Archive<T>()`. If an interface has one, its classes implement it

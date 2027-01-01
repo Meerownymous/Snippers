@@ -32,6 +32,9 @@ public sealed class EnvelopeRuleTests
     [InlineData("public sealed class CardPayment() : PaymentEnvelope(() => true), IPayment;")]
     [InlineData("public interface IReceipt { string Text(); } public sealed class PaperReceipt : IReceipt { public string Text() => \"Paid\"; }")]
     [InlineData("public interface IRefund : IPayment { }")]
+    [InlineData("public sealed class FailedPayment : System.Exception, IPayment { public bool IsSettled() => false; }")]
+    [InlineData("public abstract class Receipt { } public sealed class CardPayment : Receipt, IPayment { public bool IsSettled() => true; }")]
+    [InlineData("public abstract record Receipt; public sealed record CardPayment : Receipt, IPayment { public bool IsSettled() => true; }")]
     public void Rule_PassesTheWearerAndAnInterfaceWithoutEnvelope(string snippet) =>
         Assert.Empty(
             new ReportedIds(
