@@ -42,8 +42,8 @@ code still needs its pragma, so a reader sees the exception where it is.
 - A line in an `.editorconfig` or a `.globalconfig` that sets a rule, or all of them, below `error`
 - The key `generated_code` with any value except `false`, because the rules skip generated code
 
-You can't switch this rule off with a pragma, an `.editorconfig` or `NoWarn`. If a project sets `RunAnalyzers` to
-`false`, the build fails with `SNIP0002`.
+You can't switch this rule off with a pragma, an `.editorconfig` or `NoWarn`. If a project switches the
+rules off with `RunAnalyzers` or `RunAnalyzersDuringBuild`, the build fails with `SNIP0002`.
 
 ## What passes
 

@@ -15,3 +15,10 @@ public sealed class EvaluatedNodes(SyntaxNode node) : IEnumerable<SyntaxNode>
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }
+
+/// <summary>What happens when a piece of code is evaluated.</summary>
+public static partial class EvaluationSmarts
+{
+    /// <summary>Node and everything inside it, except the bodies of nested callables.</summary>
+    public static IEnumerable<SyntaxNode> Evaluated(this SyntaxNode node) => new EvaluatedNodes(node);
+}

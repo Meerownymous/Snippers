@@ -10,11 +10,10 @@ namespace Snippers.Names;
 /// <summary>Inspection that reports every fault in each doc comment, even in a project without a documentation file.</summary>
 public sealed class CommentInspection(
     Func<string, SyntaxToken, AnalyzerOptions, IEnumerable<object[]>> faults
-) : IInspection
+) : InspectionEnvelope((analysis, finding) =>
+    analysis.RegisterSyntaxTreeAction(file => Report(file, faults, finding))
+)
 {
-    public void Begin(AnalysisContext analysis, DiagnosticDescriptor finding) =>
-        analysis.RegisterSyntaxTreeAction(file => Report(file, faults, finding));
-
     private static void Report(
         SyntaxTreeAnalysisContext context,
         Func<string, SyntaxToken, AnalyzerOptions, IEnumerable<object[]>> faults,

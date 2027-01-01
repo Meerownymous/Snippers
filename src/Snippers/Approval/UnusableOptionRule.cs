@@ -19,12 +19,7 @@ public sealed class UnusableOptionRule() : RuleEnvelope(
 {
     private static void Report(CompilationAnalysisContext context, DiagnosticDescriptor descriptor)
     {
-        foreach (var (mistake, place) in
-            MistakesOfOptions(context)
-                .Concat(
-                    BoundariesWithoutStorage(context)
-                )
-        )
+        foreach (var (mistake, place) in MistakesOfOptions(context))
             context.ReportDiagnostic(
                 Diagnostic.Create(descriptor, place, mistake)
             );
@@ -51,37 +46,6 @@ public sealed class UnusableOptionRule() : RuleEnvelope(
                 new OptionMistakes(option.Key, option.Options, context.Compilation)
                     .Select(mistake => (mistake, Location.Create(option.File, new TextSpan(0, 0))))
             );
-
-    private static IEnumerable<(string Mistake, Location Place)> BoundariesWithoutStorage(CompilationAnalysisContext context) =>
-        KnowsWhatIsStored(context)
-            ? Enumerable.Empty<(string, Location)>()
-            : new DeclaredSymbols(context.Compilation.Assembly.GlobalNamespace)
-                .Select(symbol =>
-                    (
-                        Symbol: symbol,
-                        Place: new AuthoredLocation(symbol, context.Options)
-                            .Value()
-                    )
-                ).Where(declared =>
-                    declared.Symbol
-                        .AllInterfaces
-                        .Where(contract => contract.TypeArguments.Any(argument => argument.TypeKind != TypeKind.TypeParameter))
-                        .Any(contract =>
-                            new ListedNames(context.Options, declared.Place, "snippers.boundary_interfaces")
-                                .Contains(contract.Name)
-                        )
-                ).Take(1)
-                .Select(declared =>
-                    ("'snippers.boundary_interfaces' does nothing alone. Say what is stored, for example with 'snippers.storing_types'.", declared.Place)
-                );
-
-    private static bool KnowsWhatIsStored(CompilationAnalysisContext context) =>
-        new[] { "snippers.storing_types", "snippers.stored_types", "snippers.stored_namespaces", "snippers.inner_namespaces" }
-            .Any(key => IsListed(context, key));
-
-    private static bool IsListed(CompilationAnalysisContext context, string key) =>
-        new ProjectNames(context.Compilation, context.Options, key)
-            .Any();
 
     private static IEnumerable<SyntaxTree> AuthoredFiles(CompilationAnalysisContext context) =>
         context.Compilation

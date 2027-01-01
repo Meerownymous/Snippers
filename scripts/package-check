@@ -174,6 +174,15 @@ project unrun Snippers.Harsh
 echo '<Project><PropertyGroup><RunAnalyzers>false</RunAnalyzers></PropertyGroup></Project>' > "$work/unrun/Directory.Build.props"
 breaks unrun
 says unrun "error SNIP0002:"
+project unrun-in-build Snippers.Harsh
+echo '<Project><PropertyGroup><RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild></PropertyGroup></Project>' > "$work/unrun-in-build/Directory.Build.props"
+breaks unrun-in-build
+says unrun-in-build "error SNIP0002:"
+# RunAnalyzers wins over RunAnalyzersDuringBuild, so the rules run here.
+project run-anyway Snippers.Harsh
+echo '<Project><PropertyGroup><RunAnalyzers>true</RunAnalyzers><RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild></PropertyGroup></Project>' > "$work/run-anyway/Directory.Build.props"
+breaks run-anyway
+reports run-anyway
 echo "Harsh turns down a line that approves no single file, and a build without its rules."
 
 category="dotnet_analyzer_diagnostic.category-Snippers.severity"

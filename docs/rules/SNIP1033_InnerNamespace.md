@@ -16,9 +16,6 @@ public string Title(Shop.Entities.Order order) => order.Title;
 public string Title(OrderLine line) => line.Title;
 ```
 
-[SNIP1032_StoredRecord](https://github.com/Meerownymous/Snippers/blob/main/docs/rules/SNIP1032_StoredRecord.md)
-gives the reasons in full and keeps these records out of the use cases.
-
 ## List your inner namespaces
 
 Write the full names in the `.editorconfig`, separated by commas. The namespaces below them are included:
@@ -29,8 +26,7 @@ snippers.inner_namespaces = Shop.Entities
 ```
 
 The list is empty by default. If several projects share the entities, set the key only for the folders that may not see
-them. Then also set `snippers.stored_namespaces` for all files, because `SNIP1032_StoredRecord` would otherwise not know
-in the other folders what is stored.
+them.
 
 ## What the rule reports
 

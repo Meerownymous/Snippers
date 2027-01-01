@@ -23,12 +23,7 @@ public sealed class OptionMistakes(string key, AnalyzerConfigOptions options, Co
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     private IEnumerable<string> Mistakes(string name) =>
-        key switch
-        {
-            "snippers.stored_types" => OfFullName(name),
-            "snippers.stored_namespaces" or "snippers.inner_namespaces" => OfNamespace(name),
-            _ => OfName(name)
-        };
+        key == "snippers.inner_namespaces" ? OfNamespace(name) : OfName(name);
 
     private bool IsKnown() =>
         typeof(RuleEnvelope).Assembly
@@ -44,21 +39,9 @@ public sealed class OptionMistakes(string key, AnalyzerConfigOptions options, Co
         return reader.ReadToEnd();
     }
 
-    private IEnumerable<string> OfFullName(string name) =>
-        name.Split('.')
-            .All(SyntaxFacts.IsValidIdentifier)
-                ? Misspelled(
-                    name,
-                    SimilarNames(name)
-                )
-                : new[] { $"'{name}' in '{key}' is no name. Leave out the brackets." };
-
     private IEnumerable<string> OfName(string name) =>
         SyntaxFacts.IsValidIdentifier(name)
-            ? Misspelled(
-                name,
-                SimilarNames(name)
-            )
+            ? Enumerable.Empty<string>()
             : new[] { $"'{name}' in '{key}' is no simple name. Leave out the namespace and the brackets." };
 
     private IEnumerable<string> OfNamespace(string name) =>
@@ -75,17 +58,6 @@ public sealed class OptionMistakes(string key, AnalyzerConfigOptions options, Co
             ? Enumerable.Empty<string>()
             : similar.Take(1)
                 .Select(actual => $"'{name}' in '{key}' is spelled '{actual}' in the code.");
-
-    private string[] SimilarNames(string name) =>
-        key is "snippers.boundary_interfaces" or "snippers.storing_types" or "snippers.stored_types"
-            ? compilation.SourceModule
-                .ReferencedAssemblySymbols
-                .Append(compilation.Assembly)
-                .SelectMany(assembly => assembly.TypeNames)
-                .Select(known => known.Split('`')[0])
-                .Where(known => known.Equals(name, StringComparison.OrdinalIgnoreCase))
-                .ToArray()
-            : Array.Empty<string>();
 
     private string[] SimilarNamespaces(string name) =>
         name.Split('.')
