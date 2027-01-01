@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: scripts/prose-check readme README.md docs/rules/*.md
+      - run: scripts/prose-check readme README.md src/Snippers.Boilerplate/README.md docs/rules/*.md
 
   description:
     # An edit of the title alone leaves the text as it was, so it is checked no second time.

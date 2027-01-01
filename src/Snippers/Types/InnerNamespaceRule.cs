@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -27,7 +26,11 @@ public sealed class InnerNamespaceRule() : RuleEnvelope(
             new IsReferencedNamespace(space, context.SemanticModel.Compilation)
                 .Holds()
         ).ToArray();
-        if (namespaces.Length > 0 && !IsForTests(context.Options))
+        if (
+            namespaces.Length > 0
+            && !new IsTestProject(context.Options)
+                .Holds()
+        )
             foreach (var node in
                 context.SemanticModel
                     .SyntaxTree
@@ -48,12 +51,6 @@ public sealed class InnerNamespaceRule() : RuleEnvelope(
                         )
                     );
     }
-
-    private static bool IsForTests(AnalyzerOptions options) =>
-        new ListedNames(
-            options.AnalyzerConfigOptionsProvider.GlobalOptions,
-            "build_property.IsTestProject"
-        ).Contains("true", StringComparer.OrdinalIgnoreCase);
 
     private static IEnumerable<INamedTypeSymbol> NamedSymbols(
         SyntaxNode node,

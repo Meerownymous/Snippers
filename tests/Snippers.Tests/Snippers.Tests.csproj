@@ -20,4 +20,11 @@
         <None Include="../../docs/rules/SNIP*.md" LinkBase="Pages" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
+    <!-- The helpers come from the sources of the package Snippers.Boilerplate. -->
+    <ItemGroup>
+        <Using Include="Snippers.Boilerplate" />
+        <Using Include="Snippers.Boilerplate.Testing" />
+    </ItemGroup>
+    <Import Project="../../src/Snippers.Boilerplate/Snippers.Boilerplate.targets" />
+
 </Project>

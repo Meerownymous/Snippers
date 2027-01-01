@@ -127,6 +127,18 @@ The package only checks the project that references it. `PrivateAssets="all"` ke
 publish yourself, and `dotnet add package` adds that line for you. If you list `IncludeAssets`, include `build`, because
 that is where the rules are.
 
+## Your library can have rules of its own
+
+As the author of a library, I want to check how others use it, without writing the code around each rule.
+
+```bash
+dotnet add package Snippers.Boilerplate --prerelease
+```
+
+It brings that code as C# files, and your own rule project compiles them. Its
+[README](https://github.com/Meerownymous/Snippers/blob/main/src/Snippers.Boilerplate/README.md) shows a first rule and
+its test.
+
 ---
 
 ## Rules

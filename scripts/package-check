@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Packs Snippers.Tolerant and Snippers.Harsh and builds projects that reference them, to prove that every rule ran.
+# Packs Snippers.Boilerplate too, and builds the rule projects of tests/RuleProjects with it.
 # The proven packages end up in artifacts/.
 #
 # usage: scripts/package-check [VERSION]
@@ -75,12 +76,13 @@ bulk_editorconfig() {
     printf '[*.cs]\n%s = %s\n' "$2" "$3" >> "$work/$1/.editorconfig"
 }
 
+# One node builds it all, because a sandbox may keep several nodes from connecting to each other.
 builds() {
-    dotnet build "$work/$1" > "$work/$1.log" 2>&1 || failed "$1 was to build" "$1"
+    dotnet build "$work/$1" -maxcpucount:1 > "$work/$1.log" 2>&1 || failed "$1 was to build" "$1"
 }
 
 breaks() {
-    ! dotnet build "$work/$1" > "$work/$1.log" 2>&1 || failed "$1 was to fail its build" "$1"
+    ! dotnet build "$work/$1" -maxcpucount:1 > "$work/$1.log" 2>&1 || failed "$1 was to fail its build" "$1"
 }
 
 # Each rule reports its own breach with the given severity, or with the one its page names for Harsh, and passes the code
@@ -117,15 +119,29 @@ for rule in $rules; do
 done
 
 dotnet pack "$repo/src/Snippers" --configuration Release --output "$work/packages" -p:Version="$version"
+dotnet pack "$repo/src/Snippers.Boilerplate" --configuration Release --output "$work/packages" -p:Version="$version"
 
 # The stubs stay out of the folder that ends up in artifacts/, for that one is published.
 dotnet pack "$repo/tests/LibraryStubs" --configuration Release --output "$work/stubs" -p:Version="$version"
 
-# The projects take their packages from these packs alone, into a cache of their own.
+# The projects take our packages from these packs alone, into a cache of their own. What a rule project needs of Roslyn
+# comes from the cache of the machine, where the packs above have just restored it.
+restored="$(dotnet nuget locals global-packages --list | sed 's/^global-packages: //')"
 export NUGET_PACKAGES="$work/cache"
 cat > "$work/nuget.config" <<CONFIG
 <configuration>
-    <packageSources><clear /><add key="check" value="$work/packages" /><add key="stubs" value="$work/stubs" /></packageSources>
+    <packageSources>
+        <clear />
+        <add key="check" value="$work/packages" />
+        <add key="stubs" value="$work/stubs" />
+        <add key="restored" value="$restored" />
+    </packageSources>
+    <packageSourceMapping>
+        <clear />
+        <packageSource key="check"><package pattern="Snippers.*" /></packageSource>
+        <packageSource key="stubs"><package pattern="LibraryStubs" /></packageSource>
+        <packageSource key="restored"><package pattern="*" /></packageSource>
+    </packageSourceMapping>
 </configuration>
 CONFIG
 
@@ -253,6 +269,30 @@ builds referring
 reports referring warning
 grep -rqx "build_property.SnippersProjects = library" "$work"/referring/obj || failed "referring was to name its one project"
 echo "The rules know the projects of the code from its packages."
+
+# One build compiles two rule projects, runs the rules of both and compiles the helpers that test them.
+for name in Strict Bare Tests; do
+    mkdir "$work/$name"
+    cp "$repo/tests/RuleProjects/$name"/*.cs* "$work/$name/"
+done
+cp "$repo/tests/RuleProjects/Tests/.editorconfig" "$work/Tests/"
+export CheckedVersion="$version"
+builds Tests
+says Tests "/PaidOrder\.cs(.*: warning STRICT1_Class: .*https://example\.com/strict/STRICT1_Class\.md"
+says Tests "/IOrder\.cs(.*: warning BARE1_Interface: .*https://example\.com/bare#BARE1_Interface"
+found="$(dotnet "$work/Tests/bin/Debug/net10.0/Tests.dll")"
+[ "$found" = "STRICT1_Class BARE1_Interface" ] || failed "the helpers were to find both rules, and found: $found"
+! grep -Eq "/snippers\.boilerplate/.*: (warning|error) " "$work/Tests.log" || failed "no analyzer was to report the delivered sources" Tests
+# NuGet sets PrivateAssets by this line, so a rule package never asks its users for the sources.
+grep -q "<developmentDependency>true<" "$work/cache/snippers.boilerplate/$version/snippers.boilerplate.nuspec" ||
+    failed "Snippers.Boilerplate was to be a development dependency"
+echo "Snippers.Boilerplate gives two rule projects their code, their category and their pages."
+
+# Without a category, no key of an .editorconfig would set the severity of all its rules.
+sed -i.bak '/<SnippersRuleCategory>/d' "$work/Bare/Bare.csproj"
+breaks Bare
+says Bare "error SNIP0003:"
+echo "A rule project without a category or a page does not build."
 
 rm -rf "$repo/artifacts"
 cp -R "$work/packages" "$repo/artifacts"

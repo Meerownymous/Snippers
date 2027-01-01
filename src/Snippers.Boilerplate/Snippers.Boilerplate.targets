@@ -1,0 +1,39 @@
+<Project>
+
+    <!-- A test project compiles the helpers that test a rule. Every other project compiles the code around a rule. -->
+    <ItemGroup>
+        <Compile Condition="'$(IsTestProject)' == 'true'" Include="$(MSBuildThisFileDirectory)Testing/*.cs" Visible="false" />
+        <Compile Condition="'$(IsTestProject)' != 'true'" Include="$(MSBuildThisFileDirectory)*.cs" Visible="false" />
+    </ItemGroup>
+
+    <!-- The second part of PagedDescriptor, with the category and the page that the project sets for its rules. -->
+    <Target Name="WriteRulePage" BeforeTargets="BeforeCompile;CoreCompile" Condition="'$(IsTestProject)' != 'true'">
+        <Error Condition="'$(SnippersRuleCategory)' == '' Or '$(SnippersRulePage)' == ''"
+               Code="SNIP0003"
+               Text="Snippers.Boilerplate needs two properties of this project: SnippersRuleCategory, such as Shop, and SnippersRulePage, such as https://example.com/rules/{id}.md." />
+        <PropertyGroup>
+            <SnippersRulePageFile>$(IntermediateOutputPath)Snippers.Boilerplate.g.cs</SnippersRulePageFile>
+            <SnippersRulePageCode>
+// &lt;auto-generated/&gt;
+#pragma warning disable
+namespace Snippers.Boilerplate
+{
+    public sealed partial class PagedDescriptor
+    {
+        private const string CATEGORY = @"$(SnippersRuleCategory)";
+        private const string PAGE = @"$(SnippersRulePage)";
+    }
+}
+</SnippersRulePageCode>
+        </PropertyGroup>
+        <WriteLinesToFile File="$(SnippersRulePageFile)"
+                          Lines="$([MSBuild]::Escape($(SnippersRulePageCode)))"
+                          Overwrite="true"
+                          WriteOnlyWhenDifferent="true" />
+        <ItemGroup>
+            <Compile Include="$(SnippersRulePageFile)" />
+            <FileWrites Include="$(SnippersRulePageFile)" />
+        </ItemGroup>
+    </Target>
+
+</Project>

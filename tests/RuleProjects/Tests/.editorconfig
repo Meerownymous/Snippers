@@ -1,0 +1,6 @@
+root = true
+
+# Both rules are errors by themselves, so this project only builds if each has its own category.
+[*.cs]
+dotnet_analyzer_diagnostic.category-Strict.severity = warning
+dotnet_analyzer_diagnostic.category-Bare.severity = warning
