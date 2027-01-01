@@ -42,8 +42,7 @@ public sealed class SmartPlaceRule() : RuleEnvelope(
                             body,
                             Name(smart)
                         )
-                    )
-                    .Select(made => (smart, Holder(smart.ContainingType), made))
+                    ).Select(made => (smart, Holder(smart.ContainingType), made))
             );
 
     private static bool IsExtension(IMethodSymbol method) =>
