@@ -49,6 +49,8 @@ new Post("/orders",
 );
 ```
 
+An interpolated or a raw string begins a new line, as any other argument does.
+
 ## One step as the only argument
 
 If there is only one argument, and it is one step on values, it stays on the line of its call:

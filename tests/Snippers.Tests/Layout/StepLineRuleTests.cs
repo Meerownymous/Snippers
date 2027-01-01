@@ -149,6 +149,26 @@ public sealed class StepLineRuleTests
         );
 
     [Fact]
+    public void Rule_ReportsAnInterpolatedTextOnTheLineOfItsCall() =>
+        Assert.Equal(
+            ["SNIP2005_StepLine"],
+            new ReportedIds(
+                new StepLineRule(),
+                """
+                using System;
+
+                public class Likes
+                {
+                    public string Text(string label, int likes) =>
+                        string.Concat($"{label}: ",
+                            Math.Abs(likes)
+                        );
+                }
+                """
+            )
+        );
+
+    [Fact]
     public void Rule_ReportsANameOnTheLineOfItsCall() =>
         Assert.Equal(
             ["SNIP2005_StepLine"],
