@@ -32,3 +32,12 @@ class has at least one of them. If the class has other public methods too,
 - A class with an extension method, or with an `extension(…)` block of C# 14
 - The class whose `Main` starts the program
 - A class with xunit tests
+- A class named like `Assert` of xunit, such as `AssertOrder`, in a project that references xunit
+
+```csharp
+public static class AssertOrder
+{
+    public static void Ships(IOrder order) =>
+        Assert.Equal("shipped", order.Status());
+}
+```

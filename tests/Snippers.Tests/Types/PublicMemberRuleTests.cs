@@ -112,6 +112,24 @@ public sealed class PublicMemberRuleTests
             new ReportedIds(new PublicMemberRule(), "public static class TitleSmarts { public static int Length(this string title) => 0; }")
         );
 
+    [Fact]
+    public void Rule_PassesAMethodOfAnAssertClass() =>
+        Assert.Empty(
+            new ReportedIds(
+                new PublicMemberRule(),
+                "public static class AssertInvoice { public static void Paid(bool paid) => Xunit.Assert.True(paid); }"
+            )
+        );
+
+    [Theory]
+    [InlineData("public static class AssertInvoice { public const int DUE_DAYS = 14; }")]
+    [InlineData("public sealed class AssertInvoice { public void Paid(bool paid) => Xunit.Assert.True(paid); }")]
+    public void Rule_ReportsWhatNoAssertClassNeeds(string snippet) =>
+        Assert.Equal(
+            ["SNIP1010_PublicMember"],
+            new ReportedIds(new PublicMemberRule(), snippet)
+        );
+
     [Theory]
     [InlineData("public sealed class InvoicedAttribute : System.Attribute { public string Currency { get; set; } = \"EUR\"; public int Days; }")]
     [InlineData("public ref struct Digits { public int Length() => 0; }")]
