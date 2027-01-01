@@ -42,7 +42,7 @@
       package cannot reference itself.
     -->
     <PropertyGroup>
-        <SnippersInUse>0.1.0-preview.8</SnippersInUse>
+        <SnippersInUse>0.1.0-preview.14</SnippersInUse>
         <SnippersInUseTargets>$(NuGetPackageRoot)snippers.harsh/$(SnippersInUse)/build/Snippers.Harsh.targets</SnippersInUseTargets>
     </PropertyGroup>
     <ItemGroup>
