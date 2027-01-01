@@ -164,6 +164,77 @@ public sealed class NeedlessBreakRuleTests
                 .aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa();
         """
     )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                texts.Of(order)
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                new Cached(new Posts(folder))
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                new(new Posts(folder))
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            posts.Concat(
+                posts.Where(post => post.IsDraft)
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                texts.Of(order).Length
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(texts.Of(order)
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                texts.Of(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                texts.Of(new Invoice(order, 1))
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                new Pair(new Invoice(order, 1), new Invoice(order, 2))
+            );
+        """
+    )]
     public void Rule_ReportsOneValueOnALineOfItsOwn(string member) =>
         Assert.Equal(
             ["SNIP2007_NeedlessBreak"],
@@ -186,14 +257,6 @@ public sealed class NeedlessBreakRuleTests
             Print(
                 order,
                 payment
-            );
-        """
-    )]
-    [InlineData(
-        """
-        public void Show() =>
-            Print(
-                texts.Of(order)
             );
         """
     )]
@@ -227,14 +290,6 @@ public sealed class NeedlessBreakRuleTests
         public void Show() =>
             Print(
                 left && right
-            );
-        """
-    )]
-    [InlineData(
-        """
-        public void Show() =>
-            Print(
-                new Cached(new Posts(folder))
             );
         """
     )]
@@ -353,14 +408,6 @@ public sealed class NeedlessBreakRuleTests
         """
         public void Show() =>
             Print(
-                new(new Posts(folder))
-            );
-        """
-    )]
-    [InlineData(
-        """
-        public void Show() =>
-            Print(
                 new(order) { Total = 1 }
             );
         """
@@ -369,6 +416,100 @@ public sealed class NeedlessBreakRuleTests
         """
         public void Show() =>
             Print(new Invoice(order, 1) // the open one
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                texts.Of(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                texts.Of(names.Of(order))
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                new Cached(texts.Of(order))
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                new(texts.Of(order))
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                posts.Where(post => post.IsDraft).Count()
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                orders.Invoice().Of(order)
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                texts.Of(order) // the open one
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                texts.Of(
+                    order,
+                    payment
+                )
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                order,
+                texts.Of(payment)
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                texts.Of(order) + 1
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+            #if DEBUG
+                texts.Of(order)
+            #endif
             );
         """
     )]

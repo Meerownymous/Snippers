@@ -33,9 +33,7 @@ public sealed class OptionMistakes(string key, AnalyzerConfigOptions options, Co
 
     private static string PageText(string page)
     {
-        using var reader = new StreamReader(
-            typeof(RuleEnvelope).Assembly.GetManifestResourceStream(page)
-        );
+        using var reader = new StreamReader(typeof(RuleEnvelope).Assembly.GetManifestResourceStream(page));
         return reader.ReadToEnd();
     }
 

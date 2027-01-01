@@ -87,9 +87,7 @@ public sealed class UnapprovedExceptionRule() : RuleEnvelope(
     private static void ReportSettings(CompilationAnalysisContext context, DiagnosticDescriptor descriptor)
     {
         foreach (var setting in new LoweredSettings(context.Compilation, context.Options, context.CancellationToken))
-            context.ReportDiagnostic(
-                Diagnostic.Create(descriptor, Location.None, setting)
-            );
+            context.ReportDiagnostic(Diagnostic.Create(descriptor, Location.None, setting));
     }
 
     private static bool IsRuleId(string text) =>

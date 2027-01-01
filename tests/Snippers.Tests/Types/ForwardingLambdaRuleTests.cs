@@ -166,9 +166,7 @@ public sealed class ForwardingLambdaRuleTests
     [InlineData("public sealed class TrimmedPosts(string text) : PostsEnvelope(id => text) { public TrimmedPosts() : this(Trimmed(1)) { } private static string Trimmed(int id) => $\"{id}\"; }")]
     [InlineData("public sealed class TrimmedPosts() : PostsEnvelope(new Func<int, string>[] { id => Trimmed(id) }[0]) { private static string Trimmed(int id) => $\"{id}\"; }")]
     public void Rule_PassesALambdaThatNoEnvelopeTakes(string snippet) =>
-        Assert.Empty(
-            new ReportedIds(new ForwardingLambdaRule(), new PostsEnvelopeFiles(snippet))
-        );
+        Assert.Empty(new ReportedIds(new ForwardingLambdaRule(), new PostsEnvelopeFiles(snippet)));
 
     [Fact]
     public void Rule_NamesTheMethod() =>

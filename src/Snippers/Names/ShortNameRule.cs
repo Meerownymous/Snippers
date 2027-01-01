@@ -20,9 +20,8 @@ public sealed class ShortNameRule() : RuleEnvelope(
 
     private static IEnumerable<object[]> Faults(ISymbol symbol)
     {
-        var count = new NameWords(
-            CountedName(symbol)
-        ).Count();
+        var count = new NameWords(CountedName(symbol))
+            .Count();
         if (count > MAX_WORDS &&
         !new IsTest(symbol)
             .Holds()

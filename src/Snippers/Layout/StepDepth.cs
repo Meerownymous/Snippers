@@ -17,8 +17,7 @@ public sealed class StepDepth(SyntaxNode node) : ScalarEnvelope<int>(() =>
             0,
             DepthWithin(function) - 1
         ),
-        ImplicitObjectCreationExpressionSyntax creation => DepthWithin(creation),
-        ObjectCreationExpressionSyntax creation => Math.Max(
+        BaseObjectCreationExpressionSyntax creation => Math.Max(
             creation.ArgumentList is { } arguments ? DepthOfConstruction(arguments) : 0,
             creation.Initializer is { } initializer ? DepthWithin(initializer) : 0
         ),
@@ -57,7 +56,7 @@ public sealed class StepDepth(SyntaxNode node) : ScalarEnvelope<int>(() =>
 
     private static bool HoldsConstruction(ArgumentSyntax argument) =>
         argument.DescendantNodes()
-            .OfType<ObjectCreationExpressionSyntax>()
+            .OfType<BaseObjectCreationExpressionSyntax>()
             .Any(creation => creation.ArgumentList is { Arguments.Count: > 0 });
 
     private static int DepthWithin(SyntaxNode node) =>

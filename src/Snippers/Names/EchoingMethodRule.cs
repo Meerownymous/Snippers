@@ -29,9 +29,7 @@ public sealed class EchoingMethodRule() : RuleEnvelope(
             && !new ListedNames(context.Options, place, "snippers.echoing_methods")
                 .Contains(method.Name)
         )
-            context.ReportDiagnostic(
-                Diagnostic.Create(descriptor, place, method.Name)
-            );
+            context.ReportDiagnostic(Diagnostic.Create(descriptor, place, method.Name));
     }
 
     private static bool Echoes(IMethodSymbol method) =>

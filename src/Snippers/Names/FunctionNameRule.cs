@@ -47,9 +47,7 @@ public sealed class FunctionNameRule() : RuleEnvelope(
     private static bool IsConversion(ITypeSymbol declared) =>
         declared is INamedTypeSymbol { Name: "Func", Arity: 2 } function
         && function.ContainingNamespace.ToDisplayString() == "System"
-        && IsNameable(
-            WithoutTask(function.TypeArguments[1])
-        );
+        && IsNameable(WithoutTask(function.TypeArguments[1]));
 
     private static bool IsNameable(ITypeSymbol made) =>
         made is not ITypeParameterSymbol

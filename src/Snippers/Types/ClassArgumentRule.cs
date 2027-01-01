@@ -54,9 +54,8 @@ public sealed class ClassArgumentRule() : RuleEnvelope(
             OriginalDefinition: { } generic
         }
         && generic.TypeParameters
-            .Skip(
-                list.Arguments.IndexOf(argument)
-            ).Take(1)
+            .Skip(list.Arguments.IndexOf(argument))
+            .Take(1)
             .Any(parameter =>
                 new IsWithoutValue(parameter, generic)
                     .Holds()

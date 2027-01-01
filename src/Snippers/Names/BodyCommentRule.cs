@@ -28,17 +28,13 @@ public sealed class BodyCommentRule() : RuleEnvelope(
                         .Skip(1)
                 ).SelectMany(Comments)
         )
-            context.ReportDiagnostic(
-                Diagnostic.Create(descriptor, comment.GetLocation())
-            );
+            context.ReportDiagnostic(Diagnostic.Create(descriptor, comment.GetLocation()));
     }
 
     private static IEnumerable<SyntaxTrivia> Comments(SyntaxToken token) =>
         LeadingComments(token)
             .Take(1)
-            .Concat(
-                token.TrailingTrivia.Where(IsOrdinaryComment)
-            );
+            .Concat(token.TrailingTrivia.Where(IsOrdinaryComment));
 
     private static IEnumerable<SyntaxTrivia> LeadingComments(SyntaxToken token) =>
         token.LeadingTrivia.Any(SyntaxKind.PragmaWarningDirectiveTrivia) ||

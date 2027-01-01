@@ -46,7 +46,7 @@ public sealed class NeedlessBreakRule() : RuleEnvelope(
                 BrokenOpening(list.LessThanToken, names[0], list.GreaterThanToken),
             InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax access } call =>
                 BrokenCall(call, access.OperatorToken),
-            ArgumentListSyntax { Arguments: { Count: 1 } values } list when IsPlain(values[0].Expression) || IsOneStep(values[0]) =>
+            ArgumentListSyntax { Arguments: { Count: 1 } values } list when IsPlain(values[0].Expression) || IsStepOfValues(values[0].Expression) =>
                 BrokenOpening(list.OpenParenToken, values[0], list.CloseParenToken),
             ParenthesizedExpressionSyntax group when IsPlain(group.Expression) =>
                 BrokenOpening(group.OpenParenToken, group.Expression, group.CloseParenToken),
@@ -92,20 +92,17 @@ public sealed class NeedlessBreakRule() : RuleEnvelope(
             ? [sign]
             : [];
 
-    private static bool IsOneStep(ArgumentSyntax value) =>
-        new StepDepth(value)
-            .Value() == 0 &&
-        value.Expression switch
+    private static bool IsStepOfValues(ExpressionSyntax value) =>
+        value switch
         {
-            BaseObjectCreationExpressionSyntax { Initializer: null } creation => !HoldsConstruction(creation),
-            LambdaExpressionSyntax { ExpressionBody: { } } => true,
+            LambdaExpressionSyntax { ExpressionBody: { } } => new StepDepth(value)
+                .Value() == 0,
+            MemberAccessExpressionSyntax access => IsStepOfValues(access.Expression),
+            BaseObjectCreationExpressionSyntax { Initializer: null } or InvocationExpressionSyntax =>
+                new IsOneStep(value)
+                    .Holds(),
             _ => false
         };
-
-    private static bool HoldsConstruction(SyntaxNode creation) =>
-        creation.DescendantNodes()
-            .OfType<BaseObjectCreationExpressionSyntax>()
-            .Any(part => part.ArgumentList is { Arguments.Count: > 0 });
 
     private static bool GoesOn(ExpressionSyntax call) =>
         call.Parent is ExpressionSyntax whole &&

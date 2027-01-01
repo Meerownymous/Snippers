@@ -67,9 +67,8 @@ public sealed class StepLineRuleTests
         );
 
     [Fact]
-    public void Rule_ReportsACallHoldingACallOnOneLine() =>
-        Assert.Equal(
-            ["SNIP2005_StepLine"],
+    public void Rule_PassesOneCallAsTheOnlyArgument() =>
+        Assert.Empty(
             new ReportedIds(
                 new StepLineRule(),
                 """
@@ -111,7 +110,7 @@ public sealed class StepLineRuleTests
     [Fact]
     public void Rule_ReportsACrowdedBodyBesideItsArrow() =>
         Assert.Equal(
-            ["SNIP2005_StepLine", "SNIP2005_StepLine"],
+            ["SNIP2005_StepLine"],
             new ReportedIds(
                 new StepLineRule(),
                 """
@@ -178,6 +177,53 @@ public sealed class StepLineRuleTests
                 }
                 """
             )
+        );
+
+    [Theory]
+    [InlineData("Show(Math.Abs(Math.Max(1, like)))")]
+    [InlineData("Show(new(Math.Abs(like)))")]
+    [InlineData("Show(Math.Abs(like).CompareTo(1))")]
+    [InlineData("Show((Math.Abs(like) + 1).CompareTo(1))")]
+    [InlineData("Show(Math.Abs(like) + Math.Abs(1))")]
+    public void Rule_ReportsMoreThanOneStepInTheOnlyArgument(string call) =>
+        Assert.NotEmpty(
+            new ReportedDiagnostics(
+                new StepLineRule(),
+                $$"""
+                using System;
+
+                public class Likes
+                {
+                    public void All(int like)
+                    {
+                        {{call}};
+                    }
+                }
+                """
+            ).Where(diagnostic => diagnostic.Id.StartsWith("SNIP"))
+        );
+
+    [Theory]
+    [InlineData("Show(Math.Abs(like))")]
+    [InlineData("Show(Math.Abs(like) + 1)")]
+    [InlineData("Show(new(new Like(1)))")]
+    [InlineData("Show([Math.Abs(like)])")]
+    public void Rule_PassesOneStepInTheOnlyArgument(string call) =>
+        Assert.Empty(
+            new ReportedIds(
+                new StepLineRule(),
+                $$"""
+                using System;
+
+                public class Likes
+                {
+                    public void All(int like)
+                    {
+                        {{call}};
+                    }
+                }
+                """
+            ).Where(id => id.StartsWith("SNIP"))
         );
 
     [Theory]
@@ -364,7 +410,7 @@ public sealed class StepLineRuleTests
     [Fact]
     public void Rule_ReportsAConstructionThatHoldsACallWithArguments() =>
         Assert.Equal(
-            ["SNIP2005_StepLine", "SNIP2005_StepLine"],
+            ["SNIP2005_StepLine"],
             new ReportedIds(
                 new StepLineRule(),
                 """
@@ -386,9 +432,8 @@ public sealed class StepLineRuleTests
         );
 
     [Fact]
-    public void Rule_ReportsAConstructionOfAConstructionOnTheLineOfItsCall() =>
-        Assert.Equal(
-            ["SNIP2005_StepLine"],
+    public void Rule_PassesAConstructionOfAConstructionOnTheLineOfItsCall() =>
+        Assert.Empty(
             new ReportedIds(
                 new StepLineRule(),
                 """

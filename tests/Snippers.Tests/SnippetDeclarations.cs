@@ -7,9 +7,7 @@ namespace Snippers.Tests;
 /// <summary>Everything a file declares outside of namespaces, as the compiler sees it.</summary>
 public sealed class SnippetDeclarations(SyntaxTree file) : IEnumerable<INamedTypeSymbol>
 {
-    public SnippetDeclarations(string snippet) : this(
-        CSharpSyntaxTree.ParseText(snippet)
-    )
+    public SnippetDeclarations(string snippet) : this(CSharpSyntaxTree.ParseText(snippet))
     { }
 
     public IEnumerator<INamedTypeSymbol> GetEnumerator() =>
