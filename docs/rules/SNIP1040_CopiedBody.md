@@ -70,6 +70,7 @@ These differences don't hide a copy:
 
 - other names for the method, its parameters, its local variables and the parameters of the constructor
 - another layout or other comments
+- `nameof(net)` beside `nameof(tax)`, if only the variable has another name
 - an expression after `=>` in place of a block that returns it
 
 If one body calls a method of another class, takes another value or returns another type, both pass. A field or a method
@@ -83,7 +84,7 @@ hand it to the shared class.
 | a body of fewer than 30 tokens, which are names, signs and values | a class of its own would be longer than the copy |
 | two methods of the same class | both copies are in one place |
 | two parameters of the same type in another order | the rule can't tell it from `tax - net` in place of `net - tax` |
-| `this.total` beside `total`, `var` beside `int` | the rule compares the code as you wrote it |
+| `this.total` beside `total`, `var` beside `int`, an interpolated raw string with another indentation | the rule compares the code as you wrote it |
 | a test method | each test shows its whole case |
 | a constructor, a property, an operator and a lambda | the rule only compares methods |
 | generated code, and a method that only generated code repeats | you can't change the other copy |

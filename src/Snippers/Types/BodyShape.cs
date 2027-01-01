@@ -35,7 +35,8 @@ public sealed class BodyShape(IMethodSymbol method, MethodDeclarationSyntax decl
         symbol switch
         {
             IParameterSymbol parameter when IsArgumentName(name) => $"argument#{parameter.Ordinal}",
-            IFieldSymbol { CorrespondingTupleField: { } element } => FullName(element),
+            IFieldSymbol { CorrespondingTupleField: { } element } =>
+                IsPropertyName(name) ? $"{FullName(element)} {name.Text}" : FullName(element),
             _ when labelByVariable.TryGetValue(symbol.OriginalDefinition, out var label) =>
                 IsPropertyName(name) ? $"{label} {name.Text}" : label,
             _ when SymbolEqualityComparer.Default.Equals(symbol.OriginalDefinition, method) => "this method",
@@ -73,5 +74,6 @@ public sealed class BodyShape(IMethodSymbol method, MethodDeclarationSyntax decl
     private static bool IsArgumentName(SyntaxToken name) => name.Parent?.Parent is NameColonSyntax;
 
     private static bool IsPropertyName(SyntaxToken name) =>
-        name.Parent?.Parent is AnonymousObjectMemberDeclaratorSyntax { NameEquals: null };
+        name.Parent?.FirstAncestorOrSelf<AnonymousObjectMemberDeclaratorSyntax>() is { NameEquals: null } member &&
+        member.Expression.GetLastToken() == name;
 }

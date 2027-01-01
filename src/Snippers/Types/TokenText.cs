@@ -8,6 +8,6 @@ public sealed class TokenText(SyntaxToken token) : ScalarEnvelope<string>(() =>
     token.Kind() is
         SyntaxKind.SingleLineRawStringLiteralToken or SyntaxKind.MultiLineRawStringLiteralToken or
         SyntaxKind.Utf8SingleLineRawStringLiteralToken or SyntaxKind.Utf8MultiLineRawStringLiteralToken
-        ? $"{token.Kind()} {token.ValueText}"
+        ? $"{token.Kind()} {SymbolDisplay.FormatLiteral(token.ValueText, quote: true)}"
         : token.Text
 );
