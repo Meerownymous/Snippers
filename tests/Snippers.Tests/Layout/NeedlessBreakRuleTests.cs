@@ -243,6 +243,21 @@ public sealed class NeedlessBreakRuleTests
             ).Author(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa);
         """
     )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                new Pair(post => post.IsDraft, draft => draft.IsOpen)
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(posts.Select(post => tasks.Run(() => drafts.Of(post)))
+            );
+        """
+    )]
     public void Rule_ReportsOneValueOnALineOfItsOwn(string member) =>
         Assert.Equal(
             ["SNIP2007_NeedlessBreak"],
@@ -535,6 +550,48 @@ public sealed class NeedlessBreakRuleTests
             Print(texts.Of(
                 new Invoice(order, 1)
             ), post => posts.Contains(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbb));
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(
+                posts.Select(post => tasks.Run(() => drafts.Of(post)))
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            posts.Concat(
+                removed.Select(id => (Id: id, Queue: (Action)(() => session.Delete<Order>(id))))
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            posts.Select(
+                post => tasks.Run(() => drafts.Of(post))
+            );
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            Print(posts.Select(post => tasks.Run(() => drafts.Of(post))));
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            posts.Concat(removed.Select(id => (Id: id, Queue: (Action)(() => session.Delete<Order>(id)))));
+        """
+    )]
+    [InlineData(
+        """
+        public void Show() =>
+            posts.Select(post => tasks.Run(() => drafts.Of(post)));
         """
     )]
     public void Rule_PassesABreakThatSeparatesSomething(string member) =>
