@@ -22,7 +22,10 @@ public sealed class RecordBehaviourRule() : RuleEnvelope(
         if (
             symbol.IsRecord &&
             new AuthoredBehaviour(symbol, context.Options)
-                .Any()
+                .Any(member =>
+                    !new IsPlatformMember(member, context.Compilation, context.Options)
+                        .Holds()
+                )
         )
             context.ReportDiagnostic(
                 Diagnostic.Create(
