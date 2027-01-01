@@ -136,6 +136,6 @@ a pull request with `prose-check commit`, and skips the commits of its base. A s
 | --- | --- | --- |
 | Commit message | an order that begins with its verb | 20 words |
 | Issue title, pull request title | an order that begins with its verb | 15 words |
-| Issue | `**Goal:**` in a line of its own, `## Why`, `## Today`, `## Done when` | 150 words |
+| Issue | `## Goal`, `## Why`, `## Today`, `## Done when` | 150 words |
 | Pull request | `## Goal`, `## What`, `## Why`, `## Verified` | 150 words |
 | README, page of a rule | text and code | 4 sentences in a row, 72 characters in a line of code |
