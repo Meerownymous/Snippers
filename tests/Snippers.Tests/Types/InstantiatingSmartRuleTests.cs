@@ -109,6 +109,25 @@ public sealed class InstantiatingSmartRuleTests
             new ReportedIds(new InstantiatingSmartRule(), new PostSmartsFile(method))
         );
 
+    [Theory]
+    [InlineData("static Task<string> Read(this IPosts posts) => new ReadPost(posts);")]
+    [InlineData("static Task<string> Read(this IPosts posts) { return new ReadPost(posts); }")]
+    [InlineData("static IPosts Given(this IPosts posts) => new GivenPosts((string)new ReadPost(posts));")]
+    public void Rule_ReportsAnObjectThatConvertsItself(string method) =>
+        Assert.Equal(
+            ["SNIP1025_InstantiatingSmart"],
+            new ReportedIds(new InstantiatingSmartRule(), new PostSmartsFile(method))
+        );
+
+    [Fact]
+    public void Rule_PassesAnObjectThatTheReturnedClassConverts() =>
+        Assert.Empty(
+            new ReportedIds(
+                new InstantiatingSmartRule(),
+                new PostSmartsFile("static PostOrNone Given(this string post) => new GivenPosts(post);")
+            )
+        );
+
     [Fact]
     public void Rule_NamesMethod() =>
         Assert.StartsWith(

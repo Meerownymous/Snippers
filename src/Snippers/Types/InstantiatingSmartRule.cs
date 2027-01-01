@@ -23,7 +23,7 @@ public sealed class InstantiatingSmartRule() : RuleEnvelope(
             IsExtension(context.OwningSymbol) &&
             context.OperationBlocks
                 .OfType<IBlockOperation>()
-                .Any(body => !Instantiates(body, name))
+                .Any(body => !Instantiates(body, name) || Converts(body, context))
         )
             context.ReportDiagnostic(
                 Diagnostic.Create(
@@ -50,6 +50,13 @@ public sealed class InstantiatingSmartRule() : RuleEnvelope(
                 .Value(),
             name
         );
+
+    private static bool Converts(IBlockOperation body, OperationBlockAnalysisContext context) =>
+        body.Descendants()
+            .Any(part =>
+                new ConvertsItself(part, context.Compilation, context.Options)
+                    .Holds()
+            );
 
     private static bool MakesOrHands(IOperation returned, string name) =>
         IsNewNamesake(returned, name) ||

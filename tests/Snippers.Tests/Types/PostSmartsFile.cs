@@ -34,6 +34,19 @@ public sealed class PostSmartsFile(string methods) : IEnumerable<SyntaxTree>
                     public string Author { get; set; }
                 }
 
+                class ReadPost(IPosts posts)
+                {
+                    public static implicit operator Task<string>(ReadPost post) => Task.FromResult(post.Text());
+                    public static explicit operator string(ReadPost post) => post.Text();
+                    private string Text() => posts.Post(1);
+                }
+
+                class PostOrNone(IPosts posts)
+                {
+                    public static implicit operator PostOrNone(GivenPosts posts) => new PostOrNone(posts);
+                    public IPosts Posts() => posts;
+                }
+
                 static class CachedSmarts
                 {
                     public static IPosts Cached(this IPosts posts) => new CachedPosts(posts);

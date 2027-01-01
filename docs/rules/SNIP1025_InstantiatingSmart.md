@@ -52,8 +52,25 @@ A parameter, a constant, a static member, a method such as `posts.Post`, and a n
 An element of the tuple that the method extends passes too, because a tuple only holds values side by side:
 `new JoinedPosts(posts.first, posts.second)`.
 
-The new object may be converted implicitly to what the method returns, such as a `OneOf`. The rule also checks the
-methods and properties of an `extension(…)` block of C# 14, and its operators pass.
+The new object may be converted implicitly to what the method returns, such as a `OneOf`. It may not convert itself by an
+operator of its own class, because that operator could do work that nobody sees:
+
+```csharp
+// Breaks the rule
+public sealed record ReadPost(IPosts Posts)
+{
+    public static implicit operator Task<string>(ReadPost read) =>
+        Task.FromResult(read.Posts.Post(1));
+}
+
+public static partial class ReadPostSmarts
+{
+    public static Task<string> Read(this IPosts posts) =>
+        new ReadPost(posts);
+}
+```
+
+The rule also checks the methods and properties of an `extension(…)` block of C# 14, and its operators pass.
 
 ## Passing a new object to a chain
 
@@ -128,6 +145,7 @@ The old object comes first, and at least one of the others is new. The method ma
 
 | The method | Example |
 | --- | --- |
+| makes an object that converts itself | `new ReadPost(posts)`, returned as a `Task` |
 | passes a lambda | `new AsPosts(id => posts.Post(id))` |
 | makes an object with another name | `Trimmed()` with `new CachedPosts(posts)` |
 | makes any other call, even on a new object | `new IsLarge(order).Holds()` |
