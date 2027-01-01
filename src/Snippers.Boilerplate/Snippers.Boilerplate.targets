@@ -20,8 +20,8 @@ namespace Snippers.Boilerplate
 {
     public sealed partial class PagedDescriptor
     {
-        private const string CATEGORY = @"$(SnippersRuleCategory)";
-        private const string PAGE = @"$(SnippersRulePage)";
+        private const string CATEGORY = @"$(SnippersRuleCategory.Replace('"', '""'))";
+        private const string PAGE = @"$(SnippersRulePage.Replace('"', '""'))";
     }
 }
 </SnippersRulePageCode>

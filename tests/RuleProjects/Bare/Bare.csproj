@@ -4,7 +4,7 @@
     <PropertyGroup>
         <TargetFramework>netstandard2.0</TargetFramework>
         <SnippersRuleCategory>Bare</SnippersRuleCategory>
-        <SnippersRulePage>https://example.com/bare#{id}</SnippersRulePage>
+        <SnippersRulePage>https://example.com/bare?of="rules"#{id}</SnippersRulePage>
     </PropertyGroup>
 
     <ItemGroup>

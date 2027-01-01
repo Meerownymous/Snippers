@@ -125,7 +125,7 @@ public sealed class ManagerNameRuleTests
 {
     [Fact]
     public void Rule_ReportsManager() =>
-        Assert.Equal(
+        Assert.Equal<string>(
             ["SHOP1_ManagerName"],
             new ReportedIds(
                 new ManagerNameRule(),
@@ -136,7 +136,8 @@ public sealed class ManagerNameRuleTests
 ```
 
 `ReportedDiagnostics` returns the whole diagnostics. Both helpers also report the errors of the compiler, and both take
-the lines of an `.editorconfig` as their last text.
+the lines of an `.editorconfig` as their last text. `SnippetDeclarations` returns what a piece of code declares, for a
+test of your own facts.
 
 ## Two rule projects in one test project
 
@@ -151,3 +152,6 @@ reference an alias:
 ```
 
 With `extern alias shop;` at the top of the file, `shop::Snippers.Boilerplate.IFact` is the one of your shop.
+
+If a rule project references another one, the compiler reports `CS0436` as a warning and takes the class of the project
+itself. That is the right one, so you can turn the warning off with `NoWarn`.

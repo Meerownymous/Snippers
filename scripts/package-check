@@ -279,7 +279,7 @@ cp "$repo/tests/RuleProjects/Tests/.editorconfig" "$work/Tests/"
 export CheckedVersion="$version"
 builds Tests
 says Tests "/PaidOrder\.cs(.*: warning STRICT1_Class: .*https://example\.com/strict/STRICT1_Class\.md"
-says Tests "/IOrder\.cs(.*: warning BARE1_Interface: .*https://example\.com/bare#BARE1_Interface"
+says Tests "/IOrder\.cs(.*: warning BARE1_Interface: .*https://example\.com/bare?of=\"rules\"#BARE1_Interface"
 found="$(dotnet "$work/Tests/bin/Debug/net10.0/Tests.dll")"
 [ "$found" = "STRICT1_Class BARE1_Interface" ] || failed "the helpers were to find both rules, and found: $found"
 ! grep -Eq "/snippers\.boilerplate/.*: (warning|error) " "$work/Tests.log" || failed "no analyzer was to report the delivered sources" Tests
