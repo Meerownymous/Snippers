@@ -30,6 +30,8 @@ defines. In a record it reports public behaviour. In an interface it reports eac
 - Constructors, and an `override`
 - The values of a record
 - xunit tests and extension methods
+- The methods of a static class named like `Assert` of xunit, such as `AssertOrder.Ships(order)`, in a project that
+  references xunit
 - A property that an interface of .NET or of a package asks for, such as `Count`
 - The properties and fields of an attribute, the members of a `ref struct`, and `Main`
 

@@ -38,6 +38,29 @@ public sealed class StaticClassRuleTests
             )
         );
 
+    [Theory]
+    [InlineData("AssertOrder")]
+    [InlineData("Assert")]
+    public void Rule_PassesAnAssertClass(string name) =>
+        Assert.Empty(
+            new ReportedIds(
+                new StaticClassRule(),
+                $$"""public static class {{name}} { public static void Ships(string status) => Xunit.Assert.Equal("shipped", status); }"""
+            )
+        );
+
+    [Theory]
+    [InlineData("OrderAssert")]
+    [InlineData("Assertion")]
+    public void Rule_ReportsAnotherNameThanAssert(string name) =>
+        Assert.Equal(
+            ["SNIP1001_StaticClass"],
+            new ReportedIds(
+                new StaticClassRule(),
+                $$"""public static class {{name}} { public static void Ships(string status) => Xunit.Assert.Equal("shipped", status); }"""
+            )
+        );
+
     [Fact]
     public void Rule_PassesAClassThatIsNotStatic() =>
         Assert.Empty(new ReportedIds(new StaticClassRule(), "public sealed class Invoice { }"));

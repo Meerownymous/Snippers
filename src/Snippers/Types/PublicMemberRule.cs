@@ -22,7 +22,7 @@ public sealed class PublicMemberRule() : RuleEnvelope(
 {
     private static void Report(SymbolAnalysisContext context, INamedTypeSymbol symbol, DiagnosticDescriptor descriptor)
     {
-        foreach (var member in ReportedMembers(symbol, context.Options))
+        foreach (var member in ReportedMembers(symbol, context.Compilation, context.Options))
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     descriptor,
@@ -48,18 +48,18 @@ public sealed class PublicMemberRule() : RuleEnvelope(
                 "shows what its object holds. Keep the value private, and let the interface declare a method that works with it."
         };
 
-    private static IEnumerable<ISymbol> ReportedMembers(INamedTypeSymbol symbol, AnalyzerOptions options) =>
+    private static IEnumerable<ISymbol> ReportedMembers(INamedTypeSymbol symbol, Compilation compilation, AnalyzerOptions options) =>
         symbol.TypeKind switch
         {
             TypeKind.Interface => symbol.GetMembers()
                 .OfType<IPropertySymbol>(),
-            TypeKind.Class or TypeKind.Struct when !symbol.IsRefLikeType => UndefinedMembers(symbol, options),
+            TypeKind.Class or TypeKind.Struct when !symbol.IsRefLikeType => UndefinedMembers(symbol, compilation, options),
             _ => Enumerable.Empty<ISymbol>()
         };
 
-    private static IEnumerable<ISymbol> UndefinedMembers(INamedTypeSymbol symbol, AnalyzerOptions options) =>
+    private static IEnumerable<ISymbol> UndefinedMembers(INamedTypeSymbol symbol, Compilation compilation, AnalyzerOptions options) =>
         AuthoredMembers(symbol, options)
-            .Where(member => IsOpen(member) && !NeedsNoInterface(symbol, member))
+            .Where(member => IsOpen(member) && !NeedsNoInterface(symbol, member, compilation))
             .Except(
                 InterfaceDefinedMembers(symbol),
                 SymbolEqualityComparer.Default
@@ -68,11 +68,14 @@ public sealed class PublicMemberRule() : RuleEnvelope(
     private static bool IsOpen(ISymbol member) =>
         member.DeclaredAccessibility == Accessibility.Public && !member.IsImplicitlyDeclared && !member.IsOverride;
 
-    private static bool NeedsNoInterface(INamedTypeSymbol symbol, ISymbol member) =>
+    private static bool NeedsNoInterface(INamedTypeSymbol symbol, ISymbol member, Compilation compilation) =>
         member is IMethodSymbol { IsExtensionMethod: true } ||
         new IsTest(member)
             .Holds() ||
         new IsEntryPoint(member)
+            .Holds() ||
+        member is IMethodSymbol &&
+        new IsAssertClass(symbol, compilation)
             .Holds() ||
         member is IPropertySymbol or IFieldSymbol &&
         new IsAttribute(symbol)
