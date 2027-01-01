@@ -1,7 +1,8 @@
 # Snippers
 
 Design rules for C# as Roslyn analyzers, in two packages with the same assembly. The [README](README.md) shows how to
-use them.
+use them. A third package, `Snippers.Boilerplate`, has the code around a rule as sources, for anyone who writes rules.
+Its [README](src/Snippers.Boilerplate/README.md) shows how.
 
 ## Rules of this repo
 
@@ -19,7 +20,7 @@ requires it:
 
 | Rule | What passes | Why |
 | --- | --- | --- |
-| `SNIP1003_InterfaceRequired` | `ConfigOptions` and `EditorConfigOptions` of the tests, with a pragma each | the compiler only takes options as its own base classes, which have no interface |
+| `SNIP1003_InterfaceRequired` | `ConfigOptions` and `EditorConfigOptions` of the test helpers, with a pragma each | the compiler only takes options as its own base classes, which have no interface |
 | `SNIP1021_Cast` | the cast in `SymbolInspection`, `OperationInspection` and `NodeInspection` | Roslyn passes each symbol, operation and node as its base |
 | `SNIP4003_TypeWordComment`, `SNIP4004_TypeWordName` | `TypeWordCommentRule` and `TypeWordNameRule`, and the names of their tests | these rules are about the word type |
 | `SNIP4010_EnvelopeName` | `RuleEnvelope` | Roslyn only recognizes a rule by its base class `DiagnosticAnalyzer`, which has no interface |
@@ -32,8 +33,8 @@ dotnet test
 scripts/package-check
 ```
 
-`package-check` packs both packages and builds projects that reference them. If the check passes, you find the packages
-in `artifacts/`.
+`package-check` packs all three packages and builds projects that reference them. For `Snippers.Boilerplate`, these are
+the rule projects in `tests/RuleProjects`. If the check passes, you find the packages in `artifacts/`.
 
 ## Add a rule
 
@@ -74,7 +75,9 @@ If a rule needs them, add these files as well:
 
 ### What the rules share
 
-If several folders use a part, it is in `src/Snippers` itself. If only one folder uses it, it stays in that folder.
+If only one folder uses a part, it stays in that folder. If several folders use it, it is in `src/Snippers` itself. If
+it helps any rule project, it is in `src/Snippers.Boilerplate`, and the package delivers it. Snippers and its tests
+compile these files too, so there is no copy.
 
 | Part | What it returns |
 | --- | --- |
@@ -83,6 +86,7 @@ If several folders use a part, it is in `src/Snippers` itself. If only one folde
 | `new ListedNames(options, place, "snippers.empty_types")` | the names that a project lists under a key of its `.editorconfig` |
 | `new IsOfTheCode(assembly, compilation, options)` | whether it belongs to a project of the code; false for a package and the SDK |
 | `new CodeSymbols(compilation, options)` | everything that the projects of the code declare |
+| `new IsTestProject(options)` | whether the checked project has tests |
 | `new DeclaredSymbols(namespace)` | everything declared in a namespace and below it |
 | `new IsTest(member)`, `new HoldsTests(type)` | whether xunit runs it, or one of its members |
 | `new IsTestClass(type)` | whether the class has tests, inherits them or nests a class that has them |
@@ -93,6 +97,9 @@ If several folders use a part, it is in `src/Snippers` itself. If only one folde
 | `new OriginalMembers(member)` | the members it overrides, implements or completes |
 | `new Lineage(type)` | a class and its base classes, nearest first |
 
+- Each file of `src/Snippers.Boilerplate` names every `using` it needs and stays within C# 12, because a rule project
+  compiles it with its own settings. Its folder `Testing` has the helpers for tests, and only test projects compile it.
+- The pack puts three lines on top of each of these files, so no analyzer and no compiler warning reports them.
 - An answer is an object that derives from `FactEnvelope` or `ScalarEnvelope<T>`, such as `IsTest` or `LineNumber`. Code
   asks it directly: `new IsTest(member).Holds()`.
 - The key of an option begins with `snippers.` and is written in lowercase. The page of its rule explains it and has
@@ -109,8 +116,9 @@ The maintainer tags a commit of `main` with the version, such as `0.1.0-preview.
 workflow `publish`, which repeats the tests and the check. NuGet accepts each version only once, so every release needs
 a new tag.
 
-It can take an hour until NuGet shows a new version. The workflow also attaches both packages to the GitHub release of
-the tag. Download them into a folder, and `dotnet restore -p:RestoreAdditionalProjectSources=<folder>` finds them there.
+It can take an hour until NuGet shows a new version. The workflow also attaches all three packages to the GitHub release
+of the tag. Download them into a folder, and `dotnet restore -p:RestoreAdditionalProjectSources=<folder>` finds them
+there.
 
 Once NuGet shows a new version, set `SnippersInUse` in `src/Snippers/Snippers.csproj` to it. The repo is then checked
 with its newest rules.

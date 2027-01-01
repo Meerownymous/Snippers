@@ -1,0 +1,8 @@
+<Project>
+
+    <!-- The sources need C# 12, and a project for netstandard2.0 gets C# 7.3 if it asks for nothing. -->
+    <PropertyGroup>
+        <LangVersion Condition="'$(LangVersion)' == ''">latest</LangVersion>
+    </PropertyGroup>
+
+</Project>

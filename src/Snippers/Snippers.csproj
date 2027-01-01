@@ -53,6 +53,16 @@
         <Error Text="Snippers.Harsh $(SnippersInUse) is not restored, so no rule would check this project." />
     </Target>
 
+    <!-- The code around each rule comes from the sources of the package Snippers.Boilerplate. -->
+    <PropertyGroup>
+        <SnippersRuleCategory>Snippers</SnippersRuleCategory>
+        <SnippersRulePage>https://github.com/Meerownymous/Snippers/blob/main/docs/rules/{id}.md</SnippersRulePage>
+    </PropertyGroup>
+    <ItemGroup>
+        <Using Include="Snippers.Boilerplate" />
+    </ItemGroup>
+    <Import Project="../Snippers.Boilerplate/Snippers.Boilerplate.targets" />
+
     <!-- The name of each page is the id of its rule, and the assembly knows every id by them. -->
     <ItemGroup>
         <EmbeddedResource Include="../../docs/rules/SNIP*.md" LogicalName="%(Filename)" Visible="false" />
