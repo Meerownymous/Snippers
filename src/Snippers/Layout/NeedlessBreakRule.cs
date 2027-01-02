@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Snippers.Layout;
 
-/// <summary>Rule that reports parentheses if the one plain value inside them is on its own line.</summary>
+/// <summary>Rule that reports parentheses if the one value inside them begins on a line of its own.</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class NeedlessBreakRule() : RuleEnvelope(
     "SNIP2007_NeedlessBreak",
@@ -30,12 +30,26 @@ public sealed class NeedlessBreakRule() : RuleEnvelope(
                 Diagnostic.Create(
                     descriptor,
                     sign.GetLocation(),
-                    sign.IsKind(SyntaxKind.DotToken)
-                        ? "This '.' begins a line after a new object without arguments. Write the call on the line of that object."
-                        : $"This '{sign.Text}' holds one value alone. Write the value and its closing sign on this line."
+                    Advice(sign)
                 )
             );
     }
+
+    private static string Advice(SyntaxToken sign) =>
+        (sign.Kind(), OpensBrokenCondition(sign)) switch
+        {
+            (SyntaxKind.DotToken, _) =>
+                "This '.' begins a line after a new object without arguments. Write the call on the line of that object.",
+            (_, true) =>
+                "This '(' holds one condition. Begin it on this line, and leave its ')' alone on the line below.",
+            _ => $"This '{sign.Text}' holds one value alone. Write the value and its closing sign on this line."
+        };
+
+    private static bool OpensBrokenCondition(SyntaxToken sign) =>
+        new[] { sign.Parent }
+            .OfType<StatementSyntax>()
+            .SelectMany(statement => new OneCondition(statement))
+            .Any(condition => SpansLines(condition.Value));
 
     private static IEnumerable<SyntaxToken> NeedlessOpenings(SyntaxNode node) =>
         node switch
@@ -50,12 +64,41 @@ public sealed class NeedlessBreakRule() : RuleEnvelope(
                 BrokenOpening(list.OpenParenToken, values[0], list.CloseParenToken),
             ParenthesizedExpressionSyntax group when IsPlain(group.Expression) =>
                 BrokenOpening(group.OpenParenToken, group.Expression, group.CloseParenToken),
-            IfStatementSyntax choice when IsPlain(choice.Condition) =>
-                BrokenOpening(choice.OpenParenToken, choice.Condition, choice.CloseParenToken),
-            WhileStatementSyntax loop when IsPlain(loop.Condition) =>
-                BrokenOpening(loop.OpenParenToken, loop.Condition, loop.CloseParenToken),
+            StatementSyntax statement => new OneCondition(statement)
+                .SelectMany(condition =>
+                    SpansLines(condition.Value)
+                        ? LateBeginning(condition.Opening, condition.Value)
+                        : BrokenOpening(condition.Opening, condition.Value, condition.Closing)
+                ),
             _ => []
         };
+
+    private static IEnumerable<SyntaxToken> LateBeginning(SyntaxToken opening, ExpressionSyntax condition) =>
+        new BeginsLine(condition)
+            .Holds() &&
+        BreaksAtCall(condition) &&
+        !HoldsRemark(opening.TrailingTrivia.Concat(condition.GetLeadingTrivia())) &&
+        !IsLong(
+            opening,
+            FirstLineLength(condition)
+        )
+            ? [opening]
+            : [];
+
+    private static bool BreaksAtCall(ExpressionSyntax condition) =>
+        condition.DescendantTokens()
+            .Skip(1)
+            .Where(token =>
+                new BeginsLine(token)
+                    .Holds()
+            ).Take(1)
+            .Any(token => token.IsKind(SyntaxKind.DotToken) || token.Parent is ConditionalAccessExpressionSyntax);
+
+    private static int FirstLineLength(ExpressionSyntax value) =>
+        value.ToString()
+            .Split('\r', '\n')
+            .First()
+            .Length;
 
     private static IEnumerable<SyntaxToken> BrokenOpening(SyntaxToken opening, SyntaxNode value, SyntaxToken closing) =>
         new BeginsLine(closing)

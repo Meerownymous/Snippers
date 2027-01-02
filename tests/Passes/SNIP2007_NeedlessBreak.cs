@@ -27,4 +27,12 @@ public sealed class Discount(decimal total, decimal shipping)
         Task.WhenAll(
             names.Select(name => Task.Run(() => Console.WriteLine(name)))
         );
+
+    public void Show(IEnumerable<string> names)
+    {
+        if (names.Where(name => name.Length > 3)
+                .Any()
+        )
+            Console.WriteLine(total);
+    }
 }

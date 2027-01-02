@@ -26,6 +26,20 @@ var drafts = new FilePosts(folder)
 
 A `?.` counts like a `.`.
 
+## In the condition of an `if` or a `while`
+
+If the chain begins on the line of the parenthesis, its calls go two levels deeper. One level would put them level with
+the statement below:
+
+```csharp
+if (posts.Where(post => post.IsDraft)
+        .Any()
+)
+    Show(posts);
+```
+
+This only applies to a condition of one value or one comparison. If `&&` or `||` joins several, one level stays enough.
+
 ## What passes
 
 | What | Why |

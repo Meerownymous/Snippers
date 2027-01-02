@@ -50,6 +50,29 @@ Print(new Invoice(order, 1)
 Print(new Invoice(order, 1));
 ```
 
+## The condition of an `if` or a `while`
+
+If a condition is one value or one comparison, it begins on the line of its parenthesis. If it is a broken chain, each
+further call goes two levels under the `if`, and the `)` stands alone on the last line:
+
+```csharp
+// Breaks the rule
+if (
+    new Overdue(order, clock)
+        .Holds()
+)
+    Remind(order);
+
+// Follows it
+if (new Overdue(order, clock)
+        .Holds()
+)
+    Remind(order);
+```
+
+The two levels keep the calls apart from the statement below them. A condition that fits on one line stays there:
+`if (order.IsOpen)`.
+
 ## A call on a new object
 
 If neither the construction nor the call after it has an argument, and the chain ends there, they stay on one line:
@@ -75,7 +98,9 @@ var recall = new RamMemory()
 
 | What | Why |
 | --- | --- |
-| a value that spans lines itself | each of its lines has a step |
+| a value that spans lines itself, as an argument | each of its lines has a step |
+| a condition with `&&` or `\|\|`, or with an operator that begins a line | its parts read as a list, one below the other |
+| a condition that first breaks inside the parentheses of a call | the `)` of that call and the `)` of the `if` would stand at the same level |
 | an argument of two steps, such as `texts.Of(names.Of(order))` or a chain of two calls | [SNIP2005_StepLine](SNIP2005_StepLine.md) asks for the break |
 | an argument with a lambda inside a lambda, such as `posts.Select(post => Task.Run(() => post.Text()))` | it is dense, so you may choose either layout |
 | two arguments or more | one below the other, they read as a list |
