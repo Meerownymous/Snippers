@@ -28,7 +28,7 @@ These begin a new line:
 - Every call after the first one of its chain, unless it follows a closing line: `).Count()`.
 - Each argument of a call, if one of them contains a call with arguments. The same applies to the items of a collection
   expression.
-- A body of more than one step, below its `=>`, and the source of a `foreach`, below its `in`.
+- A body of more than one step, below its `=>`, and the source of a `foreach` with several steps or lines, below its `in`.
 
 ```csharp
 foreach (var post in

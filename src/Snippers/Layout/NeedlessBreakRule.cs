@@ -4,6 +4,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Text;
 
 namespace Snippers.Layout;
 
@@ -38,6 +39,8 @@ public sealed class NeedlessBreakRule() : RuleEnvelope(
     private static string Advice(SyntaxToken sign) =>
         (sign.Kind(), OpensBrokenCondition(sign)) switch
         {
+            _ when sign.Parent is CommonForEachStatementSyntax =>
+                "This '(' stands alone on its line. Write the variable and 'in' behind it, and begin a long source below them.",
             (SyntaxKind.DotToken, _) =>
                 "This '.' begins a line after a new object without arguments. Write the call on the line of that object.",
             (_, true) =>
@@ -64,6 +67,7 @@ public sealed class NeedlessBreakRule() : RuleEnvelope(
                 BrokenOpening(list.OpenParenToken, values[0], list.CloseParenToken),
             ParenthesizedExpressionSyntax group when IsPlain(group.Expression) =>
                 BrokenOpening(group.OpenParenToken, group.Expression, group.CloseParenToken),
+            CommonForEachStatementSyntax loop => LateVariable(loop),
             StatementSyntax statement => new OneCondition(statement)
                 .SelectMany(condition =>
                     SpansLines(condition.Value)
@@ -73,6 +77,24 @@ public sealed class NeedlessBreakRule() : RuleEnvelope(
             _ => []
         };
 
+    private static IEnumerable<SyntaxToken> LateVariable(CommonForEachStatementSyntax loop)
+    {
+        var variable = loop.OpenParenToken.GetNextToken();
+        return new BeginsLine(variable)
+            .Holds() &&
+        !HoldsRemark(loop.OpenParenToken.TrailingTrivia.Concat(variable.LeadingTrivia)) &&
+        !IsLong(
+            loop.OpenParenToken,
+            FirstLineLength(
+                loop.SyntaxTree
+                    .GetText()
+                    .ToString(TextSpan.FromBounds(variable.SpanStart, loop.InKeyword.Span.End))
+            )
+        )
+            ? [loop.OpenParenToken]
+            : [];
+    }
+
     private static IEnumerable<SyntaxToken> LateBeginning(SyntaxToken opening, ExpressionSyntax condition) =>
         new BeginsLine(condition)
             .Holds() &&
@@ -80,7 +102,7 @@ public sealed class NeedlessBreakRule() : RuleEnvelope(
         !HoldsRemark(opening.TrailingTrivia.Concat(condition.GetLeadingTrivia())) &&
         !IsLong(
             opening,
-            FirstLineLength(condition)
+            FirstLineLength(condition.ToString())
         )
             ? [opening]
             : [];
@@ -94,9 +116,8 @@ public sealed class NeedlessBreakRule() : RuleEnvelope(
             ).Take(1)
             .Any(token => token.IsKind(SyntaxKind.DotToken) || token.Parent is ConditionalAccessExpressionSyntax);
 
-    private static int FirstLineLength(ExpressionSyntax value) =>
-        value.ToString()
-            .Split('\r', '\n')
+    private static int FirstLineLength(string code) =>
+        code.Split('\r', '\n')
             .First()
             .Length;
 

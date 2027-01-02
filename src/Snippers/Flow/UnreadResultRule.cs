@@ -30,10 +30,9 @@ public sealed class UnreadResultRule() : RuleEnvelope(
 {
     private static void NoteCall(IOperation operation, ConcurrentDictionary<ISymbol, bool> calledMethods)
     {
-        foreach (
-            var method in
-                CalledMethods(operation)
-                    .Where(GivesBackResult)
+        foreach (var method in
+            CalledMethods(operation)
+                .Where(GivesBackResult)
         )
             calledMethods.AddOrUpdate(
                 method.OriginalDefinition,

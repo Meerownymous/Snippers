@@ -59,8 +59,7 @@ public sealed class StepLineRule() : RuleEnvelope(
                 CollectionExpressionSyntax collection => ItemStarts(collection.Elements),
                 LambdaExpressionSyntax { ExpressionBody: { } body } => BodyStarts(body),
                 ArrowExpressionClauseSyntax arrow => BodyStarts(arrow.Expression),
-                ForEachStatementSyntax loop => BodyStarts(loop.Expression),
-                ForEachVariableStatementSyntax loop => BodyStarts(loop.Expression),
+                CommonForEachStatementSyntax loop => SourceStarts(loop.Expression),
                 ExpressionSyntax end => LaterCallSigns(end),
                 _ => []
             };
@@ -91,6 +90,12 @@ public sealed class StepLineRule() : RuleEnvelope(
                 new IsOneStep(items[0])
                     .Holds()
             );
+
+        private static IEnumerable<SyntaxToken> SourceStarts(ExpressionSyntax source) =>
+            new SpansLines(source)
+                .Holds()
+                    ? [Start(source)]
+                    : BodyStarts(source);
 
         private static IEnumerable<SyntaxToken> BodyStarts(ExpressionSyntax body) =>
             HoldsSeveralSteps(body)

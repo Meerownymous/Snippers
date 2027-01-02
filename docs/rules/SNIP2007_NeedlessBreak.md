@@ -73,6 +73,31 @@ if (new Overdue(order, clock)
 The two levels keep the calls apart from the statement below them. A condition that fits on one line stays there:
 `if (order.IsOpen)`.
 
+## The variable of a `foreach`
+
+The variable and its `in` stand on the line of the parenthesis. A source over several lines begins below them, one level
+in, as [SNIP2005_StepLine](SNIP2005_StepLine.md) asks, and the `)` stands alone:
+
+```csharp
+// Breaks the rule
+foreach (
+    var post in
+    posts.Where(post => post.IsDraft)
+        .Distinct()
+)
+    Show(post);
+
+// Follows it
+foreach (var post in
+    posts.Where(post => post.IsDraft)
+        .Distinct()
+)
+    Show(post);
+```
+
+This also applies to `await foreach` and to several variables, such as `var (post, number) in`. A source that fits on
+the line stays there: `foreach (var post in posts)`.
+
 ## A call on a new object
 
 If neither the construction nor the call after it has an argument, and the chain ends there, they stay on one line:

@@ -36,20 +36,18 @@ public sealed class UnapprovedExceptionRule() : RuleEnvelope(
 
     private static void ReportPragmas(SyntaxTreeAnalysisContext context, DiagnosticDescriptor descriptor)
     {
-        foreach (
-            var pragma in
-                context.Tree.GetRoot(context.CancellationToken)
-                    .DescendantNodes(descendIntoTrivia: true)
-                    .OfType<PragmaWarningDirectiveTriviaSyntax>()
-                    .Where(pragma => pragma.DisableOrRestoreKeyword.IsKind(SyntaxKind.DisableKeyword))
+        foreach (var pragma in
+            context.Tree.GetRoot(context.CancellationToken)
+                .DescendantNodes(descendIntoTrivia: true)
+                .OfType<PragmaWarningDirectiveTriviaSyntax>()
+                .Where(pragma => pragma.DisableOrRestoreKeyword.IsKind(SyntaxKind.DisableKeyword))
         )
-            foreach (
-                var rule in
-                    DisabledRules(pragma)
-                        .Where(id =>
-                            !new IsApprovedException(id, context.Tree.FilePath, context.Options, context.CancellationToken)
-                                .Holds()
-                        )
+            foreach (var rule in
+                DisabledRules(pragma)
+                    .Where(id =>
+                        !new IsApprovedException(id, context.Tree.FilePath, context.Options, context.CancellationToken)
+                            .Holds()
+                    )
             )
                 context.ReportDiagnostic(
                     Diagnostic.Create(descriptor, pragma.GetLocation(), $"A pragma switches off {rule} here.")
@@ -72,12 +70,11 @@ public sealed class UnapprovedExceptionRule() : RuleEnvelope(
                 ContainingType.Name: "SuppressMessageAttribute"
             }
         )
-            foreach (
-                var id in
-                    list.Arguments
-                        .Select(argument => context.SemanticModel.GetConstantValue(argument.Expression, context.CancellationToken))
-                        .Select(value => $"{value.Value}")
-                        .Where(IsRuleId)
+            foreach (var id in
+                list.Arguments
+                    .Select(argument => context.SemanticModel.GetConstantValue(argument.Expression, context.CancellationToken))
+                    .Select(value => $"{value.Value}")
+                    .Where(IsRuleId)
             )
                 context.ReportDiagnostic(
                     Diagnostic.Create(descriptor, attribute.GetLocation(), $"An attribute switches off {id}.")
