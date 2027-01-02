@@ -49,7 +49,8 @@ new Post("/orders",
 );
 ```
 
-An interpolated or a raw string begins a new line, as any other argument does.
+The text may also be a constant, a variable, an interpolated string or the result of one call: `new Get(PATH,`. A raw
+string or a text of several lines begins a new line, as any other argument does.
 
 ## One step as the only argument
 

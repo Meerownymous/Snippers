@@ -148,39 +148,48 @@ public sealed class StepLineRuleTests
             )
         );
 
-    [Fact]
-    public void Rule_ReportsAnInterpolatedTextOnTheLineOfItsCall() =>
-        Assert.Equal(
-            ["SNIP2005_StepLine"],
+    [Theory]
+    [InlineData("LABEL")]
+    [InlineData("label")]
+    [InlineData("$\"{label}: \"")]
+    [InlineData("Label(likes)")]
+    public void Rule_PassesEachFormOfATextOnTheLineOfItsCall(string text) =>
+        Assert.Empty(
             new ReportedIds(
                 new StepLineRule(),
-                """
+                $$"""
                 using System;
 
                 public class Likes
                 {
+                    private const string LABEL = "likes: ";
+
                     public string Text(string label, int likes) =>
-                        string.Concat($"{label}: ",
+                        string.Concat({{text}},
                             Math.Abs(likes)
                         );
+
+                    private static string Label(int likes) => "likes: ";
                 }
                 """
             )
         );
 
-    [Fact]
-    public void Rule_ReportsANameOnTheLineOfItsCall() =>
-        Assert.Equal(
-            ["SNIP2005_StepLine"],
+    [Theory]
+    [InlineData("likes")]
+    [InlineData("\"\"\"likes: \"\"\"")]
+    [InlineData("string.Concat(Math.Abs(likes))")]
+    public void Rule_ReportsAnotherArgumentOnTheLineOfItsCall(string argument) =>
+        Assert.NotEmpty(
             new ReportedIds(
                 new StepLineRule(),
-                """
+                $$"""
                 using System;
 
                 public class Likes
                 {
-                    public string Text(string label, int likes) =>
-                        string.Concat(label,
+                    public string Text(int likes) =>
+                        string.Concat({{argument}},
                             Math.Abs(likes)
                         );
                 }

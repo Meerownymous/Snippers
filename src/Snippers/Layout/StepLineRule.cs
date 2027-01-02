@@ -15,13 +15,13 @@ public sealed class StepLineRule() : RuleEnvelope(
     "A line holds one step",
     "A step shares this line with another one. Begin a new line with '{0}'.",
     DiagnosticSeverity.Warning,
-    (context, descriptor) => context.RegisterSyntaxTreeAction(file => Report(file, descriptor))
+    (context, descriptor) => context.RegisterSemanticModelAction(file => Report(file, descriptor))
 )
 {
-    private static void Report(SyntaxTreeAnalysisContext context, DiagnosticDescriptor descriptor)
+    private static void Report(SemanticModelAnalysisContext context, DiagnosticDescriptor descriptor)
     {
         foreach (var token in
-            new CrowdedTokens(context.Tree.GetRoot(context.CancellationToken))
+            new CrowdedTokens(context.SemanticModel)
         )
             context.ReportDiagnostic(
                 Diagnostic.Create(
@@ -36,11 +36,13 @@ public sealed class StepLineRule() : RuleEnvelope(
         text.Split('\r', '\n')
             .First();
 
-    /// <summary>Each token under this node that begins a step and shares its line with something before it.</summary>
-    private sealed class CrowdedTokens(SyntaxNode root) : IEnumerable<SyntaxToken>
+    /// <summary>Each token of a file that begins a step and shares its line with something before it.</summary>
+    private sealed class CrowdedTokens(SemanticModel file) : IEnumerable<SyntaxToken>
     {
         public IEnumerator<SyntaxToken> GetEnumerator() =>
-            root.DescendantNodesAndSelf(node => !IsOnePiece(node))
+            file.SyntaxTree
+                .GetRoot()
+                .DescendantNodesAndSelf(node => !IsOnePiece(node))
                 .SelectMany(LineStarts)
                 .Where(token =>
                     !new BeginsLine(token)
@@ -52,7 +54,7 @@ public sealed class StepLineRule() : RuleEnvelope(
         private static bool IsOnePiece(SyntaxNode node) =>
             node is InterpolatedStringExpressionSyntax or AttributeListSyntax;
 
-        private static IEnumerable<SyntaxToken> LineStarts(SyntaxNode node) =>
+        private IEnumerable<SyntaxToken> LineStarts(SyntaxNode node) =>
             node switch
             {
                 ArgumentListSyntax list => ArgumentStarts(list.Arguments),
@@ -64,16 +66,29 @@ public sealed class StepLineRule() : RuleEnvelope(
                 _ => []
             };
 
-        private static IEnumerable<SyntaxToken> ArgumentStarts(IReadOnlyList<ArgumentSyntax> arguments) =>
+        private IEnumerable<SyntaxToken> ArgumentStarts(IReadOnlyList<ArgumentSyntax> arguments) =>
             ItemStarts(arguments)
                 .Skip(
                     BeginsWithText(arguments) ? 1 : 0
                 );
 
-        private static bool BeginsWithText(IReadOnlyList<ArgumentSyntax> arguments) =>
+        private bool BeginsWithText(IReadOnlyList<ArgumentSyntax> arguments) =>
             arguments.Count > 1 &&
-            arguments[0].Expression is LiteralExpressionSyntax text &&
-            text.Token.IsKind(SyntaxKind.StringLiteralToken);
+            IsText(arguments[0].Expression);
+
+        private bool IsText(ExpressionSyntax argument) =>
+            file.GetTypeInfo(argument).Type is { SpecialType: SpecialType.System_String } &&
+            !IsRaw(argument) &&
+            !new SpansLines(argument)
+                .Holds() &&
+            new IsOneStep(argument)
+                .Holds();
+
+        private static bool IsRaw(ExpressionSyntax argument) =>
+            argument.GetFirstToken()
+                .Text
+                .TrimStart('$')
+                .StartsWith("\"\"\"");
 
         private static IEnumerable<SyntaxToken> ItemStarts(IReadOnlyList<SyntaxNode> items) =>
             items.Any(item =>
