@@ -6,13 +6,13 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Snippers.Layout;
 
 /// <summary>
-/// Rule that reports, in a broken chain, a later call that shares its line and a "." that isn't one level deeper.
+/// Rule that reports, in a broken chain, a later call that shares its line and a "." at the wrong depth.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ChainLineRule() : RuleEnvelope(
     "SNIP2002_ChainLine",
     "A broken chain takes a line for each further call",
-    "This '{0}' belongs to the chain starting on line {1}. Begin a line with it, one level under line {1}.",
+    "This '{0}' belongs to the chain starting on line {1}. Begin a line with it, {2} under line {1}.",
     DiagnosticSeverity.Warning,
     (context, descriptor) => context.RegisterSyntaxTreeAction(file => Report(file, descriptor))
 )
@@ -42,7 +42,8 @@ public sealed class ChainLineRule() : RuleEnvelope(
                             sign.GetLocation(),
                             sign.Text,
                             new LineNumber(start.GetFirstToken())
-                                .Value()
+                                .Value(),
+                            Levels(start) == 2 ? "two levels" : "one level"
                         )
                     );
     }
@@ -50,16 +51,26 @@ public sealed class ChainLineRule() : RuleEnvelope(
     private static bool IsMisplaced(SyntaxToken sign, ExpressionSyntax start, AnalyzerOptions options) =>
         !new IsBelowClosingLine(sign)
             .Holds() &&
-        !IsOneLevelBelow(sign, start, options);
+        !HasItsDepth(sign, start, options);
 
     private static bool SharesLine(SyntaxToken sign) =>
         !new FollowsClosingLine(sign)
             .Holds();
 
-    private static bool IsOneLevelBelow(SyntaxToken sign, ExpressionSyntax start, AnalyzerOptions options) =>
+    private static bool HasItsDepth(SyntaxToken sign, ExpressionSyntax start, AnalyzerOptions options) =>
         start is LiteralExpressionSyntax or InterpolatedStringExpressionSyntax &&
         new SpansLines(start)
             .Holds() ||
-        new IsDeeper(sign, start.GetFirstToken(), 1, options)
-            .Holds();
+        new IsDeeper(
+            sign,
+            start.GetFirstToken(),
+            Levels(start),
+            options
+        ).Holds();
+
+    private static int Levels(ExpressionSyntax start) =>
+        new SharesConditionLine(start)
+            .Holds()
+                ? 2
+                : 1;
 }

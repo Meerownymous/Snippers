@@ -258,6 +258,116 @@ public sealed class NeedlessBreakRuleTests
             );
         """
     )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (
+                new Refusal(order, 1)
+                    .Value()
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (
+                texts.Of(order)
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (
+                !posts.Where(post => post.IsDraft)
+                    .Any()
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (
+                posts.Where(post => post.IsDraft)
+                    .Count() > 10
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (
+                posts.Find(1)
+                    .Invoice() is { } invoice
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            while (
+                new Refusal(order, 1)
+                    .Value()
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (order.IsOpen)
+                Print(order);
+            else if (
+                new Refusal(order, 1)
+                    .Value()
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            do
+                Print(order);
+            while (
+                new Refusal(order, 1)
+                    .Value()
+            );
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (
+                posts.Find(1)
+                    ?.Invoice() is { }
+            )
+                Print(order);
+        }
+        """
+    )]
     public void Rule_ReportsOneValueOnALineOfItsOwn(string member) =>
         Assert.Equal(
             ["SNIP2007_NeedlessBreak"],
@@ -592,6 +702,142 @@ public sealed class NeedlessBreakRuleTests
         """
         public void Show() =>
             posts.Select(post => tasks.Run(() => drafts.Of(post)));
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (new Refusal(order, 1)
+                    .Value()
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (texts.Of(order))
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (
+                order.IsOpen && order.IsPaid
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (
+                order.IsOpen &&
+                new Refusal(order, 1)
+                    .Value()
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (
+                posts.Where(post => post.IsDraft)
+                    .Count()
+                > 10
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (
+                // the open one
+                new Refusal(order, 1)
+                    .Value()
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (
+                new Refusal(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, 1)
+                    .Value()
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (var post in
+                posts.Where(post => post.IsDraft)
+                    .Distinct()
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (
+                texts.Of(
+                    order,
+                    1
+                )
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (
+                texts.Of(
+                    order,
+                    1
+                ).Of(order)
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (
+                posts.Any(post =>
+                    posts.Where(draft => draft.Author == post.Author)
+                        .Count() > 1
+                )
+            )
+                Print(order);
+        }
         """
     )]
     public void Rule_PassesABreakThatSeparatesSomething(string member) =>

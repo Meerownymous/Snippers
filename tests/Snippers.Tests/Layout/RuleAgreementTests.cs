@@ -373,6 +373,194 @@ public sealed class RuleAgreementTests
         """,
         "SNIP2007_NeedlessBreak"
     )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (new Refusal(order, 1)
+                    .Value()
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (
+                new Refusal(order, 1)
+                    .Value()
+            )
+                Print(order);
+        }
+        """,
+        "SNIP2007_NeedlessBreak"
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (new Refusal(order, 1)
+                .Value()
+            )
+                Print(order);
+        }
+        """,
+        "SNIP2002_ChainLine"
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (new Refusal(order, 1)
+                    .Value())
+                Print(order);
+        }
+        """,
+        "SNIP2001_ClosingParenthesis"
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (new Refusal(order, 1).Value())
+                Print(order);
+        }
+        """,
+        "SNIP2005_StepLine"
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (!posts.Where(post => post.IsDraft)
+                    .Any()
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (posts.Where(post => post.IsDraft)
+                    .Count() > 10
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (posts.Where(post => post.IsDraft)
+                    .With(
+                        order,
+                        1
+                    )
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (texts.Of(
+                order,
+                1
+            ))
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (posts.Any(post =>
+                posts.Where(draft => draft.Author == post.Author)
+                    .Count() > 1
+            ))
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (
+                order.IsOpen &&
+                new Refusal(order, 1)
+                    .Value()
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (new Refusal(order, 1)
+                .Value() &&
+                order.IsOpen
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (order.IsOpen)
+                Print(order);
+            else if (new Refusal(order, 1)
+                    .Value()
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            while (new Refusal(order, 1)
+                    .Value()
+            )
+                Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (
+                new Greeting()
+                    .Text()
+            )
+                Print(order);
+        }
+        """,
+        "SNIP2007_NeedlessBreak", "SNIP2007_NeedlessBreak"
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            if (new Greeting().Text())
+                Print(order);
+        }
+        """
+    )]
     public void Rules_AgreeOnWhatTheyReport(string member, params string[] ids) =>
         Assert.Equal(
             ids,

@@ -26,7 +26,7 @@ public sealed class TestAssertionRule() : RuleEnvelope(
     private static void Report(SymbolAnalysisContext context, Compilation compilation, DiagnosticDescriptor descriptor)
     {
         if (new IsTest(context.Symbol)
-            .Holds()
+                .Holds()
         )
             foreach (var count in
                 context.Symbol.DeclaringSyntaxReferences
