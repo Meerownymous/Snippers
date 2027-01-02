@@ -368,6 +368,94 @@ public sealed class NeedlessBreakRuleTests
         }
         """
     )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (
+                var post in
+                    posts.Where(post => post.IsDraft)
+                        .Distinct()
+            )
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (
+                Order post in
+                    posts.Where(post => post.IsDraft)
+                        .Distinct()
+            )
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (
+                var (post, number) in
+                    posts.Where(post => post.IsDraft)
+                        .Distinct()
+            )
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (
+                (string post, int number) in
+                    posts.Where(post => post.IsDraft)
+                        .Distinct()
+            )
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public async void Show()
+        {
+            await foreach (
+                var post in
+                    posts.Where(post => post.IsDraft)
+                        .Distinct()
+            )
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (
+                var post in posts
+            )
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (
+                var post in posts.Values
+                    .Where(post => post.IsDraft)
+            )
+                Print(post);
+        }
+        """
+    )]
     public void Rule_ReportsOneValueOnALineOfItsOwn(string member) =>
         Assert.Equal(
             ["SNIP2007_NeedlessBreak"],
@@ -837,6 +925,112 @@ public sealed class NeedlessBreakRuleTests
                 )
             )
                 Print(order);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (var post in
+                posts.Where(post => post.IsDraft)
+                    .Distinct()
+            )
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (Order post in
+                posts.Where(post => post.IsDraft)
+                    .Distinct()
+            )
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (var (post, number) in
+                posts.Where(post => post.IsDraft)
+                    .Distinct()
+            )
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach ((string post, int number) in
+                posts.Where(post => post.IsDraft)
+                    .Distinct()
+            )
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public async void Show()
+        {
+            await foreach (var post in
+                posts.Where(post => post.IsDraft)
+                    .Distinct()
+            )
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (var post in posts)
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (
+                // the open ones
+                var post in posts
+            )
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (
+        #if DEBUG
+                var post in posts
+        #endif
+            )
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (
+                var ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp in
+                posts
+            )
+                Print(post);
         }
         """
     )]

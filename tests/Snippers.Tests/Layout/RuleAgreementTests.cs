@@ -561,6 +561,230 @@ public sealed class RuleAgreementTests
         }
         """
     )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (var post in
+                posts.Where(post => post.IsDraft)
+                    .Distinct()
+            )
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (Order post in
+                posts.Where(post => post.IsDraft)
+                    .Distinct()
+            )
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (var (post, number) in
+                posts.Where(post => post.IsDraft)
+                    .Distinct()
+            )
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach ((string post, int number) in
+                posts.Where(post => post.IsDraft)
+                    .Distinct()
+            )
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public async void Show()
+        {
+            await foreach (var post in
+                posts.Where(post => post.IsDraft)
+                    .Distinct()
+            )
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (var post in posts)
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (
+                var post in
+                    posts.Where(post => post.IsDraft)
+                        .Distinct()
+            )
+                Print(post);
+        }
+        """,
+        "SNIP2007_NeedlessBreak"
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (
+                Order post in
+                    posts.Where(post => post.IsDraft)
+                        .Distinct()
+            )
+                Print(post);
+        }
+        """,
+        "SNIP2007_NeedlessBreak"
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (
+                var (post, number) in
+                    posts.Where(post => post.IsDraft)
+                        .Distinct()
+            )
+                Print(post);
+        }
+        """,
+        "SNIP2007_NeedlessBreak"
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (
+                (string post, int number) in
+                    posts.Where(post => post.IsDraft)
+                        .Distinct()
+            )
+                Print(post);
+        }
+        """,
+        "SNIP2007_NeedlessBreak"
+    )]
+    [InlineData(
+        """
+        public async void Show()
+        {
+            await foreach (
+                var post in
+                    posts.Where(post => post.IsDraft)
+                        .Distinct()
+            )
+                Print(post);
+        }
+        """,
+        "SNIP2007_NeedlessBreak"
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (
+                var post in posts
+            )
+                Print(post);
+        }
+        """,
+        "SNIP2007_NeedlessBreak"
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (var post in posts.Values
+                .Where(post => post.IsDraft)
+            )
+                Print(post);
+        }
+        """,
+        "SNIP2005_StepLine"
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (var post in texts.Of(
+                order,
+                1
+            ))
+                Print(post);
+        }
+        """,
+        "SNIP2005_StepLine"
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (var post in
+                texts.Of(
+                    order,
+                    1
+                )
+            )
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (var post in
+                order.IsOpen
+                    ? posts
+                    : drafts
+            )
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (var post in texts.Of(order))
+                Print(post);
+        }
+        """
+    )]
+    [InlineData(
+        """
+        public void Show()
+        {
+            foreach (var post in
+                new[] { order.Posts }
+                    .OfType<Order>()
+            )
+                Print(post);
+        }
+        """
+    )]
     public void Rules_AgreeOnWhatTheyReport(string member, params string[] ids) =>
         Assert.Equal(
             ids,
